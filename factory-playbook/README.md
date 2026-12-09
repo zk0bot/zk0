@@ -39,13 +39,15 @@ factory-playbook/
 ├── factory/
 │   ├── blueprint.md              — what the factory is and how it fits together
 │   ├── onboarding.md             — how any new worker starts, in any role
+│   ├── rules/                    — the 14 factory-wide rule files
 │   └── procedures/
 │       ├── quality-end-to-end.md     — quality across the whole pipeline
 │       ├── safety-end-to-end.md      — safety across machines, data, and the physical arm
 │       ├── utilization-end-to-end.md — keeping the shared fleet usefully busy
 │       └── judge-capacity-check.md   — the executable check behind the judge fallback rule
-├── floors/                       — one pack per floor: blueprint, onboarding, metrics, handover, rules
+├── floors/                       — one pack per floor (floor-1-data-sourcing, floor-2-real-to-sim, floor-3-training, floor-4-evaluation, floor-5-inference, floor-6-quality-and-operations): blueprint, onboarding, metrics, handover, rules
 ├── handovers/                    — the conveyor-belt manuals for each floor boundary
+├── escalation/                   — unblocking and escalation: the unblock loop, the idle-capacity ladder, the escalation ladder
 ├── loops/                        — blueprints for the recurring loops that run the factory
 ├── tools/
 │   ├── README.md                 — what the tools do and how to run them

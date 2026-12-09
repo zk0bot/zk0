@@ -15,7 +15,7 @@ impression.
 
 On every run, the check probes **every** judge route:
 
-1. **Each agy pool, separately** — the live quota state of every
+1. **Each Antigravity (agy) pool, separately** — the live quota state of every
    configured agy account pool, probed live at check time. Pools are
    independent: one pool's wall says nothing about another's.
 2. **The sandboxed-model route** — the route that seats sandboxed

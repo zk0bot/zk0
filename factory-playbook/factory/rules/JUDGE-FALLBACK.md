@@ -12,7 +12,7 @@ operative: When the primary judging tool is out of quota, panels run on the fall
 
 ## What the rule requires
 
-- When the agy judging tool is out of quota, panels do not stop.
+- When the Antigravity judging tool (agy) is out of quota, panels do not stop.
   They run on the fallback routes below, in order.
 - Route order:
   1. Any agy account pool with headroom. There is more than one

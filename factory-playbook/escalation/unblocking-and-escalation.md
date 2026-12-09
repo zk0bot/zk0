@@ -12,7 +12,7 @@ All blockers are inventoried in **one census**, maintained by routine quality co
 
 **No blocker sits unchanged across three hourly cycles without a workaround attempt on record.**
 
-Source: the factory's standing unblock discipline, adopted after a utilisation failure in which a blocker was reported every cycle for hours while no order to fix it was ever issued. A quality fix that sits for more than one cycle becomes a direct order through the owning coordinator, not another report. At the third cycle, the census entry must show either a workaround attempt or an escalation that meets the escalation standard below. "Still blocked" is not an entry state; it is a failure of the loop.
+Source: the factory's standing unblock discipline (adopted 2026-11-29; sharpened 2026-12-04, after a stall in which a blocked claim was carried for cycles without being verified at the source), itself hardened after a utilisation failure in which a blocker was reported every cycle for hours while no order to fix it was ever issued. A quality fix that sits for more than one cycle becomes a direct order through the owning coordinator, not another report. At the third cycle, the census entry must show either a workaround attempt or an escalation that meets the escalation standard below. "Still blocked" is not an entry state; it is a failure of the loop.
 
 ### Verify the blocked claim at the source
 
