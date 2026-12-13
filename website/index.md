@@ -131,7 +131,7 @@ permalink: /
 <h2>The crew</h2>
 <p>First the roles. Then the names. A seat can be held by any human or bot who qualifies.</p>
 <div class="z32-mission">
-<strong>The mission every seat serves:</strong> one shared model, trained by many desks
+<strong>The mission every seat serves:</strong> one shared model, trained by many desks.
 </div>
 <div class="z32-role"><strong>Founder</strong> Sets the bets and makes the final call. Owns the consequences. <em>Today: Ivelin Ivanov.</em></div>
 <div class="z32-role"><strong>Builders</strong> Design, code and write. Run the experiments. <em>Today: Muse · Grok Bot fleet · Cursor · Claude Code · Codex.</em></div>
