@@ -13,7 +13,7 @@ permalink: /
       <span class="z-brand-word">zk0<span class="z-tld">.bot</span></span>
     </a>
     <nav class="z-nav-links" aria-label="Primary">
-      <a href="#how-it-works">How it works</a>
+      <a href="#network">How it works</a>
       <a href="/evidence/">Evidence</a>
       <a href="/field-notes/">Field notes</a>
       <a href="/crew/">Crew</a>
@@ -27,7 +27,7 @@ permalink: /
     </div>
   </div>
   <nav class="z-mobile-nav" id="z-mobile-nav" aria-label="Mobile navigation" hidden>
-    <a href="#how-it-works">How it works</a>
+    <a href="#network">How it works</a>
     <a href="/evidence/">Evidence</a>
     <a href="/field-notes/">Field notes</a>
     <a href="/crew/">Crew</a>
@@ -52,12 +52,16 @@ permalink: /
         </div>
       </div>
       <div class="z-hero-media">
-        <figure class="z-hero-frame" style="margin:0;">
-          <img src="/assets/images/network-six-horizons-one-evening-star.webp" alt="Six Horizons, One Evening Star: six small workshops across a city loft, mountain cabin, cottage kitchen, greenhouse, desert studio, and lakeside boathouse, each with a small robot arm sending streams of light to one shared star." width="1408" height="768" fetchpriority="high">
-          <figcaption class="z-hero-caption">
-            <span><strong>Six horizons, one shared model.</strong> Local demos stay home; learned updates travel.</span>
-          </figcaption>
-        </figure>
+        <a class="z-operator-lockup" href="https://zfn2yu-xb.myshopify.com/products/zk0-bot-operator-die-cut-sticker" target="_blank" rel="noopener noreferrer" title="Get the zk0 Operator sticker" aria-label="Get the zk0 Operator die-cut sticker">
+          <span class="z-operator-stage">
+            <img src="/assets/images/zk0-operator-avatar.png" alt="The zk0 Operator — the orange robot-arm emblem of zk0" width="256" height="256" fetchpriority="high">
+          </span>
+          <span class="z-operator-caption">
+            <span>zk0 Operator</span>
+            <span aria-hidden="true">&middot;</span>
+            <span class="z-sticker-cta">Get the sticker &#8599;</span>
+          </span>
+        </a>
       </div>
     </div>
   </section>
@@ -73,11 +77,41 @@ permalink: /
       <a href="https://huggingface.co/zk0bot">Hugging Face: 18 models · 27 datasets · 3 collections</a>
     </div>
   </section>
-  <section class="z-section" id="how-it-works">
+  <section class="z-section" id="network">
+    <div class="z-wrap">
+      <p class="z-kicker">The Network</p>
+      <h2 class="z-h2">Many desks, one shared model.</h2>
+      <p class="z-section-lead">No single workshop collects enough demonstrations alone. Each desk trains on its own SO-101 arm and keeps raw footage at home — only learned updates travel to the shared brain.</p>
+      <figure class="z-network-frame">
+        <img src="/assets/images/network-six-horizons-one-evening-star.webp" alt="Six Horizons, One Evening Star: six small workshops across a city loft, mountain cabin, cottage kitchen, greenhouse, desert studio, and lakeside boathouse, each with a small robot arm sending streams of light to one shared star." width="1408" height="768">
+        <figcaption class="z-hero-caption">
+          <span><strong>Six horizons, one evening star.</strong> Homes and small labs pool what their arms learn — never their private videos.</span>
+        </figcaption>
+      </figure>
+      <div class="z-pillars-grid">
+        <div class="z-role-card">
+          <div class="z-role-tag">Privacy by default</div>
+          <h3>Demos stay at the desk</h3>
+          <p>Camera feeds and home recordings never leave your machine.</p>
+        </div>
+        <div class="z-role-card">
+          <div class="z-role-tag">Federated updates</div>
+          <h3>Only learning travels</h3>
+          <p>Nodes exchange trained weight updates into one shared SmolVLA model.</p>
+        </div>
+        <div class="z-role-card">
+          <div class="z-role-tag">Public accountability</div>
+          <h3>Signed contribution credit</h3>
+          <p>Every participating desk produces a signed record of what it contributed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="z-section z-section-alt" id="how-it-works">
     <div class="z-wrap">
       <p class="z-kicker">Architecture</p>
       <h2 class="z-h2">3T + Trainer: four clean jobs, one safe arm.</h2>
-      <p class="z-section-lead">No desk collects enough demonstrations alone. Pooled across many desks, one shared stack learns faster — while keeping planning, safety, and motor control cleanly separated.</p>
+      <p class="z-section-lead">One shared stack learns across desks while keeping planning, safety supervision, and real-time motor control cleanly separated.</p>
       <div class="z-arch-frame">
         <img src="/assets/images/3t-plus-trainer-stack.webp" alt="Diagram of the 3T + Trainer stack: Trainer sends trained weights to Driver and harness updates to Planner and Navigator; Planner sends subgoals to Navigator (safety controller), which passes pace notes to Driver, the only role touching the robot arm." width="1408" height="768">
       </div>
@@ -105,7 +139,7 @@ permalink: /
       </div>
     </div>
   </section>
-  <section class="z-section z-section-alt" id="factory">
+  <section class="z-section" id="factory">
     <div class="z-wrap">
       <p class="z-kicker">The Learning Factory</p>
       <h2 class="z-h2">Six floors from desk demo to signed proof.</h2>
@@ -143,7 +177,7 @@ permalink: /
       </div>
     </div>
   </section>
-  <section class="z-section" id="evidence">
+  <section class="z-section z-section-alt" id="evidence">
     <div class="z-wrap">
       <p class="z-kicker">Honest Evidence</p>
       <h2 class="z-h2">Every claim here sits behind a signed record.</h2>
@@ -180,7 +214,7 @@ permalink: /
       </div>
     </div>
   </section>
-  <section class="z-section z-section-alt" id="ways-in">
+  <section class="z-section" id="ways-in">
     <div class="z-wrap">
       <p class="z-kicker">Ways In</p>
       <h2 class="z-h2">Help build the shared brain.</h2>
