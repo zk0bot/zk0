@@ -88,7 +88,7 @@ permalink: /
       <p class="z-section-lead">From the Austin Robotics talk at HICAM to the Flower &times; LeRobot launch that kicked off the open federated robotics stack.</p>
       <article class="z-talk-feature">
         <div class="z-talk-photo">
-          <img src="/assets/images/austin-robotics-hicam-talk.jpg" alt="Packed room of over 200 builders at the Austin Robotics meetup at HICAM watching the Decentralized Robotics AI / LeRobot presentation." width="1574" height="1180">
+          <img src="/assets/images/austin-robotics-hicam-talk-wm.jpg" alt="Packed room of over 200 builders at the Austin Robotics meetup at HICAM watching the Decentralized Robotics AI / LeRobot presentation." width="1574" height="1180">
         </div>
         <div class="z-talk-body">
           <div>
