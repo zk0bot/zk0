@@ -52,16 +52,20 @@ permalink: /
         </div>
       </div>
       <div class="z-hero-media">
-        <a class="z-operator-lockup" href="https://zfn2yu-xb.myshopify.com/products/zk0-bot-operator-die-cut-sticker" target="_blank" rel="noopener noreferrer" title="Get the zk0 Operator sticker" aria-label="Get the zk0 Operator die-cut sticker">
-          <span class="z-operator-stage">
-            <img src="/assets/images/zk0-operator-avatar.png" alt="The zk0 Operator — the orange robot-arm emblem of zk0" width="256" height="256" fetchpriority="high">
-          </span>
-          <span class="z-operator-caption">
-            <span>zk0 Operator</span>
-            <span aria-hidden="true">&middot;</span>
-            <span class="z-sticker-cta">Get the sticker &#8599;</span>
-          </span>
-        </a>
+        <div class="z-operator-card">
+          <a class="z-operator-avatar-link" href="https://zfn2yu-xb.myshopify.com/products/zk0-bot-operator-die-cut-sticker" target="_blank" rel="noopener noreferrer" title="Get the zk0 Operator sticker" aria-label="Get the zk0 Operator die-cut sticker">
+            <span class="z-operator-stage">
+              <img src="/assets/images/zk0-operator-avatar.png" alt="The zk0 Operator — the orange robot-arm emblem of zk0" width="256" height="256" fetchpriority="high">
+            </span>
+          </a>
+          <div class="z-operator-actions" role="group" aria-label="zk0 Operator actions">
+            <a class="z-btn z-btn-primary z-operator-primary" href="/agents/#plugin">Onboard your agent &rarr;</a>
+            <div class="z-operator-secondary-row">
+              <a class="z-btn z-btn-ghost z-btn-sm" href="https://x.ai/bot/xwRQnjmVx_thyMMxIyVUr" target="_blank" rel="noopener noreferrer">Add the Grok bot &#8599;</a>
+              <a class="z-btn z-btn-ghost z-btn-sm" href="https://zfn2yu-xb.myshopify.com/products/zk0-bot-operator-die-cut-sticker" target="_blank" rel="noopener noreferrer">Get the sticker &#8599;</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

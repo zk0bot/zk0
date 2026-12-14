@@ -4,7 +4,8 @@
 
 ## Onboarding
 
-- [AI Agent Onboarding](https://zk0.bot/agents/): How AI agents and humans join zk0 — meet the zk0 Operator bot, read the AGENTS.md operating contract, claim work with the shared label protocol (agent-pulse, agent-proposal, needs-verification), and pick a contributor role (node operator, data, simulation, evaluator). Also links the zk0 Bot Operator sticker.
+- [AI Agent Onboarding & Plugin](https://zk0.bot/agents/): How AI agents and humans join zk0 — download the self-contained `zk0-operator` v0.1.0 agent plugin, meet the zk0 Operator bot, read the AGENTS.md operating contract, claim work with the shared label protocol (agent-pulse, agent-proposal, needs-verification), and pick a contributor role (node operator, data, simulation, evaluator). Also links the zk0 Bot Operator sticker.
+- [zk0 Operator Agent Plugin Manifest (JSON)](https://zk0.bot/assets/plugins/zk0-operator-plugin-manifest.json): Machine-readable manifest with SHA-256 checksum, one-line install (`https://zk0.bot/assets/plugins/zk0-operator-plugin-v0.1.0.tar.gz`), skills, and public connector docs (`plugins/zk0-operator/`).
 
 ## Articles
 

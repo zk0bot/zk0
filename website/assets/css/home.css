@@ -302,50 +302,58 @@ a:hover { color: var(--amber-hover); }
   justify-content: center;
 }
 
-.z-operator-lockup {
+.z-operator-card {
   position: relative;
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding: 22px 26px 18px;
-  border-radius: 28px;
+  width: 100%;
+  max-width: 348px;
+  padding: 18px 18px 16px;
+  border-radius: 26px;
   background: var(--bg-elev);
   border: 1px solid var(--border-strong);
   box-shadow: var(--hero-shadow);
-  color: var(--text);
-  text-decoration: none;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.z-operator-lockup::before {
+.z-operator-card::before {
   content: "";
   position: absolute;
   inset: -14px;
   border-radius: 38px;
-  background: radial-gradient(circle at 35% 30%, rgba(240, 146, 56, 0.22), transparent 58%),
+  background: radial-gradient(circle at 35% 28%, rgba(240, 146, 56, 0.22), transparent 58%),
               radial-gradient(circle at 75% 75%, rgba(56, 189, 248, 0.18), transparent 58%);
   filter: blur(22px);
   z-index: -1;
   pointer-events: none;
 }
 
-.z-operator-lockup:hover {
-  transform: translateY(-3px);
-  border-color: var(--amber);
-  color: var(--text);
+.z-operator-avatar-link {
+  display: block;
+  border-radius: 22px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.z-operator-avatar-link:hover {
+  transform: translateY(-2px);
 }
 
 .z-operator-stage {
-  width: 212px;
-  height: 212px;
-  border-radius: 22px;
+  width: 176px;
+  height: 176px;
+  border-radius: 20px;
   background: #f5f5f5;
-  padding: 10px;
+  padding: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: inset 0 0 0 1px rgba(23, 21, 18, 0.08);
+  transition: box-shadow 0.18s ease;
+}
+
+.z-operator-avatar-link:hover .z-operator-stage {
+  box-shadow: inset 0 0 0 2px var(--amber);
 }
 
 .z-operator-stage img {
@@ -355,28 +363,31 @@ a:hover { color: var(--amber-hover); }
   border-radius: 14px;
 }
 
-.z-operator-caption {
-  display: inline-flex;
-  align-items: center;
+.z-operator-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--text-2);
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  transition: border-color 0.16s ease, color 0.16s ease;
 }
 
-.z-operator-caption .z-sticker-cta {
-  color: var(--amber);
-  font-weight: 700;
+.z-operator-primary {
+  width: 100%;
+  min-height: 42px;
+  font-size: 0.94rem;
 }
 
-.z-operator-lockup:hover .z-operator-caption {
-  border-color: var(--amber);
-  color: var(--text);
+.z-operator-secondary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.z-operator-secondary-row .z-btn-sm {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 0.8rem;
 }
 
 /* ---------- Network Composition Frame (in Body Section) ---------- */
@@ -1094,14 +1105,15 @@ a:hover { color: var(--amber-hover); }
 }
 
 @media (min-width: 980px) {
-  .z-hero { padding: 52px 0 60px; }
+  .z-hero { padding: 48px 0 56px; }
   .z-hero-grid {
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 48px;
   }
   .z-hero-media { order: 1; justify-content: flex-end; }
-  .z-operator-lockup { padding: 28px 34px 22px; }
+  .z-operator-card { max-width: 360px; padding: 24px 24px 20px; gap: 16px; }
   .z-operator-stage { width: 276px; height: 276px; padding: 10px; }
+  .z-operator-secondary-row .z-btn-sm { font-size: 0.83rem; min-height: 38px; padding: 0 10px; }
   .z-talk-feature {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   }
