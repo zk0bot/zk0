@@ -5,18 +5,28 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {%- seo -%}
+    <title>{{ page.title | default: site.title }}</title>
+    <meta name="description" content="{{ page.description | default: site.description }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="{{ site.url }}{{ page.url | replace: 'index.html', '' }}">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ '/sitemap.xml' | relative_url }}">
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="{{ '/llms.txt' | relative_url }}">
+    <meta property="og:site_name" content="zk0">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
     <meta property="og:title" content="{{ page.title | default: site.title }}">
     <meta property="og:description" content="{{ page.description | default: site.description }}">
+    <meta property="og:url" content="{{ site.url }}{{ page.url | replace: 'index.html', '' }}">
     <meta property="og:image" content="{{ page.og_image | default: '/assets/images/network-six-horizons-one-evening-star.webp' | prepend: site.baseurl | prepend: site.url }}">
-    <meta property="og:url" content="{{ site.url }}{{ page.url }}">
-    <meta property="og:type" content="website">
+    <meta property="og:image:width" content="1344">
+    <meta property="og:image:height" content="756">
+    <meta property="og:image:alt" content="Six Horizons, One Evening Star: six small workshops pooling learned robot-arm updates into one shared zk0 model.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@ivelini">
     <meta name="twitter:title" content="{{ page.title | default: site.title }}">
     <meta name="twitter:description" content="{{ page.description | default: site.description }}">
     <meta name="twitter:image" content="{{ page.og_image | default: '/assets/images/network-six-horizons-one-evening-star.webp' | prepend: site.baseurl | prepend: site.url }}">
+    <meta name="twitter:image:alt" content="Six Horizons, One Evening Star: six small workshops pooling learned robot-arm updates into one shared zk0 model.">
     <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/images/favicon-32x32.png' | relative_url }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ '/assets/images/favicon-16x16.png' | relative_url }}">
@@ -29,15 +39,54 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "zk0",
-      "url": "https://zk0.bot",
-      "logo": "https://zk0.bot/assets/images/icon-512.png",
-      "description": "{{ site.description }}",
-      "sameAs": [
-        "https://github.com/zk0bot/zk0",
-        "https://huggingface.co/zk0bot",
-        "https://twitter.com/ivelini"
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://zk0.bot/#organization",
+          "name": "zk0",
+          "legalName": "CocoonHive LLC dba zk0",
+          "url": "https://zk0.bot/",
+          "logo": "https://zk0.bot/assets/images/icon-512.png",
+          "description": "Open-source decentralized robotics AI. Robot arms in homes and small labs train one shared SmolVLA-class model together — demonstrations stay at the desk, and only what the arms learn travels.",
+          "founder": {
+            "@type": "Person",
+            "name": "Ivelin Ivanov",
+            "sameAs": [
+              "https://x.com/ivelini"
+            ]
+          },
+          "sameAs": [
+            "https://github.com/zk0bot/zk0",
+            "https://huggingface.co/zk0bot",
+            "https://x.com/ivelini",
+            "https://discord.gg/dhMnEne7RP"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://zk0.bot/#website",
+          "name": "zk0.bot",
+          "url": "https://zk0.bot/",
+          "inLanguage": "en",
+          "description": "{{ page.description | default: site.description }}",
+          "publisher": {
+            "@id": "https://zk0.bot/#organization"
+          }
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "@id": "https://zk0.bot/#software",
+          "name": "zk0",
+          "description": "Open-source federated learning platform for training shared vision-language-action (SmolVLA-class) models across distributed SO-100/SO-101 robot arms using Flower and LeRobot.",
+          "url": "https://zk0.bot/",
+          "codeRepository": "https://github.com/zk0bot/zk0",
+          "programmingLanguage": "Python",
+          "license": "https://www.apache.org/licenses/LICENSE-2.0",
+          "isAccessibleForFree": true,
+          "author": {
+            "@id": "https://zk0.bot/#organization"
+          }
+        }
       ]
     }
     </script>

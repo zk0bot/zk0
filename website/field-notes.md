@@ -1,7 +1,8 @@
 ---
 layout: custom
 title: "Field Notes & Roadmap — zk0"
-description: "The working log beside the records — engineering write-ups, the benchmark census, and the order from here."
+description: "Engineering write-ups beside the signed records, the 400-episode benchmark census, and the phased public roadmap for zk0 decentralized robotics."
+og_image: /assets/images/network-six-horizons-one-evening-star.webp
 permalink: /field-notes/
 ---
 

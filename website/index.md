@@ -170,7 +170,7 @@ permalink: /
       <h2 class="z-h2">Many desks, one shared model.</h2>
       <p class="z-section-lead">No single workshop collects enough demonstrations alone. Each desk trains on its own SO-101 arm and keeps raw footage at home — only learned updates travel to the shared brain.</p>
       <figure class="z-network-frame">
-        <img src="/assets/images/network-six-horizons-one-evening-star.webp" alt="Six Horizons, One Evening Star: six small workshops across a city loft, mountain cabin, cottage kitchen, greenhouse, desert studio, and lakeside boathouse, each with a small robot arm sending streams of light to one shared star." width="1408" height="768">
+        <img src="/assets/images/network-six-horizons-one-evening-star.webp" alt="Six Horizons, One Evening Star: six small workshops across a city loft, mountain cabin, cottage kitchen, greenhouse, desert studio, and lakeside boathouse, each with a small robot arm sending learned updates to one shared model." width="1344" height="756">
         <figcaption class="z-hero-caption">
           <span><strong>Six horizons, one evening star.</strong> Homes and small labs pool what their arms learn — never their private videos.</span>
         </figcaption>
@@ -200,7 +200,7 @@ permalink: /
       <h2 class="z-h2">3T + Trainer: four clean jobs, one safe arm.</h2>
       <p class="z-section-lead">One shared stack learns across desks while keeping planning, safety supervision, and real-time motor control cleanly separated.</p>
       <div class="z-arch-frame">
-        <img src="/assets/images/3t-plus-trainer-stack.webp" alt="Diagram of the 3T + Trainer stack: Trainer sends trained weights to Driver and harness updates to Planner and Navigator; Planner sends subgoals to Navigator (safety controller), which passes pace notes to Driver, the only role touching the robot arm." width="1408" height="768">
+        <img src="/assets/images/3t-plus-trainer-stack.webp" alt="Diagram of the 3T + Trainer stack: Trainer sends trained weights to Driver and harness updates to Planner and Navigator; Planner sends subgoals to Navigator (safety controller), which passes pace notes to Driver, the only role touching the robot arm." width="1344" height="756">
       </div>
       <div class="z-roles-grid">
         <div class="z-role-card">
@@ -233,7 +233,7 @@ permalink: /
       <p class="z-section-lead">Every demonstration passes through simulation rebuild, training, closed-loop testing, and independent quality control before any claim gets signed.</p>
       <div class="z-factory-grid">
         <div class="z-factory-art">
-          <img src="/assets/images/factory-blueprint-six-biome-adventure-tower.webp" alt="Cutaway illustration of the six-floor zk0 learning factory tower: 1 Data Sourcing, 2 Real-to-Sim, 3 Training, 4 Evaluation, 5 Inference, and 6 Quality Control." width="1408" height="768">
+          <img src="/assets/images/factory-blueprint-six-biome-adventure-tower.webp" alt="Cutaway illustration of the six-floor zk0 learning factory tower: 1 Data Sourcing, 2 Real-to-Sim, 3 Training, 4 Evaluation, 5 Inference, and 6 Quality Control." width="1344" height="756">
         </div>
         <ol class="z-floors">
           <li class="z-floor-item">

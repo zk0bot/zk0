@@ -1,7 +1,8 @@
 ---
 layout: custom
-title: "The Crew — zk0"
-description: "First the roles, then the names. A seat can be held by any human or bot who qualifies."
+title: "The Crew & Roles — zk0"
+description: "How zk0 separates founder, builders, independent verifiers, auditors, judges, and node operators across humans and AI agents."
+og_image: /assets/images/network-six-horizons-one-evening-star.webp
 permalink: /crew/
 ---
 

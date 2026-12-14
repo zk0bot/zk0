@@ -358,7 +358,8 @@ a:hover { color: var(--amber-hover); }
 
 .z-operator-stage img {
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
   border-radius: 14px;
 }
@@ -393,7 +394,7 @@ a:hover { color: var(--amber-hover); }
 /* ---------- Network Composition Frame (in Body Section) ---------- */
 .z-network-frame {
   position: relative;
-  border-radius: var(--radius-lg);
+  border-radius: 10px;
   overflow: hidden;
   background: var(--hero-frame-bg);
   box-shadow: var(--hero-shadow);
@@ -402,9 +403,12 @@ a:hover { color: var(--amber-hover); }
 }
 
 .z-network-frame img {
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  max-width: 100%;
+  height: auto !important;
+  aspect-ratio: 1344 / 756;
+  object-fit: contain;
 }
 
 .z-hero-caption {
@@ -433,7 +437,7 @@ a:hover { color: var(--amber-hover); }
   grid-template-columns: 1fr;
   background: var(--bg-elev);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 10px;
   overflow: hidden;
   box-shadow: var(--card-shadow);
   margin-bottom: 16px;
@@ -442,14 +446,17 @@ a:hover { color: var(--amber-hover); }
 .z-talk-photo {
   background: #11131a;
   overflow: hidden;
+  display: flex;
+  align-items: center;
 }
 
 .z-talk-photo img {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
   display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto !important;
+  aspect-ratio: 1574 / 1180;
+  object-fit: contain;
 }
 
 .z-talk-body {
@@ -705,7 +712,7 @@ a:hover { color: var(--amber-hover); }
 
 /* ---------- Architecture Showcase (3T + Trainer) ---------- */
 .z-arch-frame {
-  border-radius: var(--radius-lg);
+  border-radius: 10px;
   overflow: hidden;
   background: #110e0b;
   border: 1px solid var(--border);
@@ -714,8 +721,12 @@ a:hover { color: var(--amber-hover); }
 }
 
 .z-arch-frame img {
-  width: 100%;
   display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto !important;
+  aspect-ratio: 1344 / 756;
+  object-fit: contain;
 }
 
 .z-roles-grid {
@@ -763,11 +774,20 @@ a:hover { color: var(--amber-hover); }
 }
 
 .z-factory-art {
-  border-radius: var(--radius-lg);
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--border);
   box-shadow: var(--hero-shadow);
   background: #1b171b;
+}
+
+.z-factory-art img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto !important;
+  aspect-ratio: 1344 / 756;
+  object-fit: contain;
 }
 
 .z-floors {
@@ -1096,6 +1116,7 @@ a:hover { color: var(--amber-hover); }
   .z-nav-links { display: flex; }
   .z-menu-btn, .z-mobile-nav { display: none !important; }
   .z-strip-sep { display: inline; }
+  .z-network-frame, .z-arch-frame, .z-factory-art, .z-talk-feature { border-radius: 14px; }
   .z-quotes-grid { grid-template-columns: repeat(2, 1fr); }
   .z-pillars-grid { grid-template-columns: repeat(3, 1fr); }
   .z-roles-grid { grid-template-columns: repeat(2, 1fr); }

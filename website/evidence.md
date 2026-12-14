@@ -1,7 +1,8 @@
 ---
 layout: custom
-title: "Evidence — zk0"
-description: "Signed records, honest simulation numbers, Hugging Face artifacts, and public talks you can check yourself."
+title: "Evidence & Signed Records — zk0"
+description: "Signed dry-run records (15), honest simulation baseline (0 for 20), live Hugging Face inventory (18 models, 27 datasets, 3 collections), and public talks."
+og_image: /assets/images/network-six-horizons-one-evening-star.webp
 permalink: /evidence/
 ---
 
