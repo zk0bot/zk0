@@ -216,11 +216,6 @@ permalink: /
           <h3>Only model updates leave</h3>
           <p>Each computer sends small numeric training updates instead of video to improve the shared SmolVLA robot model.</p>
         </div>
-        <div class="z-role-card">
-          <div class="z-role-tag">Public credit</div>
-          <h3>Signed credit for your work</h3>
-          <p>Every run creates a signed public record of what your setup contributed. It is plain attribution, not a crypto token.</p>
-        </div>
       </div>
     </div>
   </section>

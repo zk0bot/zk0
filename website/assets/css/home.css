@@ -1255,7 +1255,7 @@ a:hover { color: var(--amber-hover); }
   .z-open-grid { grid-template-columns: repeat(2, 1fr); }
   .z-network-frame, .z-arch-frame, .z-factory-art, .z-talk-feature { border-radius: 14px; }
   .z-quotes-grid { grid-template-columns: repeat(2, 1fr); }
-  .z-pillars-grid { grid-template-columns: repeat(3, 1fr); }
+  .z-pillars-grid { grid-template-columns: repeat(2, 1fr); }
   .z-roles-grid { grid-template-columns: repeat(2, 1fr); }
   .z-stats-grid { grid-template-columns: repeat(3, 1fr); }
   .z-doors-grid { grid-template-columns: repeat(3, 1fr); }
