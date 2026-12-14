@@ -24,7 +24,7 @@
 
 ## Core Site Pages
 
-- [Public Results & Progress](https://zk0.bot/evidence/): Tested contributor software (15 signed step receipts), downloadable Hugging Face models & datasets, the 0-of-20 simulation baseline to beat, and public talks.
+- [Public Results & Progress](https://zk0.bot/evidence/): Tested contributor software (15 signed step receipts), downloadable Hugging Face models and datasets, public benchmark log, and talks.
 - [Engineering Notes & Roadmap](https://zk0.bot/field-notes/): Engineering write-ups, the 329-demonstration Study 001 quality audit, and public roadmap.
 - [The Crew & Roles](https://zk0.bot/crew/): Role separation across founder, builders, independent reviewers, auditors, scoring panels, and node operators.
 - [FL-Era Archive (`v0.8.1`)](https://zk0.bot/archive/fl-era/): Preserved Austin Robotics era shared-training release, prototype checkpoint, and historical December 2025 white paper.

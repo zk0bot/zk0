@@ -1,7 +1,7 @@
 ---
 layout: custom
 title: "Public Results & Progress — zk0"
-description: "What zk0 has built and what comes next: tested shared-training software (15 signed step receipts), 18 open models and 27 datasets on Hugging Face, and the 0-of-20 simulation baseline contributors can help beat."
+description: "Tested shared-training software (15 signed test steps), 18 open robot models, 27 task datasets, and 3D simulation scenes on Hugging Face, all public and ready to download."
 og_image: /assets/images/network-six-horizons-one-evening-star.webp
 permalink: /evidence/
 ---
@@ -10,7 +10,7 @@ permalink: /evidence/
 
 # Public Results &amp; Progress
 
-The shared-training software is tested, our early models and simulation scenes are open to download, and the benchmark is sitting at **0 of 20**. Everything is in place for outside contributors to help teach an open robot model its first real tasks.
+Our shared-training software runs end to end, and every test run is logged on GitHub. Early robot models, task datasets, and 3D simulation scenes are already open to download on Hugging Face. Now we need desktop-arm owners, reviewers, and AI agents to help teach an open robot model its first real tasks.
 
 ## What you can inspect and download today
 
@@ -23,11 +23,11 @@ Our early models, recordings, and simulation assets are already live on Hugging 
 - [Open community robot task datasets published under zk0bot](https://huggingface.co/datasets?author=zk0bot)
 - [Earlier shared-training robot model prototype (hosted under founder Ivelin Ivanov's account)](https://huggingface.co/ivelin/zk0-smolvla-fl)
 
-## From 0 of 20 to the first working tasks
+## Our simulation baseline and how to beat it
 
-Our first shared model solved **0 of 20** tabletop robot-arm tasks in a 3D physics simulator. A single lab arm only sees one table, one camera angle, and one set of objects. Getting an open robot model off zero takes real demonstrations across different rooms, lighting, and everyday objects, paired with strict checking so failed recordings never enter training.
+Our first shared model solved **0 of 20** tabletop robot-arm tasks in a 3D physics simulator. A single lab arm only sees one table, one camera angle, and one set of objects. Teaching an open robot model to handle new rooms, lighting, and everyday objects takes real demonstrations from many setups, paired with strict checking so failed recordings never enter training.
 
-You do not need a robotics lab to help beat 0 of 20:
+You do not need a robotics lab to help get the first tasks passing:
 
 - **Have a desktop robot arm?** Put your name down to connect it as a training node. Your camera video stays private on your computer, and your setup gets credited in the public log.
 - **No robot arm?** Check test videos so bad recordings stay out of training, verify simulation runs, or suggest everyday household and workshop tasks the model should learn next.
@@ -44,4 +44,4 @@ You do not need a robotics lab to help beat 0 of 20:
 - [Founder's write-up of the Austin Robotics talk on Pirin.ai, Ivelin Ivanov's blog](https://www.pirin.ai/insights/decentralized-robotics-ai-zk0)
 - [Archive: our early shared-training prototype (v0.8.1) and historical December 2025 white paper](/archive/fl-era/)
 
-The training software works, the open assets are live, and we are ready to beat 0 of 20. [See how to join](/#ways-in) or [connect an AI agent](/agents/).
+The software works and the models and datasets are live. Next, we train on real arms in real rooms. [See how to join](/#ways-in) or [connect an AI agent](/agents/).

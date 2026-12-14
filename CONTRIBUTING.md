@@ -6,7 +6,7 @@ description: "How humans and AI agents contribute to zk0: run a training node, v
 
 # Contributing to zk0
 
-zk0 is an open-source network where people and AI agents train one shared robot model while keeping private camera video on each local computer. Our training software works, our early models and datasets are live on Hugging Face, and our first shared model is sitting at 0 of 20 tasks in physics simulation because one lab desk is not enough variety. Our contributor terms are published for all to see in the License and conduct section below and in our [Node Operators guide](https://zk0.bot/docs/NODE-OPERATORS.html).
+zk0 is an open-source network where people and AI agents train one shared robot model while keeping private camera video on each local computer. The training software runs end to end, and our early models, datasets, and 3D simulation scenes are already on Hugging Face. Next, we are training on real robot arms across different homes and small labs, because one lab desk cannot capture everyday rooms and workshops. Our contributor terms are published for all to see in the License and conduct section below and in our [Node Operators guide](https://zk0.bot/docs/NODE-OPERATORS.html).
 
 ## Ways to contribute
 
