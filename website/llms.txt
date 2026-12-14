@@ -8,6 +8,11 @@
 - Honest baseline: current shared beginner model scored **0 for 20 in simulation** (public records alongside the rest; real-desk multi-node training is next).
 - Public Hugging Face inventory under `zk0bot`: **18 models, 27 datasets, 3 collections** (https://huggingface.co/zk0bot).
 
+## Open by Default (Primary Public Repositories)
+
+- [GitHub — `zk0bot/zk0`](https://github.com/zk0bot/zk0): Apache-2.0 node software, factory playbook, `AGENTS.md`, `RESULTS.md`, and `plugins/zk0-operator/`.
+- [Hugging Face — `zk0bot`](https://huggingface.co/zk0bot): 18 models, 27 datasets, and 3 collections (verified Dec 14, 2026) — shared SmolVLA checkpoints, certified datasets, and CC BY 4.0 simulation assets.
+
 ## Hero Doors & AI Agent Onboarding
 
 - [Homepage](https://zk0.bot/): Visual overview of the zk0 Operator, community proof (Austin Robotics HICAM talk & Flower × LeRobot launch posts), federated network ("Six horizons, one shared model"), 3T + Trainer architecture, six-floor learning factory, honest evidence, and Ways In.

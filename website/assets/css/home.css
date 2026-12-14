@@ -391,6 +391,114 @@ a:hover { color: var(--amber-hover); }
   font-size: 0.8rem;
 }
 
+/* ---------- Open-Source Proof Row (Immediately Under Hero) ---------- */
+.z-open-proof {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.z-open-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+
+.z-open-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.z-open-sub {
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+
+.z-open-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.z-repo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.z-repo-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--amber);
+  color: var(--text);
+}
+
+.z-repo-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.z-repo-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.z-repo-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--text);
+}
+
+.z-repo-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.z-repo-card:hover .z-repo-badge {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.z-repo-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.z-repo-arrow {
+  color: var(--amber);
+  font-weight: 700;
+}
+
 /* ---------- Network Composition Frame (in Body Section) ---------- */
 .z-network-frame {
   position: relative;
@@ -1116,6 +1224,7 @@ a:hover { color: var(--amber-hover); }
   .z-nav-links { display: flex; }
   .z-menu-btn, .z-mobile-nav { display: none !important; }
   .z-strip-sep { display: inline; }
+  .z-open-grid { grid-template-columns: repeat(2, 1fr); }
   .z-network-frame, .z-arch-frame, .z-factory-art, .z-talk-feature { border-radius: 14px; }
   .z-quotes-grid { grid-template-columns: repeat(2, 1fr); }
   .z-pillars-grid { grid-template-columns: repeat(3, 1fr); }
@@ -1126,13 +1235,13 @@ a:hover { color: var(--amber-hover); }
 }
 
 @media (min-width: 980px) {
-  .z-hero { padding: 48px 0 56px; }
+  .z-hero { padding: 38px 0 36px; }
   .z-hero-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 48px;
+    gap: 44px;
   }
   .z-hero-media { order: 1; justify-content: flex-end; }
-  .z-operator-card { max-width: 360px; padding: 24px 24px 20px; gap: 16px; }
+  .z-operator-card { max-width: 356px; padding: 20px 22px 18px; gap: 14px; }
   .z-operator-stage { width: 276px; height: 276px; padding: 10px; }
   .z-operator-secondary-row .z-btn-sm { font-size: 0.83rem; min-height: 38px; padding: 0 10px; }
   .z-talk-feature {
