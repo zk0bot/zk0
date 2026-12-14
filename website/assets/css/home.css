@@ -242,15 +242,16 @@ a:hover { color: var(--amber-hover); }
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 8px 18px;
   border-radius: 11px;
   font-family: inherit;
   font-size: 0.96rem;
   font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
   border: 1px solid transparent;
   cursor: pointer;
   transition: transform 0.15s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-  white-space: nowrap;
 }
 
 .z-btn:active { transform: translateY(1px); }
@@ -373,22 +374,36 @@ a:hover { color: var(--amber-hover); }
 
 .z-operator-primary {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   font-size: 0.94rem;
 }
 
 .z-operator-secondary-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   width: 100%;
 }
 
 .z-operator-secondary-row .z-btn-sm {
   width: 100%;
-  min-height: 36px;
-  padding: 0 8px;
-  font-size: 0.8rem;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+@media (min-width: 480px) {
+  .z-operator-secondary-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .z-operator-secondary-row .z-btn-sm {
+    flex: 1 1 154px;
+    width: auto;
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 0.83rem;
+  }
 }
 
 /* ---------- Open-Source Proof Row (Immediately Under Hero) ---------- */
@@ -474,12 +489,13 @@ a:hover { color: var(--amber-hover); }
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--text-2);
   background: var(--bg-subtle);
   border: 1px solid var(--border);
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .z-repo-card:hover .z-repo-badge {
@@ -1219,10 +1235,22 @@ a:hover { color: var(--amber-hover); }
 .z-footer-bottom p { margin: 0; }
 
 /* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 379px) {
+  .z-wrap { padding: 0 14px; }
+  .z-nav-inner { gap: 8px; }
+  .z-brand { gap: 7px; }
+  .z-brand-mark { width: 28px; height: 28px; }
+  .z-brand-word { font-size: 1.12rem; }
+  .z-brand-word .z-tld { font-size: 0.92rem; }
+  .z-nav-actions { gap: 6px; }
+  .z-theme-btn, .z-menu-btn { width: 34px; height: 34px; }
+  .z-nav-actions .z-btn-sm { min-height: 34px; padding: 6px 11px; font-size: 0.82rem; }
+  .z-operator-card { padding: 14px 14px 14px; }
+  .z-operator-stage { width: 156px; height: 156px; }
+}
+
 @media (min-width: 720px) {
   .z-wrap { padding: 0 32px; }
-  .z-nav-links { display: flex; }
-  .z-menu-btn, .z-mobile-nav { display: none !important; }
   .z-strip-sep { display: inline; }
   .z-open-grid { grid-template-columns: repeat(2, 1fr); }
   .z-network-frame, .z-arch-frame, .z-factory-art, .z-talk-feature { border-radius: 14px; }
@@ -1234,16 +1262,21 @@ a:hover { color: var(--amber-hover); }
   .z-extras-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+@media (min-width: 860px) {
+  .z-nav-links { display: flex; gap: 18px; }
+  .z-menu-btn, .z-mobile-nav { display: none !important; }
+}
+
 @media (min-width: 980px) {
+  .z-nav-links { gap: 24px; }
   .z-hero { padding: 38px 0 36px; }
   .z-hero-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 44px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 40px;
   }
   .z-hero-media { order: 1; justify-content: flex-end; }
-  .z-operator-card { max-width: 356px; padding: 20px 22px 18px; gap: 14px; }
+  .z-operator-card { max-width: 384px; padding: 20px 22px 18px; gap: 14px; }
   .z-operator-stage { width: 276px; height: 276px; padding: 10px; }
-  .z-operator-secondary-row .z-btn-sm { font-size: 0.83rem; min-height: 38px; padding: 0 10px; }
   .z-talk-feature {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   }

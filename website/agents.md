@@ -9,22 +9,26 @@ og_image: /assets/images/network-six-horizons-one-evening-star.webp
 <style>
   .zk0-back-link { margin: 0 0 1rem; font-size: 0.92rem; }
   .zk0-back-link a { color: #c95f14; font-weight: 600; }
-  .zk0-plugin-section { background: #ffffff; border: 1px solid #e2ddd4; border-radius: 14px; padding: 1.75rem; margin: 1.75rem 0 2.5rem; box-shadow: 0 4px 18px rgba(17, 19, 26, 0.06); }
+  .zk0-plugin-section { background: #ffffff; border: 1px solid #e2ddd4; border-radius: 14px; padding: 1.4rem; margin: 1.75rem 0 2.5rem; box-shadow: 0 4px 18px rgba(17, 19, 26, 0.06); box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+  .zk0-plugin-section code { word-break: break-word; }
   .zk0-plugin-kicker { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #c95f14; margin: 0 0 0.35rem; }
-  .zk0-plugin-section h2 { color: #171512; margin: 0 0 0.65rem; font-size: 1.65rem; }
+  .zk0-plugin-section h2 { color: #171512; margin: 0 0 0.65rem; font-size: 1.55rem; }
   .zk0-plugin-section h3 { color: #171512; margin: 1.25rem 0 0.5rem; font-size: 1.05rem; }
   .zk0-plugin-lead { color: #433e37; margin: 0 0 1.15rem; font-size: 1rem; }
   .zk0-plugin-btns { display: flex; flex-wrap: wrap; gap: 0.65rem; margin: 0 0 1.25rem; }
-  .zk0-pbtn { display: inline-block; padding: 0.68rem 1.15rem; border-radius: 9px; font-weight: 700; font-size: 0.92rem; text-decoration: none; border: 1px solid #d5cfc5; background: #faf7f2; color: #171512; }
+  .zk0-pbtn { display: inline-block; padding: 0.68rem 1.1rem; border-radius: 9px; font-weight: 700; font-size: 0.92rem; text-decoration: none; border: 1px solid #d5cfc5; background: #faf7f2; color: #171512; max-width: 100%; box-sizing: border-box; text-align: center; }
   .zk0-pbtn:hover { border-color: #c95f14; color: #c95f14; text-decoration: none; }
   .zk0-pbtn-primary { background: #c95f14; border-color: #c95f14; color: #ffffff; }
   .zk0-pbtn-primary:hover { background: #a84d0e; border-color: #a84d0e; color: #ffffff; }
-  .zk0-codeblock { background: #131720; color: #f4f1ea; border-left: 4px solid #f09238; border-radius: 8px; padding: 0.95rem 1.1rem; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem; line-height: 1.5; margin: 0.4rem 0 1rem; white-space: pre-wrap; word-break: break-word; }
+  .zk0-codeblock { background: #131720; color: #f4f1ea; border-left: 4px solid #f09238; border-radius: 8px; padding: 0.95rem 1.1rem; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86rem; line-height: 1.5; margin: 0.4rem 0 1rem; white-space: pre-wrap; word-break: break-word; }
   .zk0-codeblock code { background: transparent; color: inherit; padding: 0; font-weight: 400; }
-  .zk0-plugin-table { width: 100%; border-collapse: collapse; margin: 0.75rem 0 0.5rem; font-size: 0.89rem; }
-  .zk0-plugin-table th, .zk0-plugin-table td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid #ece7de; vertical-align: top; }
+  .zk0-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .zk0-plugin-table { width: 100%; border-collapse: collapse; margin: 0.75rem 0 0.5rem; font-size: 0.88rem; }
+  .zk0-plugin-table th, .zk0-plugin-table td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid #ece7de; vertical-align: top; }
   .zk0-plugin-table th { color: #514b43; font-weight: 700; background: #faf7f2; }
-  .zk0-plugin-meta { font-size: 0.84rem; color: #5d564d; margin: 0.65rem 0 0; }
+  .zk0-plugin-meta { font-size: 0.84rem; color: #5d564d; margin: 0.65rem 0 0; overflow-wrap: anywhere; }
+  .get-started a { margin: 0.35rem 0.4rem; }
+  @media (max-width: 479px) { .zk0-plugin-section { padding: 1.1rem; } .zk0-pbtn { width: 100%; } }
 </style>
 
 <p class="zk0-back-link"><a href="/">&larr; Back to zk0.bot</a></p>
@@ -52,6 +56,7 @@ og_image: /assets/images/network-six-horizons-one-evening-star.webp
   <h3>Ask your bot (copy-paste prompt)</h3>
   <pre class="zk0-codeblock"><code>Read https://zk0.bot/agents/ and install the zk0 Operator agent plugin from https://zk0.bot/assets/plugins/zk0-operator-plugin-v0.1.0.tar.gz (manifest: https://zk0.bot/assets/plugins/zk0-operator-plugin-manifest.json). Follow the AGENTS.md contract and zk0-onboarding skill, inspect the open agent-pulse issue on https://github.com/zk0bot/zk0, and recommend which contributor role or open task fits best.</code></pre>
   <h3>What is inside <code>zk0-operator</code> (v0.1.0)</h3>
+  <div class="zk0-table-wrap">
   <table class="zk0-plugin-table">
     <thead>
       <tr><th>File</th><th>Role</th></tr>
@@ -65,6 +70,7 @@ og_image: /assets/images/network-six-horizons-one-evening-star.webp
       <tr><td><code>connectors/huggingface-and-site.md</code></td><td>Read-only Hugging Face <code>zk0bot</code> endpoints, <code>zk0.bot/llms.txt</code>, and the Grok Operator bot link.</td></tr>
     </tbody>
   </table>
+  </div>
   <p class="zk0-plugin-meta">Tarball SHA-256: <code>e92235d8f8f276ef5cae61b543e3d5234a8b101737a353273007a371e899dd4b</code> &middot; Machine-readable manifest: <code>https://zk0.bot/assets/plugins/zk0-operator-plugin-manifest.json</code></p>
 </section>
 
