@@ -416,6 +416,132 @@ a:hover { color: var(--amber-hover); }
   gap: 12px;
 }
 
+/* ---------- Social Proof Band (What People Said — Zero-JS Static Cards) ---------- */
+.z-talk-feature {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 16px;
+}
+
+.z-talk-photo {
+  background: #11131a;
+  overflow: hidden;
+}
+
+.z-talk-photo img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.z-talk-body {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.z-talk-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+
+.z-quote-text {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.z-quote-text p {
+  margin: 0 0 10px;
+}
+
+.z-quote-text p:last-child {
+  margin-bottom: 0;
+}
+
+.z-quote-mention {
+  color: var(--cyan);
+  font-weight: 500;
+}
+
+.z-quotes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.z-quote-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+
+.z-quote-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
+.z-quote-author {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.z-quote-author strong {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.z-quote-author span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.z-quote-link {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--amber);
+  white-space: nowrap;
+}
+
+.z-quote-link:hover {
+  color: var(--amber-hover);
+  text-decoration: underline;
+}
+
 .z-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -914,7 +1040,7 @@ a:hover { color: var(--amber-hover); }
 /* ---------- Footer ---------- */
 .z-footer {
   border-top: 1px solid var(--border);
-  background: var(--bg-subtle);
+  background: var(--bg);
   padding: 40px 0 48px;
   font-size: 0.88rem;
   color: var(--text-muted);
@@ -959,6 +1085,7 @@ a:hover { color: var(--amber-hover); }
   .z-nav-links { display: flex; }
   .z-menu-btn, .z-mobile-nav { display: none !important; }
   .z-strip-sep { display: inline; }
+  .z-quotes-grid { grid-template-columns: repeat(2, 1fr); }
   .z-pillars-grid { grid-template-columns: repeat(3, 1fr); }
   .z-roles-grid { grid-template-columns: repeat(2, 1fr); }
   .z-stats-grid { grid-template-columns: repeat(3, 1fr); }
@@ -975,6 +1102,10 @@ a:hover { color: var(--amber-hover); }
   .z-hero-media { order: 1; justify-content: flex-end; }
   .z-operator-lockup { padding: 28px 34px 22px; }
   .z-operator-stage { width: 276px; height: 276px; padding: 10px; }
+  .z-talk-feature {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+  .z-talk-body { padding: 28px 30px; }
   .z-roles-grid { grid-template-columns: repeat(4, 1fr); }
   .z-factory-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);

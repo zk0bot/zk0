@@ -77,7 +77,90 @@ permalink: /
       <a href="https://huggingface.co/zk0bot">Hugging Face: 18 models · 27 datasets · 3 collections</a>
     </div>
   </section>
-  <section class="z-section" id="network">
+  <section class="z-section" id="community">
+    <div class="z-wrap">
+      <p class="z-kicker">What people said</p>
+      <h2 class="z-h2">In the room in Austin, and across open robotics.</h2>
+      <p class="z-section-lead">From the Austin Robotics talk at HICAM to the Flower &times; LeRobot launch that kicked off the open federated robotics stack.</p>
+      <article class="z-talk-feature">
+        <div class="z-talk-photo">
+          <img src="/assets/images/austin-robotics-hicam-talk.jpg" alt="Packed room of over 200 builders at the Austin Robotics meetup at HICAM watching the Decentralized Robotics AI / LeRobot presentation." width="1574" height="1180">
+        </div>
+        <div class="z-talk-body">
+          <div>
+            <div class="z-talk-tag">Austin Robotics &middot; HICAM Talk</div>
+            <div class="z-quote-text">
+              <p>Austin Robotics meetup is on fire. Over 200 attendees last night at the awesome <a href="http://hicam.io">hicam.io</a> space across the street from <span class="z-quote-mention">@Tesla</span> Giga Texas. Builders, students, founders, investors. Hi voltage vibes.</p>
+              <p><a href="https://austinrobotics.io/">austinrobotics.io</a></p>
+              <p>kudos to <span class="z-quote-mention">@flooorin</span> and supporters for making it happen.</p>
+            </div>
+          </div>
+          <div class="z-quote-foot">
+            <div class="z-quote-author">
+              <strong>ivelin.eth &#128737;&#65039;&#129302;</strong>
+              <span>@ivelini &middot; January 29, 2026</span>
+            </div>
+            <a class="z-quote-link" href="https://x.com/ivelini/status/2016885550741852291" target="_blank" rel="noopener noreferrer">View post on X &#8599;</a>
+          </div>
+        </div>
+      </article>
+      <div class="z-quotes-grid">
+        <blockquote class="z-quote-card">
+          <div class="z-quote-text">
+            <p>It's time for a complete open-source stack for autonomy/robotics plus distributed learning. The first step is here: <span class="z-quote-mention">@LeRobotHF</span> + <span class="z-quote-mention">@flwrlabs</span> LFG &#128640; <span class="z-quote-mention">@comma_ai</span> <span class="z-quote-mention">@wayve_ai</span> <span class="z-quote-mention">@Figure_robot</span> <span class="z-quote-mention">@Tesla</span></p>
+          </div>
+          <footer class="z-quote-foot">
+            <div class="z-quote-author">
+              <strong>nic lane</strong>
+              <span>@niclane7 &middot; January 15, 2025</span>
+            </div>
+            <a class="z-quote-link" href="https://x.com/niclane7/status/1879597539676266726" target="_blank" rel="noopener noreferrer">Original post &#8599;</a>
+          </footer>
+        </blockquote>
+        <blockquote class="z-quote-card">
+          <div class="z-quote-text">
+            <p>We are not so far from a future where robots will be constantly learning by interacting with humans and their environments.</p>
+            <p>Frameworks like <span class="z-quote-mention">@flwrlabs</span> will enable these robots to learn much faster by continuously sharing their learnings.</p>
+            <p>We really live in a sci-fi movie &#128517;</p>
+          </div>
+          <footer class="z-quote-foot">
+            <div class="z-quote-author">
+              <strong>Remi Cadene</strong>
+              <span>@RemiCadene &middot; January 15, 2025</span>
+            </div>
+            <a class="z-quote-link" href="https://x.com/RemiCadene/status/1879592068865282227" target="_blank" rel="noopener noreferrer">Original post &#8599;</a>
+          </footer>
+        </blockquote>
+        <blockquote class="z-quote-card">
+          <div class="z-quote-text">
+            <p>Open-source robots just got a boost. Frameworks like Flower FL enable faster learning, efficient scaling, and continuous knowledge sharing using real-world data.</p>
+          </div>
+          <footer class="z-quote-foot">
+            <div class="z-quote-author">
+              <strong>&#120464;&#120106;&#120830;&#120481;&#120481;&#120830;</strong>
+              <span>@gm8xx8 &middot; January 15, 2025</span>
+            </div>
+            <a class="z-quote-link" href="https://x.com/gm8xx8/status/1879633368427761785" target="_blank" rel="noopener noreferrer">Original post &#8599;</a>
+          </footer>
+        </blockquote>
+        <blockquote class="z-quote-card">
+          <div class="z-quote-text">
+            <p>Federated Learning Meets Robotics: &#129302; LeRobot + &#127804; Flower</p>
+            <p>This demo demonstrates how robots in remote environments can collaboratively train an AI model using their local data, which is then aggregated into a shared model.</p>
+            <p>In this quickstart, you will train a Diffusion policy&hellip;</p>
+          </div>
+          <footer class="z-quote-foot">
+            <div class="z-quote-author">
+              <strong>Flower</strong>
+              <span>@flwrlabs &middot; January 15, 2025</span>
+            </div>
+            <a class="z-quote-link" href="https://x.com/flwrlabs/status/1879571258532036739" target="_blank" rel="noopener noreferrer">Original post &#8599;</a>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+  <section class="z-section z-section-alt" id="network">
     <div class="z-wrap">
       <p class="z-kicker">The Network</p>
       <h2 class="z-h2">Many desks, one shared model.</h2>
@@ -107,7 +190,7 @@ permalink: /
       </div>
     </div>
   </section>
-  <section class="z-section z-section-alt" id="how-it-works">
+  <section class="z-section" id="how-it-works">
     <div class="z-wrap">
       <p class="z-kicker">Architecture</p>
       <h2 class="z-h2">3T + Trainer: four clean jobs, one safe arm.</h2>
@@ -139,7 +222,7 @@ permalink: /
       </div>
     </div>
   </section>
-  <section class="z-section" id="factory">
+  <section class="z-section z-section-alt" id="factory">
     <div class="z-wrap">
       <p class="z-kicker">The Learning Factory</p>
       <h2 class="z-h2">Six floors from desk demo to signed proof.</h2>
@@ -177,7 +260,7 @@ permalink: /
       </div>
     </div>
   </section>
-  <section class="z-section z-section-alt" id="evidence">
+  <section class="z-section" id="evidence">
     <div class="z-wrap">
       <p class="z-kicker">Honest Evidence</p>
       <h2 class="z-h2">Every claim here sits behind a signed record.</h2>
@@ -214,7 +297,7 @@ permalink: /
       </div>
     </div>
   </section>
-  <section class="z-section" id="ways-in">
+  <section class="z-section z-section-alt" id="ways-in">
     <div class="z-wrap">
       <p class="z-kicker">Ways In</p>
       <h2 class="z-h2">Help build the shared brain.</h2>
