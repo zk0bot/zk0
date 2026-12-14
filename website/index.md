@@ -58,7 +58,6 @@ permalink: /
               <img src="/assets/images/zk0-operator-avatar.png" alt="The zk0 Operator — the orange robot-arm emblem of zk0" width="256" height="256" fetchpriority="high">
             </span>
           </a>
-          <p class="z-operator-intro">Meet the zk0 Operator, our Grok Q&amp;A bot on x.ai. Connect an AI coding assistant, chat with the bot, or grab a vinyl sticker:</p>
           <div class="z-operator-actions" role="group" aria-label="zk0 Operator actions">
             <a class="z-btn z-btn-primary z-operator-primary" href="/agents/#plugin">Onboard your agent &rarr;</a>
             <div class="z-operator-secondary-row">
