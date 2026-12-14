@@ -34,7 +34,7 @@
     {
       "name": "zk0-node-operator",
       "path": "skills/zk0-node-operator/SKILL.md",
-      "description": "Local development setup, pytest verification, and the certified zk0 node-operator flow (privacy boundary, zk0 doctor, calibration gate, signed records, and current enrollment status)."
+      "description": "Local Python setup, privacy rules, how a training node runs, and the current network status."
     },
     {
       "name": "zk0-verifier",
@@ -56,8 +56,8 @@
   ],
   "download": {
     "url": "https://zk0.bot/assets/plugins/zk0-operator-plugin-v0.1.0.tar.gz",
-    "sha256": "e92235d8f8f276ef5cae61b543e3d5234a8b101737a353273007a371e899dd4b",
-    "size_bytes": 6231,
+    "sha256": "b08cdc86eb1e407a9291eac746840bc0ea28d0af32a63e23bea96573a1193b28",
+    "size_bytes": 6294,
     "install_cmd": "curl -fsSL https://zk0.bot/assets/plugins/zk0-operator-plugin-v0.1.0.tar.gz | tar -xz",
     "repo_path": "https://github.com/zk0bot/zk0/tree/main/plugins/zk0-operator"
   },

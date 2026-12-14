@@ -47,7 +47,7 @@
           "legalName": "CocoonHive LLC dba zk0",
           "url": "https://zk0.bot/",
           "logo": "https://zk0.bot/assets/images/icon-512.png",
-          "description": "Open-source decentralized robotics AI. Robot arms in homes and small labs train one shared SmolVLA-class model together — demonstrations stay at the desk, and only what the arms learn travels.",
+          "description": "Open-source, community-trained robotics AI. Robot arms in homes and small labs train one shared SmolVLA model together while keeping private camera video on each local computer.",
           "founder": {
             "@type": "Person",
             "name": "Ivelin Ivanov",
@@ -171,9 +171,14 @@
             var name = document.getElementById('z-name').value.trim();
             var email = document.getElementById('z-email').value.trim();
             var doorEl = form.querySelector('input[name="z-door"]:checked');
-            var door = doorEl ? doorEl.value : 'Run a node';
-            var title = 'Register interest — ' + door;
-            var body = 'Name: ' + name + '\nEmail: ' + email + '\nDoor: ' + door + '\n\nFiled from the zk0.bot register-interest form.';
+            var role = doorEl ? doorEl.value : 'Run a training node';
+            var title = 'Put my name down — ' + role;
+            var lines = ['Name or handle: ' + name];
+            if (email) lines.push('Contact: ' + email);
+            lines.push('How I want to help: ' + role);
+            lines.push('');
+            lines.push('Filed from the zk0.bot Ways In form.');
+            var body = lines.join('\n');
             var url = 'https://github.com/zk0bot/zk0/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
             window.open(url, '_blank', 'noopener');
           });

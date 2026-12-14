@@ -1,38 +1,47 @@
 ---
 layout: custom
-title: "Evidence & Signed Records — zk0"
-description: "Signed dry-run records (15), honest simulation baseline (0 for 20), live Hugging Face inventory (18 models, 27 datasets, 3 collections), and public talks."
+title: "Public Results & Progress — zk0"
+description: "What zk0 has built and what comes next: tested shared-training software (15 signed step receipts), 18 open models and 27 datasets on Hugging Face, and the 0-of-20 simulation baseline contributors can help beat."
 og_image: /assets/images/network-six-horizons-one-evening-star.webp
 permalink: /evidence/
 ---
 
 <p><a href="/">&larr; Back to zk0.bot</a></p>
 
-# Evidence &amp; Signed Records
+# Public Results &amp; Progress
 
-The node package is built and certified, and a full-loop dry run of it produced **15 signed records**. Each record is signed, and the claim behind it can be checked directly against public artifacts.
+The shared-training software is tested, our early models and simulation scenes are open to download, and the benchmark is sitting at **0 of 20**. Everything is in place for outside contributors to help teach an open robot model its first real tasks.
 
-## The hard number, stated plainly
+## What you can inspect and download today
 
-The current shared beginner model was tested in simulation on 20 trials and succeeded at none of them — **0 for 20 in simulation**. Those trial records sit in public alongside the rest of the signed records, so that claim is checkable too.
+Our shared-training software runs end to end. One full test covered install, arm calibration, local training, and update sharing, logging **15 signed step receipts** that show every step completed and credit the test setup.
 
-The next step is the real one: a shared model trained across real desks and checked on a real arm. That work is not finished yet. The first node operators are the ones who will do it. When you run a node, your demonstrations go into that training, and the signed records show what your desk contributed.
+Our early models, recordings, and simulation assets are already live on Hugging Face, an open repository for AI files. As of Dec 14, 2026, anyone can download **18 experimental robot models, 27 task-recording datasets, and 3 packs of 3D simulation objects** under [huggingface.co/zk0bot](https://huggingface.co/zk0bot). Our earlier shared-training prototype, trained without sharing raw video, is also hosted under founder Ivelin Ivanov's account.
 
-## Public Hugging Face Inventory (live-counted Dec 14, 2026)
+- [All 18 models, 27 datasets, and 3 simulation packs on Hugging Face](https://huggingface.co/zk0bot)
+- [Verified 3D simulation scenes with working robot-arm task solutions](https://huggingface.co/datasets/zk0bot/sim-scene-solutions)
+- [Open community robot task datasets published under zk0bot](https://huggingface.co/datasets?author=zk0bot)
+- [Earlier shared-training robot model prototype (hosted under founder Ivelin Ivanov's account)](https://huggingface.co/ivelin/zk0-smolvla-fl)
 
-- **18 models · 27 datasets · 3 collections** under [`huggingface.co/zk0bot`](https://huggingface.co/zk0bot)
-- [The FL-era SmolVLA checkpoint (`ivelin/zk0-smolvla-fl`) — Hugging Face](https://huggingface.co/ivelin/zk0-smolvla-fl)
-- [The simulation solution library (`zk0bot/sim-scene-solutions`) — Hugging Face](https://huggingface.co/datasets/zk0bot/sim-scene-solutions)
-- [The preserved LeRobot community datasets (`author=zk0bot`) — Hugging Face](https://huggingface.co/datasets?author=zk0bot)
+## From 0 of 20 to the first working tasks
 
-## Primary Documents &amp; Public Appearances
+Our first shared model solved **0 of 20** tabletop robot-arm tasks in a 3D physics simulator. A single lab arm only sees one table, one camera angle, and one set of objects. Getting an open robot model off zero takes real demonstrations across different rooms, lighting, and everyday objects, paired with strict checking so failed recordings never enter training.
 
-- [Verify it yourself (`RESULTS.md`) — GitHub](https://github.com/zk0bot/zk0/blob/main/RESULTS.md)
-- [The zk0 white paper (PDF, Dec 2025)](/docs/zk0-white-paper-Dec-2025.pdf)
-- [Flower's official LeRobot quickstart example (tagged `zk0`)](https://flower.ai/docs/examples/quickstart-lerobot.html)
-- [Austin Robotics, Jan 28, 2026 — "Decentralized Robotics AI" talk at HICAM (Meetup)](https://www.meetup.com/austin-robotics/events/310607798/)
-- [Austin Robotics event page](https://AustinRobotics.io/event?id=310607798)
-- [HICAM listing for the talk](https://hicam.io/event/austin-robotics-and-ai-january)
-- [F50 Physical AI Summit, Austin — "Many Arms, One Brain" official recap](https://physical.f50.ai/recap-atx-2026)
-- [The founder's write-up of the meetup talk — Pirin.ai](https://www.pirin.ai/insights/decentralized-robotics-ai-zk0)
-- [The first network — FL era archive (`v0.8.1`)](/archive/fl-era/)
+You do not need a robotics lab to help beat 0 of 20:
+
+- **Have a desktop robot arm?** Put your name down to connect it as a training node. Your camera video stays private on your computer, and your setup gets credited in the public log.
+- **No robot arm?** Check test videos so bad recordings stay out of training, verify simulation runs, or suggest everyday household and workshop tasks the model should learn next.
+- **Use an AI coding assistant?** Connect it to help build 3D simulation scenes, check raw test files, or tackle open issues on GitHub.
+
+## Results log, talks &amp; archive
+
+- [Full results log and open issues on GitHub](https://github.com/zk0bot/zk0/blob/main/RESULTS.md)
+- [Official starter tutorial built with zk0 using Flower and LeRobot, two open tools for shared robot training](https://flower.ai/docs/examples/quickstart-lerobot.html)
+- [Austin Robotics Meetup, Jan 28, 2026: "Decentralized Robotics AI" talk at the HICAM robotics hub](https://www.meetup.com/austin-robotics/events/310607798/)
+- [Austin Robotics event listing](https://AustinRobotics.io/event?id=310607798)
+- [HICAM event listing](https://hicam.io/event/austin-robotics-and-ai-january)
+- [F50 Physical AI Summit, Austin: "Many Arms, One Brain" conference recap](https://physical.f50.ai/recap-atx-2026)
+- [Founder's write-up of the Austin Robotics talk on Pirin.ai, Ivelin Ivanov's blog](https://www.pirin.ai/insights/decentralized-robotics-ai-zk0)
+- [Archive: our early shared-training prototype (v0.8.1) and historical December 2025 white paper](/archive/fl-era/)
+
+The training software works, the open assets are live, and we are ready to beat 0 of 20. [See how to join](/#ways-in) or [connect an AI agent](/agents/).
