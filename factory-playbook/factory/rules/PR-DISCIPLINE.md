@@ -44,11 +44,13 @@ opens.
 
 A pull request with a recorded independent `Verified PASS` — the expert-panel approval route for design-bearing or material work, or independent separate-context review for routine changes (`Builder != Verifier`; cross-family when material) — is merged without blocking on the founder. Waiting for a founder tap on an independently cleared merge is a defect of the loop, not diligence.
 
-**Exception-only founder escalation (founder ruling, 2026-12-15):** escalate to the founder **only** when a PR involves exceptionally sensitive situations that may lead to material changes or otherwise dangerous actions that reviewers are doubtful about, including:
+**Exception-only founder escalation (founder ruling, 2026-12-15):** escalate to the founder **only** in the following two cases:
 
-- changes to `.github/**` or `ci/**` (`guarded-merge` queue);
-- releases, version tags, or breaking deployment/public-claim changes;
-- safety-ceiling, `CERTIFIED-DATA-GATE`, or spend/legal-impacting changes;
-- any split panel or residual doubt raised by an independent reviewer.
+1. **Unconditional founder-sign-off classes** (always escalate even if independent reviewers agree):
+   - changes to `.github/**` or `ci/**` (`guarded-merge` queue);
+   - releases, version tags, or breaking deployment/public-claim changes;
+   - changes to safety ceilings, `CERTIFIED-DATA-GATE`, or spend/legal-impacting commitments.
+2. **Doubt-triggered escalation** (for any other PR):
+   - any split panel, unresolved conflict, or residual doubt raised by an independent reviewer that the PR may cause a material or dangerous change.
 
-Where the independent reviewers converge cleanly with zero doubt, the supervisor (Muse) or owning lane merges and propagates the update through the record.
+Where a PR touches none of the unconditional classes above and the independent reviewers converge cleanly with `Verified PASS` and zero doubt, the supervisor (Muse) or owning lane merges without blocking on the founder and propagates the update through the record.
