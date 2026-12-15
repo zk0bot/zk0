@@ -40,6 +40,15 @@ counts our open PRs across the working repos. The pr-shipping playbook
 runs both and prints their output into the todo artifact before any new PR
 opens.
 
-## Merge authority (founder ruling, 2026-12-12)
+## Merge authority (founder rulings, 2026-12-12 and 2026-12-15)
 
-A pull request with a recorded independent Verified PASS — the expert-panel approval route for design-bearing work, the separate-context verification for the rest — is merged without a founder decision card. The founder is asked only when a dispute cannot be reconciled, one item at a time. Waiting for a founder tap on an approved merge is a defect of the loop, not diligence. This is the merge instance of the panel-consensus authority: where the panel converges, Muse decides and acts.
+A pull request with a recorded independent `Verified PASS` — the expert-panel approval route for design-bearing or material work, or independent separate-context review for routine changes (`Builder != Verifier`; cross-family when material) — is merged without blocking on the founder. Waiting for a founder tap on an independently cleared merge is a defect of the loop, not diligence.
+
+**Exception-only founder escalation (founder ruling, 2026-12-15):** escalate to the founder **only** when a PR involves exceptionally sensitive situations that may lead to material changes or otherwise dangerous actions that reviewers are doubtful about, including:
+
+- changes to `.github/**` or `ci/**` (`guarded-merge` queue);
+- releases, version tags, or breaking deployment/public-claim changes;
+- safety-ceiling, `CERTIFIED-DATA-GATE`, or spend/legal-impacting changes;
+- any split panel or residual doubt raised by an independent reviewer.
+
+Where the independent reviewers converge cleanly with zero doubt, the owning lane merges and propagates the update through the record.
