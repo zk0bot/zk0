@@ -51,4 +51,4 @@ A pull request with a recorded independent `Verified PASS` — the expert-panel 
 - safety-ceiling, `CERTIFIED-DATA-GATE`, or spend/legal-impacting changes;
 - any split panel or residual doubt raised by an independent reviewer.
 
-Where the independent reviewers converge cleanly with zero doubt, the owning lane merges and propagates the update through the record.
+Where the independent reviewers converge cleanly with zero doubt, the supervisor (Muse) or owning lane merges and propagates the update through the record.
