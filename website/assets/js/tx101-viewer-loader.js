@@ -1,7 +1,7 @@
 /* TX-101 RC2 Interactive MuJoCo 4.2.0 WASM Viewer — Click-to-Load + Fail-Closed Fallback
  * Zero external runtime dependencies: serves strictly same-origin /assets/tx101-viewer/.
- * Guarantees in ALL degraded modes (no JS, no WebGL, no WebAssembly, blocked bundle,
- * runtime throw, or load timeout): visible certified still image, friendly fallback text,
+ * Guarantees in ALL degraded modes (no JS, no WebGL 2, no WebAssembly, blocked bundle,
+ * runtime throw, or load timeout): visible TX-101 RC2 still image, friendly fallback text,
  * zero blank canvas, zero hung spinner, and zero uncaught JS exceptions.
  */
 (function () {
@@ -28,10 +28,7 @@
     try {
       var probe = document.createElement('canvas');
       if (!probe || typeof probe.getContext !== 'function') return false;
-      var ctx =
-        probe.getContext('webgl2') ||
-        probe.getContext('webgl') ||
-        probe.getContext('experimental-webgl');
+      var ctx = probe.getContext('webgl2');
       if (!ctx) return false;
       try {
         var ext = ctx.getExtension && ctx.getExtension('WEBGL_lose_context');
@@ -191,7 +188,7 @@
         if (!hasWebAssembly()) {
           showFallback(
             'no-webassembly',
-            'WebAssembly is unavailable in this browser.'
+            'WebAssembly is turned off or unavailable in this browser. Try opening this page in a current desktop browser.'
           );
           return;
         }
@@ -199,7 +196,7 @@
         if (!hasWebGL()) {
           showFallback(
             'no-webgl',
-            'WebGL hardware or software rendering is unavailable in this browser.'
+            '3D graphics (WebGL 2) are turned off or unavailable in this browser. Try enabling hardware acceleration or opening this page in a WebGL 2-capable desktop browser.'
           );
           return;
         }
@@ -242,34 +239,37 @@
               function attachFrameErrorTraps() {
                 try {
                   var fw = iframe.contentWindow;
-                  if (!fw) return;
+                  if (!fw || fw.__zk0Tx101TrapsAttached) return;
+                  fw.__zk0Tx101TrapsAttached = true;
                   fw.addEventListener('error', function (ev) {
                     if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
                     failSafe(
                       'runtime-error',
-                      'The interactive 3D simulation encountered a browser runtime error.'
+                      'The interactive 3D viewer hit an unexpected error while running.'
                     );
                   });
                   fw.addEventListener('unhandledrejection', function (ev) {
                     if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
                     failSafe(
                       'runtime-error',
-                      'The interactive 3D simulation could not complete initialization.'
+                      'The interactive 3D viewer could not finish starting up.'
                     );
                   });
                 } catch (_ignore) {}
               }
 
+              attachFrameErrorTraps();
               iframe.addEventListener('load', attachFrameErrorTraps);
               iframe.addEventListener('error', function () {
                 failSafe(
                   'bundle-blocked',
-                  'The interactive 3D viewer bundle could not be loaded.'
+                  'The interactive 3D viewer files could not be loaded.'
                 );
               });
 
               activePoll = window.setInterval(function () {
                 if (settled) return;
+                attachFrameErrorTraps();
                 try {
                   var doc = iframe.contentDocument;
                   if (!doc) return;
@@ -284,15 +284,15 @@
                 } catch (_err) {
                   failSafe(
                     'runtime-error',
-                    'The interactive 3D viewer frame could not initialize cleanly.'
+                    'The interactive 3D viewer frame could not start cleanly.'
                   );
                 }
-              }, 120);
+              }, 20);
 
               activeTimeout = window.setTimeout(function () {
                 failSafe(
                   'load-timeout',
-                  'The interactive 3D simulation timed out before rendering.'
+                  'The interactive 3D viewer took too long to start (timed out before rendering).'
                 );
               }, timeoutMs);
             } catch (_innerErr) {

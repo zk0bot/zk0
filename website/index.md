@@ -93,9 +93,9 @@ permalink: /
                 <svg class="z-repo-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.4-5.26 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
                 GitHub &middot; zk0bot/tx-101 <span class="z-repo-arrow" aria-hidden="true">&#8599;</span>
               </span>
-              <span class="z-repo-badge">RC2 &middot; Design Release Candidate</span>
+              <span class="z-repo-badge">Design candidate &middot; Not yet built</span>
             </div>
-            <p class="z-repo-desc">TX-101 open 6-DOF coaxial-belt arm specification, MuJoCo 4.2.0 physics verification, and purchasable BOM (bench gates G2&ndash;G15 open).</p>
+            <p class="z-repo-desc">Open design files, 3D physics test reports, and a preliminary parts list for TX-101, our six-joint belt-driven robot arm. Not physically built yet.</p>
           </a>
           <a class="z-repo-card" href="https://huggingface.co/zk0bot" target="_blank" rel="noopener noreferrer">
             <div class="z-repo-top">
@@ -311,7 +311,7 @@ permalink: /
   <section class="z-section z-section-alt" id="factory">
     <div class="z-wrap">
       <p class="z-kicker">How The Factory Works</p>
-      <h2 class="z-h2">Seven floors from recorded tasks to verified hardware.</h2>
+      <h2 class="z-h2">Six software floors, plus open hardware design.</h2>
       <p class="z-section-lead">Public benchmark recordings move through 3D physics simulation, shared training, blind evaluation, real-arm runs, and independent quality control. Alongside those six software and data floors, Floor 7 designs open, field-repairable robot hardware under the same independent verification rules. Private home training video always stays local.</p>
       <div class="z-factory-grid">
         <div class="z-factory-art">
@@ -344,7 +344,7 @@ permalink: /
           </li>
           <li class="z-floor-item z-floor-item-hw">
             <span class="z-floor-num">07</span>
-            <div><strong>Hardware Design &amp; Prototyping</strong><span>Open, physics-verified robot hardware built for repairability and independent audit. First artifact: <a href="#hardware">TX-101</a> (RC2 design release candidate; bench gates G2&ndash;G15 open).</span></div>
+            <div><strong>Hardware Design &amp; Prototyping</strong><span>Open, easy-to-repair robot arm designs tested in 3D physics simulation and reviewed independently before we build a prototype. First design: <a href="#hardware">TX-101</a> (RC2 design release candidate; physical bench tests have not started yet).</span></div>
           </li>
         </ol>
       </div>
@@ -354,7 +354,7 @@ permalink: /
     <div class="z-wrap">
       <p class="z-kicker">Floor 7 &middot; Hardware Design &amp; Prototyping</p>
       <h2 class="z-h2">The PC of robotics. Personal Autonomous Robot.</h2>
-      <p class="z-section-lead">Our hardware programme aims for a durable, inexpensive, universally useful robot that entrepreneurs can assemble or buy at a reasonable price and put to work across many applications &mdash; positioned the way the PC enabled the internet and the iPhone enabled mobile. <strong>TX-101 is the programme&rsquo;s first artifact and a design release candidate (<code>RC2</code>, tag <code>rc2-physics-true-2026-12-20</code>), not a built or shipping robot.</strong> Physical bench gates <code>G2&ndash;G15</code> remain open before cutting metal, starting with <code>G3</code> (motor bench freeze).</p>
+      <p class="z-section-lead">Our hardware program aims for a durable, inexpensive, universally useful robot that entrepreneurs can assemble or buy at a reasonable price and put to work across many applications &mdash; positioned the way the PC enabled the internet and the iPhone enabled mobile. <strong>TX-101 is our first open design and a design release candidate (<code>RC2</code>, tag <code>rc2-physics-true-2026-12-20</code>), not a built or shipping robot.</strong> Physical bench tests (gates <code>G2&ndash;G15</code>) remain open before cutting metal, starting with motor bench testing (<code>G3</code>).</p>
 
       <div class="z-tx-viewer-card" id="tx101-viewer-card" data-viewer-state="poster">
         <div class="z-tx-stage">
@@ -367,7 +367,7 @@ permalink: /
         <div class="z-tx-bar">
           <div class="z-tx-bar-meta">
             <span class="z-tx-badge">RC2 Design Release Candidate</span>
-            <span class="z-tx-meta-note">Self-hosted MuJoCo 4.2.0 WebAssembly viewer (loads only on click)</span>
+            <span class="z-tx-meta-note">Self-hosted MuJoCo 4.2.0 WebAssembly viewer (loads on click; requires WebGL 2)</span>
             <span class="z-tx-status" id="z-tx101-status" role="status" aria-live="polite" hidden></span>
           </div>
           <div class="z-tx-bar-actions">
@@ -378,35 +378,35 @@ permalink: /
 
         <noscript>
           <div class="z-tx-fallback" role="status">
-            <strong>Your browser can&rsquo;t run the interactive 3D model &mdash; here is the verified TX-101 RC2 design image and full repository.</strong>
-            <span>JavaScript is disabled. Inspect all MuJoCo 4.2.0 XML models, simulation reports, and the purchasable BOM directly in <a href="https://github.com/zk0bot/tx-101/releases/tag/rc2-physics-true-2026-12-20" target="_blank" rel="noopener noreferrer">zk0bot/tx-101 (rc2-physics-true-2026-12-20)</a> or view certified renders in <a href="https://huggingface.co/datasets/zk0bot/tx-101-media" target="_blank" rel="noopener noreferrer">zk0bot/tx-101-media</a>.</span>
+            <strong>The interactive 3D viewer couldn&rsquo;t start here &mdash; inspect the TX-101 design image above or browse the full files on GitHub.</strong>
+            <span>JavaScript is disabled. Inspect all MuJoCo 4.2.0 XML models, simulation reports, and the preliminary parts list (BOM) directly in <a href="https://github.com/zk0bot/tx-101/releases/tag/rc2-physics-true-2026-12-20" target="_blank" rel="noopener noreferrer">zk0bot/tx-101 (rc2-physics-true-2026-12-20)</a> or view renders and simulation videos in <a href="https://huggingface.co/datasets/zk0bot/tx-101-media" target="_blank" rel="noopener noreferrer">zk0bot/tx-101-media</a>.</span>
           </div>
         </noscript>
 
         <div class="z-tx-fallback" id="z-tx101-fallback" role="status" aria-live="polite" hidden>
-          <strong>Your browser can&rsquo;t run the interactive 3D model &mdash; here is the verified TX-101 RC2 design image and full repository.</strong>
+          <strong>The interactive 3D viewer couldn&rsquo;t start here &mdash; inspect the TX-101 design image above or browse the full files on GitHub.</strong>
           <span id="z-tx101-fallback-detail"></span>
           <span class="z-tx-fallback-links">
             <a href="https://github.com/zk0bot/tx-101/releases/tag/rc2-physics-true-2026-12-20" target="_blank" rel="noopener noreferrer">Browse zk0bot/tx-101 (RC2) &#8599;</a>
             &middot;
-            <a href="https://github.com/zk0bot/tx-101/blob/main/BOM.md" target="_blank" rel="noopener noreferrer">Purchasable BOM &#8599;</a>
+            <a href="https://github.com/zk0bot/tx-101/blob/main/BOM.md" target="_blank" rel="noopener noreferrer">Draft BOM (BOM.md) &#8599;</a>
             &middot;
-            <a href="https://huggingface.co/datasets/zk0bot/tx-101-media" target="_blank" rel="noopener noreferrer">Certified media (HF) &#8599;</a>
+            <a href="https://huggingface.co/datasets/zk0bot/tx-101-media" target="_blank" rel="noopener noreferrer">Renders &amp; videos (HF) &#8599;</a>
           </span>
         </div>
 
         <div class="z-tx-disclosures">
           <div class="z-tx-disc-item">
             <strong>Design release candidate, not a built robot</strong>
-            <p>RC2 (<code>rc2-physics-true-2026-12-20</code>) is certified in MuJoCo 4.2.0 simulation only. Physical bench gates <code>G2&ndash;G15</code> are open (starting with <code>G3</code> motor bench freeze); simulation is never presented as bench proof.</p>
+            <p>RC2 (<code>rc2-physics-true-2026-12-20</code>) has been tested in MuJoCo 4.2.0 simulation only. Physical bench tests (gates <code>G2&ndash;G15</code>) are open, starting with motor bench testing (<code>G3</code>); simulation is never presented as physical proof.</p>
           </div>
           <div class="z-tx-disc-item">
-            <strong>Stepped live in browser vs. not</strong>
-            <p>Live in WebAssembly: rigid-body kinematics, coaxial timing-belt geometry, joint controls, and x-ray inspection. Not stepped live here: <code>45 &deg;C</code> motor thermal soaks, regenerative bus transients (<code>G15</code>), belt wear (<code>G12</code>), or tactile pad calibration (<code>G11</code>).</p>
+            <strong>What the 3D preview simulates (and doesn&rsquo;t)</strong>
+            <p>Simulated live in WebAssembly: rigid-body motion, coaxial timing-belt geometry, joint controls, and x-ray inspection. Not simulated live here: <code>45 &deg;C</code> motor heat tests, regenerative power spikes (<code>G15</code>), belt wear (<code>G12</code>), or fingertip tactile calibration (<code>G11</code>).</p>
           </div>
           <div class="z-tx-disc-item">
-            <strong>Browser-engine drift note</strong>
-            <p>Browser WASM uses WebGL rendering and local frame timing. Authoritative pass/fail numbers come from headless native MuJoCo 4.2.0 (<code>branch_results.json</code> and <code>SIM_VERIFICATION.md</code> in <code>zk0bot/tx-101</code>).</p>
+            <strong>Browser preview vs. full test numbers</strong>
+            <p>The browser preview uses WebGL rendering and local frame timing. Authoritative pass/fail numbers come from headless native MuJoCo 4.2.0 runs (<code>branch_results.json</code> and <code>SIM_VERIFICATION.md</code> in <code>zk0bot/tx-101</code>).</p>
           </div>
         </div>
       </div>
@@ -415,37 +415,37 @@ permalink: /
         <figure class="z-tx-closeup-frame">
           <img src="/assets/images/tx101-rc2-belt-closeup-wm.png" alt="Close-up of TX-101 RC2 coaxial timing belt drivetrain showing J2 72T pulley (pitch radius 34.38 mm), J3 inner 36T pulley (pitch radius 17.19 mm), and rigid locked jackscrew idler." width="1280" height="720">
           <figcaption class="z-hero-caption">
-            <span>Coaxial <strong>HTD-3M-324</strong> drivetrain: J2 72T (<code>r = 34.38 mm</code>), J3 inner 36T (<code>r = 17.19 mm</code>), and rigid locked jackscrew idler (no passive spring idlers).</span>
+            <span>Coaxial <strong>HTD-3M-324</strong> timing-belt drive: shoulder 72-tooth pulley (<code>r = 34.38 mm</code>), elbow inner 36-tooth pulley (<code>r = 17.19 mm</code>), and rigid locked jackscrew tensioner (no spring idlers).</span>
           </figcaption>
         </figure>
         <div class="z-tx-specs">
           <div class="z-role-card">
             <div class="z-role-tag">Drivetrain &amp; Frame</div>
-            <h3>Three-belt coaxial SO-101 class</h3>
-            <p>Preserves full SO-101 kinematics (<code>L1 = 116.0 mm</code>, <code>L2 = 135.0 mm</code>, elbow <code>&plusmn;97&deg;</code>) in boxed <code>5052-H32</code> / <code>6061-T6</code> aluminum with Branch A default <code>50.4:1</code> ratio.</p>
+            <h3>Three-belt coaxial SO-101 geometry</h3>
+            <p>Matches full SO-101 arm reach (<code>L1 = 116.0 mm</code>, <code>L2 = 135.0 mm</code>, elbow <code>&plusmn;97&deg;</code>) in boxed <code>5052-H32</code> / <code>6061-T6</code> aluminum with a default <code>50.4:1</code> drive ratio.</p>
           </div>
           <div class="z-role-card">
-            <div class="z-role-tag">MuJoCo 4.2.0 Campaign</div>
-            <h3>H1 task &amp; H3 safety screening</h3>
-            <p>Whole-task pick-and-place passes at <code>&mu; = 1.2</code> and dusty <code>&mu; = 0.5</code>. Branch A rigid-deck screening: <code>244.33 N</code> coast / <code>258.63 N</code> driven (<code>287.60 N</code> no-taper figure retained for <code>A_eff &ge; 1.20 cm&sup2;</code> bumpers).</p>
+            <div class="z-role-tag">MuJoCo 4.2.0 Simulation</div>
+            <h3>Pick-and-place &amp; impact screening</h3>
+            <p>Whole-task pick-and-place passes at clean (<code>&mu; = 1.2</code>) and dusty (<code>&mu; = 0.5</code>) friction. Against the <code>280 N</code> ISO/TS 15066 impact screening ceiling, the conservative no-taper driven estimate reaches <code>287.60 N</code> (exceeding <code>280 N</code> and governing bumper sizing at <code>A_eff &ge; 1.20 cm&sup2;</code> until physical impact tests at gate <code>G9</code> decide); rate-tapered simulation estimates are <code>244.33 N</code> coast / <code>258.63 N</code> driven.</p>
           </div>
           <div class="z-role-card">
-            <div class="z-role-tag">Pre-Freeze BOM</div>
+            <div class="z-role-tag">Preliminary Parts List</div>
             <h3>$750&ndash;$1,255+ arm &middot; $1,575&ndash;$2,245+ station</h3>
             <p>Reconciled directly to <code>DESIGN.md</code> &sect;8 and standalone <code>BOM.md</code>; open-quote and gate-pending rows are explicitly flagged rather than estimated away.</p>
           </div>
           <div class="z-role-card">
-            <div class="z-role-tag">Bench Gate Discipline</div>
-            <h3>G2&ndash;G15 open before cutting metal</h3>
-            <p><code>G1</code> simulation closed-with-rider and <code>G5</code> revolute jaw decided; <code>G3</code> motor bench freeze, <code>G8</code> carrier PCB, <code>G11</code> tactile rig, and <code>G15</code> bus scope proof remain open.</p>
+            <div class="z-role-tag">Physical Bench Tests</div>
+            <h3>Physical bench tests before cutting metal</h3>
+            <p>Simulation screening (<code>G1</code>, with open hardware caveats) and the revolute jaw choice (<code>G5</code>) are settled; motor bench testing (<code>G3</code>), carrier PCB (<code>G8</code>), tactile rig (<code>G11</code>), and power-bus scope tests (<code>G15</code>) stay open across gates <code>G2&ndash;G15</code> before metal is cut.</p>
           </div>
         </div>
       </div>
 
       <div class="z-deep-links">
         <a class="z-chip-link" href="https://github.com/zk0bot/tx-101/releases/tag/rc2-physics-true-2026-12-20" target="_blank" rel="noopener noreferrer">TX-101 Repository (RC2) &#8599;</a>
-        <a class="z-chip-link" href="https://github.com/zk0bot/tx-101/blob/main/BOM.md" target="_blank" rel="noopener noreferrer">Purchasable BOM (BOM.md) &#8599;</a>
-        <a class="z-chip-link" href="https://huggingface.co/datasets/zk0bot/tx-101-media" target="_blank" rel="noopener noreferrer">Verification Media on Hugging Face &#8599;</a>
+        <a class="z-chip-link" href="https://github.com/zk0bot/tx-101/blob/main/BOM.md" target="_blank" rel="noopener noreferrer">Draft BOM (BOM.md) &#8599;</a>
+        <a class="z-chip-link" href="https://huggingface.co/datasets/zk0bot/tx-101-media" target="_blank" rel="noopener noreferrer">Renders &amp; Videos on Hugging Face &#8599;</a>
         <a class="z-chip-link" href="https://github.com/zk0bot/tx-101/blob/rc2-physics-true-2026-12-20/DESIGN.md" target="_blank" rel="noopener noreferrer">Full Specification (DESIGN.md) &#8599;</a>
       </div>
     </div>

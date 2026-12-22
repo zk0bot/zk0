@@ -11,7 +11,7 @@
  *        - mode3_nowasm         (WebAssembly deleted/undefined)
  *        - mode4_blocked_bundle (ES module/WASM bundle aborted via route.abort)
  *        - mode5_runtime_throw  (induced runtime throw inside viewer initialization)
- *      Asserts on every degraded mode: friendly fallback message + visible certified still image
+ *      Asserts on every degraded mode: friendly fallback message + visible TX-101 RC2 still image
  *      (naturalWidth > 0), ZERO blank canvas, ZERO hung spinner, ZERO unhandled page error.
  *   4. Visual regression screenshots saved to --out-dir with deterministic SHA-256 manifest.
  *
@@ -218,7 +218,7 @@ async function assertDegradedFallback(page, modeName, { jsDisabled = false } = {
   assert(!res.statusVisible, `[${modeName}] Hung loading status/spinner visible in fallback mode`);
   assert(res.fallbackVisible, `[${modeName}] Friendly fallback message not visible (got text=${JSON.stringify(res.fallbackText)})`);
   assert(
-    res.fallbackText.includes("Your browser can") && res.fallbackText.includes('TX-101 RC2'),
+    res.fallbackText.includes('interactive 3D viewer couldn') && res.fallbackText.includes('TX-101'),
     `[${modeName}] Fallback copy missing required friendly message: ${res.fallbackText}`
   );
   if (jsDisabled) {
