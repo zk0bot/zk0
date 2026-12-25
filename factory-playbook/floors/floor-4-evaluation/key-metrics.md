@@ -43,23 +43,36 @@ has set them; otherwise the target is marked not yet ruled.
 - **Target:** not yet ruled. Battery sizes follow their preregistered
   designs; no factory-wide repetition count has been ruled.
 
-## Chained-run pass rate against the bar
+## Chained-run pass rate against the bar (Qualification Standard)
 
-- **Computation:** share of chained whole-task runs — planning,
-  navigation, and driving together — that succeed end to end.
-- **Source:** chained evaluation reports, with decision traces for
-  failure attribution.
-- **Target (the bar):** 80% chained whole-task success (source: the
-  PRIM-001 decision set, ruling of 2026-12-02; status: provisional).
-  Component results do not substitute for this measure.
-- **Headline rule:** in every Floor 4 readout, the headline is this
-  chained whole-task completion figure, on camera-checkable episodes.
-  A highest-milestone, mean-progress, or segment-completion number is
-  not the headline and is not composability evidence; where one of
-  those numbers is printed, it is labelled diagnostic, and the
-  completion figure appears in the same readout. (CurrentDojo panel
-  consensus C1, 2026-12-12; the bar above is unchanged — no external
-  figure is adopted in its place.)
+- **Computation:** share of continuous whole-task plan-following runs —
+  a Driver executing the ordered, back-to-back segment prompts that
+  represent a task's solution in one scene with **zero resets between
+  segments** — that achieve whole-task PASS under the governing
+  whole-task judging brief (clean seating/engagement, gripper
+  open/released, clean disengagement, contact-free settle tail, no
+  post-release undo), reported alongside **mandatory per-segment
+  boundary attribution** (which transition failed and the re-entry state
+  at each boundary).
+- **Source:** chained evaluation reports, with per-segment boundary
+  attribution and decision traces for failure localization.
+- **Target (the qualification bar):** **≥50% pooled chained whole-task
+  completion over ≥500 chains**, with **≥40% per-task floor** (source:
+  founder ruling, 2026-12-25,
+  `rules/FULL-TASK-QUALIFICATION-STANDARD.md`; supersedes the earlier
+  provisional 80% PRIM-001 figure of 2026-12-02 until revised through a
+  formal panel and preregistration update).
+- **Qualification & diagnostics rule:** this chained whole-task
+  completion figure is **THE sole qualification standard** for Driver
+  checkpoints, Planner/Navigator claims that depend on Driver execution,
+  and architecture/training cell KEEP decisions. Segment-level,
+  per-primitive, highest-milestone, or mean-progress numbers are
+  **diagnostics only** — never presented as qualification, passing, or
+  certification on any surface, never grandfathered, and always
+  explicitly labelled diagnostic alongside the chained completion figure
+  (or **UNQUALIFIED** when no chained readout exists yet). A cell that
+  improves segment scores without improving chained whole-task
+  completion is **not a KEEP**.
 
 ## Skeleton items
 

@@ -33,14 +33,23 @@ design — nothing more.
   scored.
 - Battery statistics: distributions over repeated attempts, not single
   runs.
-- Chained end-to-end results against the registered bar, with chain
-  failures attributed back to components through the decision traces.
-- Segment-completion scores: trained drivers scored on the recorded,
-  ordered segment list of record — a cheaper readout that complements
-  holdout trajectory scoring. Diagnostic only: not the headline of a
-  readout and not composability evidence; the headline is chained
-  whole-task completion (see `key-metrics.md`, "Chained-run pass rate
-  against the bar"; CurrentDojo panel consensus C1, 2026-12-12).
+- Chained end-to-end results against the registered qualification bar
+  (`rules/FULL-TASK-QUALIFICATION-STANDARD.md`: ordered back-to-back
+  segment prompts executed continuously with zero resets, whole-task
+  PASS, ≥50% pooled over ≥500 chains and ≥40% per-task floor), with
+  mandatory per-segment boundary attribution (which transition failed
+  and the re-entry state at each boundary).
+- Segment-completion scores: trained drivers scored on isolated or
+  individual segments. **Diagnostic only** — used for training signal,
+  boundary attribution, and failure localization, and **never**
+  presented as qualification, passing, or certification on any surface
+  (playbook, cell specs, readouts, or status pages). Prior segment-only
+  results are never grandfathered into qualification; any checkpoint
+  without a chained readout under this standard is **UNQUALIFIED**.
+  Architecture and training cells that improve segment scores without
+  improving chained whole-task completion are not a KEEP (founder
+  ruling, 2026-12-25; see `rules/FULL-TASK-QUALIFICATION-STANDARD.md`
+  and `key-metrics.md`, "Chained-run pass rate against the bar").
 - Holdout integrity audit results.
 
 ## Workstreams
@@ -53,9 +62,12 @@ design — nothing more.
 3. **Repetition batteries.** Closed-loop evaluations repeated to produce
    determinism statistics, with per-attempt fault isolation so one
    attempt's crash never halts the battery.
-4. **Chained evaluation.** Whole-task runs — planning, navigation, and
-   driving together — judged against the registered bar, with failures
-   attributed through decision traces.
+4. **Chained evaluation (the qualification standard).** Whole-task
+   plan-following runs — a Driver executing the ordered, back-to-back
+   segment prompts representing a task solution continuously with zero
+   resets, judged against the registered qualification bar with
+   mandatory per-segment boundary attribution. Planner and Navigator
+   claims that depend on Driver execution inherit this standard.
 5. **Eval-set production.** New evaluation sets built and registered
    with the same governance as holdouts.
 
@@ -73,10 +85,14 @@ design — nothing more.
 - Floor 4 certifies no training data. Certification belongs to Floor 1;
   this floor's statistics never upgrade a measurement into a
   certification.
-- Component certification keeps its standalone role, but it is not
-  evidence of composability. Composability is judged only by chained
-  whole-task performance (see the chained evaluation section of
-  `key-metrics.md` and the readout rules in this pack).
+- Component and segment diagnostics keep their standalone debugging
+  role, but they are never qualification or composability evidence.
+  Driver qualification and composability are judged **only** by
+  continuous end-to-end chained whole-task completion
+  (`rules/FULL-TASK-QUALIFICATION-STANDARD.md` and `key-metrics.md`).
+  Planner/Navigator claims that depend on Driver execution inherit this
+  standard, and no architecture or training cell is a KEEP unless it
+  improves chained completion.
 - Scoring never proceeds on an unverified staged copy: a checkpoint
   found corrupt in staging is restored from the canonical store's
   pinned copy and re-scored.
