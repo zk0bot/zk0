@@ -199,6 +199,52 @@ truncation, the execution loop follows these tool-neutral rules:
    utilization ceilings, and isolated per-unit resource cost under
    operator-configured pacing and quota-reserve gates.
 
+## Distinguishing segment-contract ceilings from whole-task search ceilings (mandatory settings control)
+
+1. **Separate two distinct capability claims.** Multi-stage evaluation
+   protocols must never blur a **segment-contract ceiling** with a
+   **whole-task search ceiling** under a single unqualified label. A
+   **segment-contract ceiling** evaluates a memoryless subject executing one
+   atomic prompt per segment under interface parity (proprioception-only
+   sensing, no cross-segment memory, single pass, achieved-state chaining). A
+   **whole-task search ceiling** evaluates the same subject in one continuous
+   task-level episode with generous frame/step budgets, bounded multi-attempt
+   resets with persistent same-scene notes, and explicit declaration of whether
+   ground-truth search hints are enabled or disabled. Reference demonstrations
+   produced by privileged numerical or sampling-based trajectory optimizers
+   must be recorded as optimizer products — never cited as evidence that a
+   vision-driven subject previously solved the identical scenes end to end.
+2. **Gate large composition sweeps behind a paired settings control.**
+   Whenever a prior composition run exhibits material cap-termination, timeout
+   loss, or degraded visual fidelity, it must be permanently labeled a
+   **starved lower bound** — never a capability ceiling — and any plain re-run
+   under starved settings is retired. Before scaling to a larger stratified
+   evaluation subset, execute a small, paired, same-subject **settings control**
+   contrasting whole-task continuous conditions against adequate-budget
+   segmented composition at matched camera resolution, matched per-turn
+   timeout, and identical blind telemetry-complete whole-task judging. Use a
+   pre-registered decision matrix separating four outcomes: (i) whole-task
+   succeeds where segmented fails (implicating segmentation, memorylessness, or
+   missing retries — pause the sweep and diagnose), (ii) both succeed
+   (confirming prior starvation — proceed on adequate-budget segmented terms),
+   (iii) neither succeeds (indicating true task difficulty — revise programme
+   expectations and study design before spending larger budgets), and (iv)
+   segmented succeeds where whole-task fails (demonstrating positive
+   decomposition lift — proceed and report the lift). Any ground-truth
+   telemetry provided during search in the whole-task arm must be explicitly
+   declared and kept isolated from perception-matched comparisons to avoid
+   confounding sensing advantages with continuity or retries.
+3. **Mandatory funnel telemetry alongside every headline rate.** No ceiling or
+   composition score may be published as a headline number alone. Every
+   per-scene and cohort report must carry: (a) turns and physics steps consumed
+   relative to their caps, (b) cap-, stall-, wall-guard-, and
+   timeout-termination counts and rates (including false completion-declaration
+   rates), (c) attempt counts with separate first-attempt and best-of-`k` pass
+   rates where resets are allowed, (d) stage-by-stage physical capture
+   conversion funnels showing where chains convert or stall, and (e) three-way
+   failure attribution (infrastructure, plan/contract, subject/execution, plus
+   mixed tags and upstream-transmitted-mismatch markers).
+
 ## Strict separation from single-segment certification
 
 Chained composition evaluation (`SEGMENT-THESIS-AND-CEILING-QA`) and standalone

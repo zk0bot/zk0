@@ -92,7 +92,15 @@ has set them; otherwise the target is marked not yet ruled.
   / `Subject/Execution`), border-failure and recovery co-statistics when
   continuation mode is active, the per-scene **three-way split** against
   candidate Driver panel verdicts (both pass / ceiling-only / neither),
-  and per-segment boundary attribution logs. Border verdicts are
+  and per-segment boundary attribution logs. Every ceiling readout must
+  explicitly distinguish a **segment-contract ceiling** from a
+  **whole-task search ceiling**, label any cap- or timeout-starved run
+  as a **starved lower bound** rather than a ceiling, and publish
+  mandatory funnel telemetry (turns and steps consumed vs. caps,
+  cap/stall/wall-guard/timeout termination rates, false completion
+  declarations, attempt counts with `pass@1` vs. `pass@k` where resets
+  are permitted, and stage-by-stage capture conversion funnels)
+  alongside headline rates. Border verdicts are
   diagnostics/process gates only — never headline qualification rates and
   never a substitute for standalone `Leg 2` segment certification.
   Mechanical scorer outputs are supporting evidence only; the whole-task
