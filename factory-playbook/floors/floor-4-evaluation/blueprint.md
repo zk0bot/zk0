@@ -39,6 +39,13 @@ design — nothing more.
   PASS, ≥50% pooled over ≥500 chains and ≥40% per-task floor), with
   mandatory per-segment boundary attribution (which transition failed
   and the re-entry state at each boundary).
+- Segment-thesis ceiling QA readouts (`rules/SEGMENT-THESIS-AND-CEILING-QA.md`):
+  frontier virtual-driver ceiling scores over the identical full-task
+  plans (one segment at a time, strict interface parity, per-segment
+  recording, stitched continuous replay, judged end to end by an
+  independent two-family panel), with per-scene three-way splits
+  (both pass / ceiling-only / neither) and boundary attribution routing
+  plan or segmentation defects back to the cutter repair loop.
 - Segment-completion scores: trained drivers scored on isolated or
   individual segments. **Diagnostic only** — used for training signal,
   boundary attribution, and failure localization, and **never**
@@ -68,7 +75,16 @@ design — nothing more.
    resets, judged against the registered qualification bar with
    mandatory per-segment boundary attribution. Planner and Navigator
    claims that depend on Driver execution inherit this standard.
-5. **Eval-set production.** New evaluation sets built and registered
+5. **Segment-thesis ceiling QA.** Frontier virtual-driver ceiling runs
+   testing both clauses of the segment thesis (finite primitives and
+   one-at-a-time composability) under strict interface parity: one
+   segment at a time with no lookahead and no privileged state, full
+   per-segment video and telemetry recording, continuous stitched
+   replay, and independent two-family panel judging as the verdict of
+   record (`rules/SEGMENT-THESIS-AND-CEILING-QA.md`). Re-run whenever
+   the segment vocabulary, cutter, or judging brief changes materially
+   (auditor rules on materiality per the seal registry).
+6. **Eval-set production.** New evaluation sets built and registered
    with the same governance as holdouts.
 
 ## Assets the floor owns

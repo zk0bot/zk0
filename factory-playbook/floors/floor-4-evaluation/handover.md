@@ -55,9 +55,16 @@
 - **What:** continuous chained whole-task plan-following results against
   the registered qualification bar (≥50% pooled over ≥500 chains, ≥40%
   per task, zero resets, mandatory per-segment boundary attribution),
-  plus battery statistics and diagnostic-labelled segment breakdowns.
-- **Gate:** `rules/FULL-TASK-QUALIFICATION-STANDARD.md` (founder ruling,
+  frontier virtual-driver ceiling QA verdicts and three-way splits
+  (`rules/SEGMENT-THESIS-AND-CEILING-QA.md`), plus battery statistics
+  and diagnostic-labelled segment breakdowns.
+- **Gate:** `rules/FULL-TASK-QUALIFICATION-STANDARD.md` and
+  `rules/SEGMENT-THESIS-AND-CEILING-QA.md` (founder rulings,
   2026-12-25). No checkpoint, cell, or Planner/Navigator claim depending
   on Driver execution is called qualified or KEEP on segment evidence
   alone; checkpoints without a chained readout are labelled
-  **UNQUALIFIED**; no readout is worded as a data certification.
+  **UNQUALIFIED**; ceiling QA verdicts rest on independent two-family
+  panel reads of stitched full-video replays and re-trigger on any
+  material vocabulary, cutter, or brief change (auditor rules on
+  materiality per the seal registry); no readout is worded as a data
+  certification.
