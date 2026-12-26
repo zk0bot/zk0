@@ -3,11 +3,11 @@ id: TWO-LEG-SEGMENT-CERTIFICATION
 kind: ruling
 state: ruled
 source: founder-ruling
-source_ref: "Founder ruling, 2026-12-25 (two-leg segment certification adding blocking blind-execution Leg 2; supersedes 2026-12-17 separate prompt-quality flag arrangement wherever they conflict)"
+source_ref: "Founder rulings, 2026-12-25 (two-leg segment certification adding blocking blind-execution Leg 2, as amended by LEG0-AMBIGUITY-SCREEN adding the blocking Leg 0 fail-fast ambiguity entry gate; supersedes 2026-12-17 separate prompt-quality flag arrangement wherever they conflict)"
 scope: [floor-1-data-sourcing, floor-2-real-to-sim, floor-3-training, floor-4-evaluation, floor-6-quality-and-operations, data-curation, certification]
 owner: floor-6-quality-and-operations
 implementation: none
-operative: "A segment is certified only when BOTH legs pass — Leg 1 (cross-family two-judge review of the recorded demonstration) AND Leg 2 (blocking blind frontier execution from prompt and current camera views alone, certified by a blind judge from a different model family); the separate prompt-quality flag is abolished, and surfaces must state which leg any count reflects."
+operative: "A segment is certified only when all three ordered blocking legs pass — Leg 0 (fail-fast blind ambiguity screen, LEG0-AMBIGUITY-SCREEN), Leg 1 (cross-family two-judge review of the recorded demonstration), and Leg 2 (blocking blind frontier execution from prompt and current camera views alone, certified by a blind judge from a different model family); the separate prompt-quality flag is abolished, and every surface must state which exact leg(s) any count reflects."
 ---
 
 # Two-Leg Segment Certification Standard (Review + Blind Execution)
@@ -52,10 +52,12 @@ all three blocking legs pass in sequence:
    and cross-family standards) certifies whether the executed result is
    the expected solution.
 
-A prompt that the blind Driver cannot execute unambiguously **FAILS
+A prompt that fails **Leg 0** (ambiguous or uncertain referent/destination)
+or **Leg 2** (the blind Driver cannot execute it unambiguously) **FAILS
 certification** until it undergoes a model-authored **enrichment pass**
-(`builder != verifier`, zero deterministic prose editing) and passes
-**Leg 2 on re-execution** (plus any required Leg 1 re-verification).
+(`builder != verifier`, zero deterministic prose editing) and restarts
+certification from **Leg 0** through **Leg 2** (plus any required
+**Leg 1** re-verification).
 
 ## Distinct from the composition layer
 
@@ -67,22 +69,24 @@ panel) are **distinct claims**. Neither substitutes for the other:
 `Leg 2` remains standalone single-segment blind execution from canonical
 starting states, border verdicts inside a composition run never certify
 `Leg 2`, and prompts repaired from composition `Plan/Contract` findings
-re-enter through fresh single-segment certification as a one-way valve
-without mutating historical certification records.
+re-enter through fresh single-segment certification starting at **Leg 0**
+as a one-way valve without mutating historical certification records.
 
 ## Application to existing bodies and honest reporting
 
 - **Existing Leg-1 bodies:** Previously sealed bodies keep their
-  **Leg 1** certification status until a complete **Leg 2
-  blind-execution census** is run across the whole body.
-- **Minimal-touch enrichment scope:** Only segments that fail Leg 2
-  enter the **enrichment pass**. Prompts that pass Leg 2 remain
-  byte-for-byte untouched.
+  **`Leg 1 only`** status until both the **`Leg 0` ambiguity census**
+  and a complete **`Leg 2` blind-execution census** pass across the
+  whole body.
+- **Minimal-touch enrichment scope:** Only segments that fail **Leg 0**
+  or **Leg 2** enter the **enrichment pass** (restarting certification
+  from **Leg 0**). Prompts that pass stay byte-for-byte untouched.
 - **No false full-certification claims:** No segment or dataset may be
-  described as fully certified until **both** Leg 1 and Leg 2 pass.
-  Every status surface, inventory, and readout count MUST state
-  explicitly which leg it reflects (`Leg 1 only`, `Leg 1 + Leg 2`, or
-  `authored pending certification`).
+  described as fully certified until **all three legs (`Leg 0 + Leg 1 +
+  Leg 2`)** pass. Every status surface, inventory, and readout count
+  MUST state explicitly which exact leg(s) it reflects (**`Leg 0`**,
+  **`Leg 1 only`**, **`Leg 0 + Leg 1`**, **`Leg 0 + Leg 1 + Leg 2`**,
+  or **`authored pending certification`**).
 - **Driver qualification unchanged:** Checkpoint qualification remains
   governed strictly by continuous chained whole-task completion
   (`FULL-TASK-QUALIFICATION-STANDARD`); checkpoints without a valid

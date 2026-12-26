@@ -3,7 +3,7 @@ id: SEGMENT-THESIS-AND-CEILING-QA
 kind: ruling
 state: ruled
 source: founder-ruling
-source_ref: "Founder rulings, 2026-12-25 (segment thesis finite-primitives and composability clauses, frontier virtual-driver ceiling QA protocol, standing materiality re-run rule) and 2026-12-26 (composition execution-loop redesign amendment and independent three-family panel reconciliation)"
+source_ref: "Founder rulings, 2026-12-25 (segment thesis finite-primitives and composability clauses, frontier virtual-driver ceiling QA protocol, standing materiality re-run rule) and 2026-12-26 (composition execution-loop redesign amendment, paired settings control decision, and independent three-family governance/design panel reconciliation)"
 scope: [floor-4-evaluation, floor-2-real-to-sim, floor-3-training, evaluation-readouts, segment-vocabulary]
 owner: floor-4-evaluation
 implementation: none
@@ -150,12 +150,14 @@ truncation, the execution loop follows these tool-neutral rules:
    achieved settled state (evidentiary attribute-and-continue mode, where the
    sole hard border stop is an unjudgeable evidence void, stitching all executed
    segments with border tags restricted to coordinator metadata). In all modes,
-   headline whole-task rates use an intent-to-treat denominator (excluding only
-   unresolved infrastructure voids) alongside a strict sensitivity bound
-   counting infrastructure voids and wall-guard exits as failures; when
-   continuation mode is active, border-failure rate and recovery rate (scenes
-   earning whole-task PASS after at least one failing border) are published as
-   named co-statistics.
+   headline whole-task rates use an intent-to-treat denominator excluding
+   unresolved infrastructure-class exits
+   (`whole_task_PASS / (scenes_attempted − INFRA_EXHAUSTED − INCOMPLETE_TIME)`),
+   published alongside a strict sensitivity bound retaining both
+   `INFRA_EXHAUSTED` voids and `INCOMPLETE_TIME` wall-guard exits as failures
+   (`whole_task_PASS / scenes_attempted`); when continuation mode is active,
+   border-failure rate and recovery rate (scenes earning whole-task PASS after
+   at least one failing border) are published as named co-statistics.
 5. **Frontier time policy and explicit cost fuses.** Wall-clock time and turn
    counts are cost telemetry, never pass criteria. The simulator must remain
    paused while the subject is reasoning so latency cannot induce physical
@@ -171,23 +173,37 @@ truncation, the execution loop follows these tool-neutral rules:
    tripwires trigger extended-cap re-runs on affected segments so caps never
    silently truncate capability.
 6. **Three-way failure attribution and start-state-only blind adjudication.**
-   Failures are attributed in strict ordered precedence: (a) **Infrastructure**
-   (timeouts, crashes, tool or evidence defects), (b) **Plan/Contract** (prior
-   segment verified met, yet the next prompt is infeasible or ambiguous from the
-   achieved start state — confirmed by an achieved-state ambiguity re-screen and
-   positive evidence), and (c) **Subject/Execution** (residual default when
-   positive plan-defect evidence is absent). A separate fresh-context
-   non-subject adjudicator rules on Plan/Contract using start-state-only
-   blinding (prior prompt, prior verified clause record, settled end stills,
-   breaking prompt, achieved start frames, and achieved-state ambiguity
-   re-screen) — strictly blind to the breaking execution video and subject
-   declarations to prevent hindsight bias. All Plan/Contract rulings require
-   independent second-reviewer confirmation (disagreement defaults to
-   Subject/Execution plus human review), supplemented by random blind audits of
-   Subject/Execution and Infrastructure bins. When an upstream failure or
-   infrastructure event transmits a false presupposition to a downstream prompt,
-   a linkage marker attributes the transmitted mismatch to the originating
-   segment without adding a fourth attribution bucket.
+   Per-border failures are attributed in strict ordered precedence:
+   (a) **Infrastructure** (timeouts, crashes, tool or evidence defects, and
+   unresolved wall-guard `INCOMPLETE_TIME` exits), (b) **Plan/Contract**
+   (either a **Segment-1 canonical initial-state break** where the opening
+   prompt is infeasible or ambiguous from the canonical `t = 0` start state, or
+   a **post-transition break** where prior segment `k` was verified met yet
+   prompt `k + 1` is infeasible or ambiguous from the achieved start state —
+   confirmed in both cases by an explicit start-state `Leg 0` ambiguity
+   re-screen and affirmative positive evidence), and (c) **Subject/Execution**
+   (residual default when positive plan-defect evidence is absent). A separate
+   fresh-context non-subject adjudicator rules on Plan/Contract using
+   start-state-only blinding: for post-transition breaks, it sees prior prompt
+   `k`, prior verified clause record, `k`'s settled end stills, breaking prompt
+   `k + 1`, achieved start frames (plus first-frame telemetry where
+   configured), and the achieved-state `Leg 0` ambiguity re-screen; for
+   Segment-1 breaks (no prior segment `k`), it sees the Segment-1 prompt
+   verbatim, the canonical `t = 0` camera frames (plus first-frame telemetry
+   where configured), and a fresh `t = 0` `Leg 0` ambiguity re-screen. In all
+   cases it remains strictly blind to the breaking segment's execution video
+   and subject declarations to prevent hindsight bias. All Plan/Contract
+   rulings require independent second-reviewer confirmation (disagreement
+   defaults to Subject/Execution plus human review), supplemented by random
+   blind audits of Subject/Execution and Infrastructure bins. When an upstream
+   failure or infrastructure event transmits a false presupposition to a
+   downstream prompt, a linkage marker attributes the transmitted mismatch to
+   the originating segment without adding a fourth attribution bucket.
+   At the **scene level**, when distinct border-level `Infrastructure` and
+   `Subject/Execution` failures co-occur within the same chain (for example, an
+   infrastructure trigger followed by a downstream execution recovery failure),
+   reports may attach a secondary **`mixed`** compound-cause annotation while
+   keeping primary per-border attribution strictly three-way.
 7. **Stratified sampling, pacing, and pilot gating.** Evaluation subsets are
    drawn deterministically and hashed before launch across balanced task and
    distribution strata, keeping any previously inspected continuity cohort and
@@ -241,9 +257,11 @@ truncation, the execution loop follows these tool-neutral rules:
    timeout-termination counts and rates (including false completion-declaration
    rates), (c) attempt counts with separate first-attempt and best-of-`k` pass
    rates where resets are allowed, (d) stage-by-stage physical capture
-   conversion funnels showing where chains convert or stall, and (e) three-way
-   failure attribution (infrastructure, plan/contract, subject/execution, plus
-   mixed tags and upstream-transmitted-mismatch markers).
+   conversion funnels showing where chains convert or stall, and (e) strict
+   three-way per-border failure attribution (`Infrastructure`, `Plan/Contract`,
+   `Subject/Execution`, plus secondary scene-level `mixed` compound-cause
+   annotations when distinct infrastructure and execution failures co-occur in
+   the same chain, and upstream-transmitted-mismatch linkage markers).
 
 ## Strict separation from single-segment certification
 

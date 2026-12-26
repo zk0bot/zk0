@@ -77,7 +77,8 @@ has set them; otherwise the target is marked not yet ruled.
 ## Frontier virtual-driver ceiling pass rate (Segment Thesis QA)
 
 - **Computation:** intent-to-treat (ITT) share of stitched end-to-end
-  full-task replays (`whole_task_PASS / (scenes_attempted − INFRA_EXHAUSTED)`)
+  full-task replays excluding unresolved infrastructure-class exits
+  (`whole_task_PASS / (scenes_attempted − INFRA_EXHAUSTED − INCOMPLETE_TIME)`)
   — produced by a frontier virtual driver executing the identical
   qualification plans **one segment at a time** under strict interface
   parity (current views + current segment prompt only, memoryless, no
@@ -86,10 +87,13 @@ has set them; otherwise the target is marked not yet ruled.
   ruled whole-task PASS by an **independent two-family judging panel**
   reading full video (and required end-state telemetry where configured)
   under the governing whole-task brief (including the no-undo settle
-  tail). Published alongside the strict sensitivity bound (counting
-  infrastructure voids and wall-guard incomplete-time exits as failures),
-  the three-way attribution breakdown (`Infrastructure` / `Plan/Contract`
-  / `Subject/Execution`), border-failure and recovery co-statistics when
+  tail). Published alongside the strict sensitivity bound retaining both
+  `INFRA_EXHAUSTED` voids and `INCOMPLETE_TIME` wall-guard exits as
+  failures (`whole_task_PASS / scenes_attempted`), the three-way
+  per-border attribution breakdown (`Infrastructure` / `Plan/Contract`
+  / `Subject/Execution`, plus secondary scene-level `mixed`
+  compound-cause annotations when distinct infrastructure and execution
+  failures co-occur), border-failure and recovery co-statistics when
   continuation mode is active, the per-scene **three-way split** against
   candidate Driver panel verdicts (both pass / ceiling-only / neither),
   and per-segment boundary attribution logs. Every ceiling readout must
