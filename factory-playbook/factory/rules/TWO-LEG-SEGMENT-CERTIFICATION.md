@@ -26,10 +26,19 @@ This ruling supersedes the `2026-12-17` separate prompt-quality flag
 arrangement wherever they conflict: executability lives **inside**
 certification as a blocking leg, not as an advisory flag beside it.
 
-## The two mandatory certification legs
+## The mandatory certification legs (`Leg 0` → `Leg 1` → `Leg 2`)
 
-A segment counts as **CERTIFIED** only when **both** legs pass:
+Under the `2026-12-25` ruling and its `Leg 0` amendment
+(`LEG0-AMBIGUITY-SCREEN`), a segment counts as **CERTIFIED** only when
+all three blocking legs pass in sequence:
 
+0. **Leg 0 — Ambiguity screen (fail-fast entry gate, `LEG0-AMBIGUITY-SCREEN`).**
+   A fresh-context frontier checker blind to scene files, ground truth,
+   and plan receives **ONLY** the prompt + starting camera frames and
+   checks whether exactly one visible object fits the referent (and
+   destination). Fail-closed on ambiguity or uncertainty -> routes into
+   the enrichment pass and restarts at Leg 0. PASS advances to Leg 1
+   and Leg 2 (never substitutes for Leg 2).
 1. **Leg 1 — Review (unchanged).** Cross-family two-judge review of the
    recorded demonstration against the segment prompt: full multi-camera
    video plus full physics or motion telemetry, checking correspondence
