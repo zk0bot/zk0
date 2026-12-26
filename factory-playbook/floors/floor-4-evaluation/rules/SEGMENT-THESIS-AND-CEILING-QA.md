@@ -114,13 +114,13 @@ truncation, the execution loop follows these tool-neutral rules:
    and whole-task) binds the verbatim prompt hash, trajectory hash, and state
    hash to a clause-decomposed structured verdict record with timestamp and
    camera citations, supplying synchronized multi-view video and full-resolution
-   settled end keyframes. Where non-privileged physical end-state telemetry
-   (target/destination coordinates, datum clearance, overhang, gripper angle,
-   separate fixed- and moving-jaw contact counts, environment contact counts,
-   explicit end-effector reference labels, and separate initial-achievement vs.
-   regression booleans for whole-task packs) is configured as required by the
-   governing run standard, judges must cite it on depth- or seating-sensitive
-   clauses; a positive verdict rendered without required telemetry on such
+   settled end keyframes. Where judge-side physical end-state telemetry
+   (never exposed to the subject — target/destination coordinates, datum
+   clearance, overhang, gripper angle, separate fixed- and moving-jaw contact
+   counts, environment contact counts, explicit end-effector reference labels,
+   and separate initial-achievement vs. regression booleans for whole-task
+   packs) is configured as required by the governing run standard, judges must
+   cite it on depth- or seating-sensitive clauses; a positive verdict rendered without required telemetry on such
    clauses is flagged contested and excluded from headline rates until
    re-judged. Telemetry supplements video and never overrides visually
    observable disturbance. Judges remain strictly blind to subject identity,
@@ -221,8 +221,9 @@ truncation, the execution loop follows these tool-neutral rules:
    protocols must never blur a **segment-contract ceiling** with a
    **whole-task search ceiling** under a single unqualified label. A
    **segment-contract ceiling** evaluates a memoryless subject executing one
-   atomic prompt per segment under interface parity (proprioception-only
-   sensing, no cross-segment memory, single pass, achieved-state chaining). A
+   atomic prompt per segment under interface parity (camera views and
+   robot-intrinsic proprioception only — no privileged scene or object
+   telemetry — no cross-segment memory, single pass, achieved-state chaining). A
    **whole-task search ceiling** evaluates the same subject in one continuous
    task-level episode with generous frame/step budgets, bounded multi-attempt
    resets with persistent same-scene notes, and explicit declaration of whether

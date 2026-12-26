@@ -7,7 +7,7 @@ source_ref: "Founder amendment, 2026-12-25 21:10 CT (certification gains Leg 0 l
 scope: [floor-1-data-sourcing, floor-2-real-to-sim, floor-3-training, floor-4-evaluation, floor-6-quality-and-operations, data-curation, certification]
 owner: floor-6-quality-and-operations
 implementation: none
-operative: "Before Leg 1 review and Leg 2 blind execution, every segment must pass Leg 0 — a blind fresh-context frontier checker receiving only the segment prompt and starting camera frames, failing closed whenever the referent or destination is not uniquely identifiable, and routing failures into the minimal-touch enrichment pass while leaving passing prompts untouched."
+operative: "Before Leg 1 review and Leg 2 blind execution, every segment must pass Leg 0 — a blind fresh-context frontier checker receiving only the segment prompt and starting camera frames, failing closed whenever the referent or destination is not uniquely identifiable, and routing failures into the minimal-touch enrichment pass while leaving passing prompts untouched unless a later Leg-2 failure triggers enrichment."
 ---
 
 # Leg 0 — Lightweight Blind Ambiguity Screen (Certification Entry Gate)
@@ -50,9 +50,10 @@ certification runs in three ordered, blocking legs:
 
 - **Screen first, enrich failures only:** Over existing Leg-1-certified
   bodies, the census runs **Leg 0** across the whole body first as
-  cheap, fail-closed triage. **Only Leg-0 failures** route into the
-  enrichment pass — prompts that pass remain **byte-for-byte
-  untouched** (minimal-touch enrichment scope).
+  cheap, fail-closed triage. **At the Leg-0 triage stage, only Leg-0
+  failures** route immediately into the enrichment pass — prompts that
+  pass Leg 0 stay **byte-for-byte untouched** unless a later Leg-2
+  failure triggers enrichment (minimal-touch enrichment scope).
 - **Leg 2 still required:** Following Leg 0 (and enrichment of any
   Leg-0 failures), **Leg 2 blind execution** runs per
   `TWO-LEG-SEGMENT-CERTIFICATION`.
