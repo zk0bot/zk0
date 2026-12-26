@@ -112,3 +112,9 @@ design — nothing more.
 - Scoring never proceeds on an unverified staged copy: a checkpoint
   found corrupt in staging is restored from the canonical store's
   pinned copy and re-scored.
+- Every segment prompt served in chained evaluation or ceiling QA must
+  be self-contained and human-executable from prompt plus camera views
+  alone (`rules/SELF-CONTAINED-SEGMENT-PROMPTS.md`; includes the
+  canonical simplified-prompt Garbage Register anti-example). Runs
+  discovered to have served non-self-contained prompts have capability
+  attribution suspended until re-run under valid prompts.

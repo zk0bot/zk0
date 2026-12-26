@@ -58,13 +58,16 @@
   frontier virtual-driver ceiling QA verdicts and three-way splits
   (`rules/SEGMENT-THESIS-AND-CEILING-QA.md`), plus battery statistics
   and diagnostic-labelled segment breakdowns.
-- **Gate:** `rules/FULL-TASK-QUALIFICATION-STANDARD.md` and
-  `rules/SEGMENT-THESIS-AND-CEILING-QA.md` (founder rulings,
+- **Gate:** `rules/FULL-TASK-QUALIFICATION-STANDARD.md`,
+  `rules/SEGMENT-THESIS-AND-CEILING-QA.md`, and
+  `rules/SELF-CONTAINED-SEGMENT-PROMPTS.md` (founder rulings,
   2026-12-25). No checkpoint, cell, or Planner/Navigator claim depending
   on Driver execution is called qualified or KEEP on segment evidence
   alone; checkpoints without a chained readout are labelled
   **UNQUALIFIED**; ceiling QA verdicts rest on independent two-family
   panel reads of stitched full-video replays and re-trigger on any
   material vocabulary, cutter, or brief change (auditor rules on
-  materiality per the seal registry); no readout is worded as a data
+  materiality per the seal registry); any readout served under
+  non-self-contained prompts carries suspended capability attribution
+  until re-run under valid prompts; no readout is worded as a data
   certification.

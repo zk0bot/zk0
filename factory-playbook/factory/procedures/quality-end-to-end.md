@@ -35,7 +35,12 @@ because the dataset it arrived in is generally good.
 Certification evidence is the full record of the item — for a
 recorded episode, the full video from all cameras plus the full
 physics or motion telemetry where it exists — judged against the
-task's own success condition.
+task's own success condition. For segmented data and evaluation plans,
+every segment prompt must also be self-contained and human-executable
+from the single prompt and camera views alone; silent placeholder
+simplification is a disqualifying curation defect recorded as the
+canonical Garbage Register anti-example in
+[SELF-CONTAINED-SEGMENT-PROMPTS.md](../../floors/floor-4-evaluation/rules/SELF-CONTAINED-SEGMENT-PROMPTS.md).
 
 ## Two-judge panels
 
