@@ -59,11 +59,16 @@ certification** until it undergoes a model-authored **enrichment pass**
 
 ## Distinct from the composition layer
 
-Segment certification (**Leg 1 + Leg 2**) and **composition
+Segment certification (**Leg 0 + Leg 1 + Leg 2**) and **composition
 certification** (`SEGMENT-THESIS-AND-CEILING-QA` — blind frontier
-drivers following ordered segments one at a time, stitched into one
-continuous full-task replay judged by a two-family panel) are **distinct
-claims**. Neither substitutes for the other.
+drivers following ordered segments one at a time from achieved states,
+stitched into one continuous full-task replay judged by a two-family
+panel) are **distinct claims**. Neither substitutes for the other:
+`Leg 2` remains standalone single-segment blind execution from canonical
+starting states, border verdicts inside a composition run never certify
+`Leg 2`, and prompts repaired from composition `Plan/Contract` findings
+re-enter through fresh single-segment certification as a one-way valve
+without mutating historical certification records.
 
 ## Application to existing bodies and honest reporting
 

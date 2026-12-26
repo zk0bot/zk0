@@ -3,11 +3,11 @@ id: SEGMENT-THESIS-AND-CEILING-QA
 kind: ruling
 state: ruled
 source: founder-ruling
-source_ref: "Founder rulings, 2026-12-25 (segment thesis finite-primitives and composability clauses, frontier virtual-driver ceiling QA protocol, and standing materiality re-run rule)"
+source_ref: "Founder rulings, 2026-12-25 (segment thesis finite-primitives and composability clauses, frontier virtual-driver ceiling QA protocol, standing materiality re-run rule) and 2026-12-26 (composition execution-loop redesign amendment and independent three-family panel reconciliation)"
 scope: [floor-4-evaluation, floor-2-real-to-sim, floor-3-training, evaluation-readouts, segment-vocabulary]
 owner: floor-4-evaluation
 implementation: none
-operative: "Validate the segment thesis (finite primitives and one-at-a-time composability) via the frontier virtual-driver ceiling protocol — one segment at a time with strict interface parity, per-segment recording, continuous stitched replay, and independent two-family panel judging — and re-run it whenever the segment vocabulary, cutter, or judging brief changes materially."
+operative: "Validate the segment thesis (finite primitives and one-at-a-time composability) via the frontier virtual-driver ceiling protocol — one segment at a time with strict interface parity, merit-based blind border assessment from the achieved settled state, frontier time policy with cost fuses, three-way start-state-blind failure attribution, continuous stitched replay, and independent two-family panel judging — and re-run it whenever the segment vocabulary, cutter, or judging brief changes materially."
 ---
 
 # Segment Thesis and Frontier Virtual-Driver Ceiling QA
@@ -90,18 +90,145 @@ per-scene three-way split:
   repair loop as successor-record work (existing frozen seals are never
   mutated).
 
+## Execution-loop redesign (2026-12-26 amendment & panel standard)
+
+Chained composition evaluation tests whether a memoryless subject can execute an
+ordered sequence of self-contained atomic prompts from start to finish with zero
+simulator resets. To prevent brittle border-pose scoring and specialist-clock
+truncation, the execution loop follows these tool-neutral rules:
+
+1. **Merit-based border assessment and achieved-state continuity.** Every
+   segment is judged solely against the completion condition stated in its own
+   prompt, plus standing cleanliness checks (no regression of prior achieved
+   conditions and no unintended disturbance of non-target objects). Reference or
+   demonstration trajectories are never shown to judges and never enter scoring.
+   Each subsequent segment starts from the simulator's actual, settled physical
+   state at the prior segment's end, verified by cryptographic state hashes
+   across every boundary. Before judging, the harness enforces a fixed
+   post-action settle window with the last command held; all simulation steps,
+   including settle windows, appear in the stitched whole-task video. Every
+   deterministic boundary check retained alongside model judges must be
+   explicitly enumerated in the run manifest; unenumerated deterministic border
+   checks are prohibited.
+2. **Evidence integrity and judge blinding.** Every blind judging pack (border
+   and whole-task) binds the verbatim prompt hash, trajectory hash, and state
+   hash to a clause-decomposed structured verdict record with timestamp and
+   camera citations, supplying synchronized multi-view video and full-resolution
+   settled end keyframes. Where non-privileged physical end-state telemetry
+   (target/destination coordinates, datum clearance, overhang, gripper angle,
+   separate fixed- and moving-jaw contact counts, environment contact counts,
+   explicit end-effector reference labels, and separate initial-achievement vs.
+   regression booleans for whole-task packs) is configured as required by the
+   governing run standard, judges must cite it on depth- or seating-sensitive
+   clauses; a positive verdict rendered without required telemetry on such
+   clauses is flagged contested and excluded from headline rates until
+   re-judged. Telemetry supplements video and never overrides visually
+   observable disturbance. Judges remain strictly blind to subject identity,
+   experimental arm, scene/task identifiers, other segments, prior verdicts, and
+   the subject's own completion declarations or reasoning.
+3. **Independent cross-family judging and drift controls.** Primary and
+   confirming border judges must belong to distinct model families, neither
+   matching the subject's family, running in fresh blind contexts; any uncertain
+   or unverifiable clause fails closed. Missing or corrupt evidence is an
+   evidence void (never a subject failure) and is re-judged cleanly before any
+   verdict is finalized. A second independent judge confirms all non-passing
+   border verdicts and audits a random sample of passing verdicts. Disagreements
+   between the two independent judges fail closed in primary border metrics and
+   escalate to offline human quality review, with both strict and sensitivity
+   counts reported alongside the whole-task panel verdict. Before execution,
+   every judge must pass a frozen, balanced external calibration set (disjoint
+   from the evaluation pool) meeting accuracy, zero critical false-positive, and
+   inter-rater agreement gates; during execution, blind seeded control clips
+   detect leniency drift and trigger pause, recalibration, and retrospective
+   re-judging of the affected block when thresholds trip. Whole-task panel
+   verdicts always outrank border verdicts.
+4. **Border progression mode and intent-to-treat reporting.** Depending on the
+   ratified progression rule for the run, a confirmed failing border either
+   halts the chain (stop-on-border-fail mode, stitching approved segments only)
+   or records its clause verdict and initial attribution immutably at the
+   breaking border while allowing subsequent segments to continue from the
+   achieved settled state (evidentiary attribute-and-continue mode, where the
+   sole hard border stop is an unjudgeable evidence void, stitching all executed
+   segments with border tags restricted to coordinator metadata). In all modes,
+   headline whole-task rates use an intent-to-treat denominator (excluding only
+   unresolved infrastructure voids) alongside a strict sensitivity bound
+   counting infrastructure voids and wall-guard exits as failures; when
+   continuation mode is active, border-failure rate and recovery rate (scenes
+   earning whole-task PASS after at least one failing border) are published as
+   named co-statistics.
+5. **Frontier time policy and explicit cost fuses.** Wall-clock time and turn
+   counts are cost telemetry, never pass criteria. The simulator must remain
+   paused while the subject is reasoning so latency cannot induce physical
+   drift. Per-turn timeouts, dead-socket heartbeat aborts, undisclosed
+   per-segment turn caps, consecutive no-progress stall guards, and per-segment
+   and per-scene wall-clock guards bound runaway execution as explicit cost
+   decisions — not capability bars — and per-segment turns versus merit outcomes
+   are logged to calibrate future bounds. At any cap or wall guard, the produced
+   state is judged on merit first; unresolved wall-guard exits are classified as
+   infrastructure-class incomplete-time events (never subject failures).
+   Infrastructure timeouts re-queue from hash-verified snapshots under the run's
+   ratified retry cap without scoring against the subject; wave-level cap-hit
+   tripwires trigger extended-cap re-runs on affected segments so caps never
+   silently truncate capability.
+6. **Three-way failure attribution and start-state-only blind adjudication.**
+   Failures are attributed in strict ordered precedence: (a) **Infrastructure**
+   (timeouts, crashes, tool or evidence defects), (b) **Plan/Contract** (prior
+   segment verified met, yet the next prompt is infeasible or ambiguous from the
+   achieved start state — confirmed by an achieved-state ambiguity re-screen and
+   positive evidence), and (c) **Subject/Execution** (residual default when
+   positive plan-defect evidence is absent). A separate fresh-context
+   non-subject adjudicator rules on Plan/Contract using start-state-only
+   blinding (prior prompt, prior verified clause record, settled end stills,
+   breaking prompt, achieved start frames, and achieved-state ambiguity
+   re-screen) — strictly blind to the breaking execution video and subject
+   declarations to prevent hindsight bias. All Plan/Contract rulings require
+   independent second-reviewer confirmation (disagreement defaults to
+   Subject/Execution plus human review), supplemented by random blind audits of
+   Subject/Execution and Infrastructure bins. When an upstream failure or
+   infrastructure event transmits a false presupposition to a downstream prompt,
+   a linkage marker attributes the transmitted mismatch to the originating
+   segment without adding a fourth attribution bucket.
+7. **Stratified sampling, pacing, and pilot gating.** Evaluation subsets are
+   drawn deterministically and hashed before launch across balanced task and
+   distribution strata, keeping any previously inspected continuity cohort and
+   any held-out read-only slice strictly unpooled from the fresh headline
+   cohort. Optional secondary cross-family subjects run on isolated budgets with
+   judge families rotated to prohibit self-judging. Full-scale sweeps remain
+   gated behind a small pilot wave verifying continuity hashes, settle checks,
+   blinding integrity, calibration health, latency, turn distributions, host
+   utilization ceilings, and isolated per-unit resource cost under
+   operator-configured pacing and quota-reserve gates.
+
+## Strict separation from single-segment certification
+
+Chained composition evaluation (`SEGMENT-THESIS-AND-CEILING-QA`) and standalone
+single-segment certification (`TWO-LEG-SEGMENT-CERTIFICATION` /
+`LEG0-AMBIGUITY-SCREEN`) govern distinct claims and never substitute for each
+other. Single-segment blind execution (`Leg 2`) remains isolated single-segment
+execution from canonical starting states; border verdicts inside a chained
+composition run never certify `Leg 2`, and `Leg 2` passes never certify
+composability. The two layers share versioned merit rubrics, settle/no-undo
+checks, frontier time policy, and the Leg 0 ambiguity harness while keeping
+start states, claims, denominators, and records strictly separate. Prompts
+repaired from composition Plan/Contract findings are brand-new uncertified
+prompts that must pass fresh single-segment certification before re-entering
+composition evaluation (one-way valve; historical records are never mutated).
+
 ## Standing QA-test re-run rule
 
 - **Full-path smoke first:** Before launching a full ceiling sweep, run
-  a small end-to-end smoke test (~10 scenes) with every production path
-  active (one-at-a-time execution, per-segment recording, stitched
-  replay, attribution, blind-pack export, and record write).
+  a small end-to-end pilot wave with every production path active
+  (one-at-a-time execution, per-segment recording, border judging,
+  achieved-state chaining, stitched replay, attribution, blind-pack
+  export, and record write).
 - **Materiality re-run trigger:** Re-run the ceiling QA test whenever
   the segment vocabulary (Clause 1), the cutter, or the governing brief
   changes materially. A new seal constitutes a new claim; an
   independent auditor rules on materiality per the seal registry.
-- **Record of verdict:** Every ceiling QA verdict (pooled and per-task
-  panel PASS rates, three-way split, boundary failure map, subject
-  model and tier, harness hash, and any parity deviations) is recorded
-  in the eval-floor readout archive beside the qualification standard
-  and in the research record.
+- **Record of verdict:** Every ceiling QA verdict (intent-to-treat
+  pooled and per-task panel PASS rates, strict sensitivity bound,
+  three-way attribution breakdown, border-failure and recovery
+  co-statistics when applicable, boundary failure map, subject model
+  and tier, harness hash, and any parity deviations) is recorded in the
+  eval-floor readout archive beside the qualification standard and in
+  the research record.

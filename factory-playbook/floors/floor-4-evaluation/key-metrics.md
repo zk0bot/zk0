@@ -76,28 +76,37 @@ has set them; otherwise the target is marked not yet ruled.
 
 ## Frontier virtual-driver ceiling pass rate (Segment Thesis QA)
 
-- **Computation:** share of stitched end-to-end full-task replays —
-  produced by a frontier virtual driver executing the identical
+- **Computation:** intent-to-treat (ITT) share of stitched end-to-end
+  full-task replays (`whole_task_PASS / (scenes_attempted − INFRA_EXHAUSTED)`)
+  — produced by a frontier virtual driver executing the identical
   qualification plans **one segment at a time** under strict interface
   parity (current views + current segment prompt only, memoryless, no
-  privileged state, zero resets, per-segment video and telemetry
-  recorded and stitched continuously) — ruled whole-task PASS by an
-  **independent two-family judging panel** reading full video under the
-  governing whole-task brief (including the no-undo settle tail).
-  Reported alongside the per-scene **three-way split** against candidate
-  Driver panel verdicts (both pass / ceiling-only / neither) and
-  per-segment boundary attribution for every panel-failed stitched
-  trajectory. Mechanical scorer outputs are supporting evidence only;
-  the panel's verdict is the result of record.
+  privileged state, zero resets, achieved-state chaining across borders,
+  per-segment video and telemetry recorded and stitched continuously) —
+  ruled whole-task PASS by an **independent two-family judging panel**
+  reading full video (and required end-state telemetry where configured)
+  under the governing whole-task brief (including the no-undo settle
+  tail). Published alongside the strict sensitivity bound (counting
+  infrastructure voids and wall-guard incomplete-time exits as failures),
+  the three-way attribution breakdown (`Infrastructure` / `Plan/Contract`
+  / `Subject/Execution`), border-failure and recovery co-statistics when
+  continuation mode is active, the per-scene **three-way split** against
+  candidate Driver panel verdicts (both pass / ceiling-only / neither),
+  and per-segment boundary attribution logs. Border verdicts are
+  diagnostics/process gates only — never headline qualification rates and
+  never a substitute for standalone `Leg 2` segment certification.
+  Mechanical scorer outputs are supporting evidence only; the whole-task
+  panel's verdict is the result of record.
 - **Source:** frontier ceiling QA reports, stitched replay blind packs,
-  independent two-family panel verdict records, and per-segment
-  boundary attribution logs (`rules/SEGMENT-THESIS-AND-CEILING-QA.md`).
+  independent two-family panel verdict records, start-state-blind
+  adjudication logs, and per-segment boundary attribution logs
+  (`rules/SEGMENT-THESIS-AND-CEILING-QA.md`).
 - **Target:** diagnostic ceiling bar (not a checkpoint qualification
   score); separates plan/segmentation defects (`neither pass`) from
   Driver capability gaps (`ceiling-only pass`). **Standing re-run
   rule:** re-run whenever the segment vocabulary, cutter, or judging
   brief changes materially (auditor rules on materiality per the seal
-  registry; founder rulings, 2026-12-25).
+  registry; founder rulings, 2026-12-25 & 2026-12-26).
 
 ## Skeleton items
 
