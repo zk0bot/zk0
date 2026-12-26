@@ -114,7 +114,11 @@ design — nothing more.
   pinned copy and re-scored.
 - Every segment prompt served in chained evaluation or ceiling QA must
   be self-contained and human-executable from prompt plus camera views
-  alone (`rules/SELF-CONTAINED-SEGMENT-PROMPTS.md`; includes the
-  canonical simplified-prompt Garbage Register anti-example). Runs
+  alone (`rules/SELF-CONTAINED-SEGMENT-PROMPTS.md`, enforced inside
+  certification by blocking Leg 2 blind execution under
+  `../../factory/rules/TWO-LEG-SEGMENT-CERTIFICATION.md`; includes the
+  canonical simplified-prompt Garbage Register anti-example). Segment
+  certification (Legs 1+2) and composition certification
+  (`rules/SEGMENT-THESIS-AND-CEILING-QA.md`) are distinct claims. Runs
   discovered to have served non-self-contained prompts have capability
   attribution suspended until re-run under valid prompts.

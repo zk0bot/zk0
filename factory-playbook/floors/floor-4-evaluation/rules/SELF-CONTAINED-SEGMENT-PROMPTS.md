@@ -17,7 +17,15 @@ operative: "Every segment prompt served in training or evaluation must be self-c
 A segment that a human — or a memoryless Driver receiving only the
 current camera views and that single segment prompt — could not execute
 unambiguously from prompt and views alone is **not a valid segment**,
-regardless of certification of its parent data.
+regardless of Leg 1 review certification of its parent data. Under the
+two-leg segment certification ruling (`TWO-LEG-SEGMENT-CERTIFICATION`),
+self-containment is enforced as a **blocking Leg 2 blind-execution
+gate** inside certification (the earlier `2026-12-17` separate
+advisory prompt-quality flag is abolished): a blind frontier model
+executes the segment from prompt and current camera views alone and a
+blind cross-family judge certifies the executed outcome. Failing
+segments enter the minimal-touch **enrichment pass** (passing prompts
+stay byte-for-byte untouched).
 
 Every segment prompt served to a Driver, in **training OR evaluation**,
 must satisfy four mandatory requirements:
