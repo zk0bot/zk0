@@ -99,7 +99,7 @@ design — nothing more.
 - Floor 4 trains nothing. Checkpoints arrive from Floor 3; this floor
   only measures them.
 - Floor 4 certifies no training data. Certification belongs to Floor 1;
-  this floor's statistics never upgrade a measurement into a
+  this floor's statistics never upgrade a measurement into a data
   certification.
 - Component and segment diagnostics keep their standalone debugging
   role, but they are never qualification or composability evidence.
@@ -120,7 +120,8 @@ design — nothing more.
   Leg 2 blind execution under
   `../../factory/rules/TWO-LEG-SEGMENT-CERTIFICATION.md`; includes the
   canonical simplified-prompt Garbage Register anti-example). Segment
-  certification (`Leg 0 + Leg 1 + Leg 2`) and composition certification
-  (`rules/SEGMENT-THESIS-AND-CEILING-QA.md`) are distinct claims. Runs
+  certification (`Leg 0 + Leg 1 + Leg 2`) and **composition-thesis
+  validation** (`rules/SEGMENT-THESIS-AND-CEILING-QA.md`) are distinct
+  claims. Runs
   discovered to have served non-self-contained prompts have capability
   attribution suspended until re-run under valid prompts.

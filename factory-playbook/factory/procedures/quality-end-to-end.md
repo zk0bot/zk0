@@ -49,8 +49,10 @@ blind frontier model executing the segment from prompt and current
 camera views alone (memoryless, no plan or scene files), certified by a
 blind judge from a different model family. The separate prompt-quality
 flag is abolished; executability lives inside certification, and every
-count must state explicitly which leg (`Leg 0` / `Leg 1` / `Leg 2`) it
-reflects. Silent placeholder simplification is a disqualifying curation
+count must state explicitly which canonical leg-status label it reflects
+(**`authored pending certification`**, **`Leg 0`**, **`Leg 1 only`**,
+**`Leg 0 + Leg 1`**, or **`Leg 0 + Leg 1 + Leg 2`**). Silent placeholder
+simplification is a disqualifying curation
 defect recorded as the canonical Garbage Register anti-example in
 [SELF-CONTAINED-SEGMENT-PROMPTS.md](../../floors/floor-4-evaluation/rules/SELF-CONTAINED-SEGMENT-PROMPTS.md).
 

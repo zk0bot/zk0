@@ -81,8 +81,10 @@ has set them; otherwise the target is marked not yet ruled.
   (`whole_task_PASS / (scenes_attempted − INFRA_EXHAUSTED − INCOMPLETE_TIME)`)
   — produced by a frontier virtual driver executing the identical
   qualification plans **one segment at a time** under strict interface
-  parity (current views + current segment prompt only, memoryless, no
-  privileged state, zero resets, achieved-state chaining across borders,
+  parity (current camera views — plus robot-intrinsic proprioception
+  where the real Driver receives it — and current segment prompt only,
+  memoryless, no privileged scene or object state, zero resets,
+  achieved-state chaining across borders,
   per-segment video and telemetry recorded and stitched continuously) —
   ruled whole-task PASS by an **independent two-family judging panel**
   reading full video (and required end-state telemetry where configured)

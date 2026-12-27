@@ -37,7 +37,8 @@ certification runs in three ordered, blocking legs:
      **FAILS at Leg 0**. The segment routes immediately into the
      model-authored **enrichment pass** (`builder != verifier`, zero
      deterministic prose editing), and certification restarts on the
-     enriched prompt from **Leg 0**.
+     enriched prompt from **Leg 0** → **Leg 1** (re-verifying the
+     recorded demonstration against the enriched prompt) → **Leg 2**.
 2. **Leg 1 — Review.** Cross-family two-judge review of the recorded
    demonstration (full multi-camera video + telemetry) against the
    prompt and governing brief.
@@ -58,6 +59,7 @@ certification runs in three ordered, blocking legs:
   Leg-0 failures), **Leg 2 blind execution** runs per
   `TWO-LEG-SEGMENT-CERTIFICATION`.
 - **Leg-qualified counts mandatory:** Every count, inventory, and status
-  surface MUST state explicitly which leg it represents (**`Leg 0`**,
-  **`Leg 1`**, **`Leg 2`**, or **`Leg 0 + Leg 1 + Leg 2`**). No
-  undifferentiated `"certified"` counts are permitted.
+  surface MUST state explicitly which canonical leg-status label it
+  represents (**`authored pending certification`**, **`Leg 0`**,
+  **`Leg 1 only`**, **`Leg 0 + Leg 1`**, or **`Leg 0 + Leg 1 + Leg 2`**).
+  No undifferentiated `"certified"` counts are permitted.
