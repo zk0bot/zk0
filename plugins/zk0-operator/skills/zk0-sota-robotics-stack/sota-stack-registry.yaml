@@ -92,8 +92,8 @@ subproblems:
         approx_ram_gb: 0.5
         profiles: [M16, M24, GPU24]
         cuda_extensions: false
-      - name: MapAnything
-        model_id: facebook/map-anything
+      - name: MapAnything Apache
+        model_id: facebook/map-anything-apache
         license: Apache-2.0
         approx_ram_gb: 1.5
         profiles: [M24, GPU24]
@@ -108,13 +108,15 @@ subproblems:
         profiles: [M16, M24, GPU24]
         cuda_extensions: false
         usage: load on cache miss only, then unload
-      - name: TRELLIS
+      - name: TRELLIS (optional Linux-CUDA-only cache-miss generator)
         model_id: microsoft/TRELLIS-image-large
         license: MIT
         approx_ram_gb: 12.0
         profiles: [GPU24]
-        cuda_extensions: false
-        usage: high-detail asymmetric objects on cache miss
+        cuda_extensions: true
+        optional_cuda_only: true
+        caveat: Upstream setup.sh compiles spconv, nvdiffrast, and kaolin (Linux CUDA only); excluded from portable M16/M24 core runtime — use TripoSR or Revolve r(z) for zero-CUDA builds.
+        usage: high-detail asymmetric objects on cache miss (Linux CUDA hosts only)
 
   convex_decomposition:
     defaults:
@@ -179,16 +181,16 @@ disqualified_traps:
   - pattern: ultralytics
     reason: AGPL-3.0 copyleft; use RF-DETR, RT-DETR v2 (Apache-2.0), or Florence-2 (MIT).
   - pattern: "hunyuan.*3d.*v2"
-    reason: Non-commercial / restricted geo-MAU license; use TripoSR or TRELLIS (MIT).
+    reason: Non-commercial / restricted geo-MAU license; use TripoSR (zero-CUDA MIT) or optional Linux-CUDA-only TRELLIS (MIT).
   - pattern: "cc-by-nc-sa stereo reconstruction (dust/mast 3r family)"
     reason: CC-BY-NC-SA-4.0 non-commercial license; use MapAnything or DA3 (Apache-2.0).
   - pattern: vggt
     reason: Non-commercial weight restriction; use MapAnything or DA3 (Apache-2.0).
   - pattern: nvdiffrast
-    reason: CUDA-only compiled extension breaks Apple Silicon portability.
+    reason: CUDA-only compiled extension breaks Apple Silicon portability (banned from core runtimes; only allowed inside optional_cuda_only Linux generators such as TRELLIS).
   - pattern: kaolin
-    reason: CUDA-only compiled extension breaks Apple Silicon portability.
+    reason: CUDA-only compiled extension breaks Apple Silicon portability (banned from core runtimes; only allowed inside optional_cuda_only Linux generators such as TRELLIS).
   - pattern: spconv
-    reason: CUDA-only compiled extension breaks Apple Silicon portability.
+    reason: CUDA-only compiled extension breaks Apple Silicon portability (banned from core runtimes; only allowed inside optional_cuda_only Linux generators such as TRELLIS).
   - pattern: "cv2.inRange (standalone segmentation)"
     reason: Naive HSV thresholding bleeds across textured/dark wood surfaces; requires SAM 2.1 or logged benchmark waiver.
