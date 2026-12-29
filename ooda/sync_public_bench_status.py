@@ -264,6 +264,7 @@ def _build_cli() -> argparse.ArgumentParser:
     p.add_argument("--source", type=pathlib.Path, default=None, help="Path to bench_hourly_update.md.")
     p.add_argument("--artifact-dir", type=pathlib.Path, default=None, help="Directory holding live bench images.")
     p.add_argument("--full-assets", action="store_true", help="Also upload all public asset bundles under assets/*/.")
+    p.add_argument("--skip-eval", action="store_true", help="Skip pre_push_eval_gate.py --quick check (not recommended).")
     p.add_argument("--dry-run", action="store_true", help="Stage, screen, and update checksums without pushing to HF.")
     return p
 
@@ -276,6 +277,14 @@ def main() -> None:
         raise FileNotFoundError(f"Source markdown not found: {src_md} (pass --source / --artifact-dir)")
 
     pg = _import_privacy_guard()
+    if not args.skip_eval:
+        gate_script = PROJECT_DIR / "tools" / "pre_push_eval_gate.py"
+        if gate_script.is_file():
+            import subprocess
+            gp = subprocess.run([sys.executable, str(gate_script), "--quick"], capture_output=True, text=True, timeout=60)
+            if gp.returncode != 0:
+                raise RuntimeError(f"PRE_PUSH_EVAL_GATE_BLOCKED:\n{gp.stdout[-400:]}\n{gp.stderr[-400:]}")
+            print("PRE_PUSH_EVAL_GATE_QUICK: PASS")
     raw_md = src_md.read_text(encoding="utf-8")
     extra_imgs = [PROJECT_DIR / "sim_twin" / "tx101_chess_parity_proof.jpg"]
     rewritten_imgs_md, staged_imgs = _stage_and_screen_images(raw_md, art_dir, pg, extra_images=extra_imgs)
@@ -294,6 +303,8 @@ def main() -> None:
         "docs/ZK0-OODA-COMMUNITY-SPEC-V1.md",
         "assets/index.json",
         "reports/exploration_retrieval_crossview_v4.json",
+        "reports/exploration_retrieval_crossview_v5_pbr.json",
+        "reports/pre_push_eval_gate_v1.json",
         "reports/tx101_chess_parity_v1.json",
         "reports/PANEL_ZK0_ASSET_INDEX_V1_RECONCILED.md",
     ]

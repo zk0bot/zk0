@@ -63,3 +63,13 @@ Safety lives in an **external Safety Guard** (hardware torque, velocity, and the
   ```
 - **Robot embodiment schema:** `references/robot_embodiment_schema.json` documents `category: "robot_embodiment"` bundles (`so101_follower@2.0.0`, `tx101_rc2@1.0.0`).
 - **4-step contributor guide:** `references/COMMUNITY_ASSET_COLLAB_GUIDE.md` (and [`docs/3t-ooda/COMMUNITY_ASSET_COLLAB_GUIDE.md`](../../../../docs/3t-ooda/COMMUNITY_ASSET_COLLAB_GUIDE.md)).
+
+## 6. Sim Twin Diligence & Anti-Omission Gate
+
+Apply these 5 rules whenever designing, updating, or reviewing a simulation twin:
+
+1. **Object Conservation & Cardinality:** Enforce known-set cardinality ceilings (`<= 1K/1Q/2B/2N/2R/8P` per color) **and** publish an explicit `inventory_conservation` count (`visible`, `missing`, `completeness_status`) — never silently omit occluded/merged pieces or hallucinate missing ones.
+2. **Finite Support & Drop-Off Geometry:** Model real finite tabletop/support edges and drop floor below, plus visual `SAFE_OFFBOARD` (green) and `DROP_CLIFF` / `NO-PLACE` (red) zones — never substitute an oversized flat plane that hides overhanging drop risks.
+3. **Contact-First Detail Budget:** Prioritize contact surfaces (inner jaw pads, moving-vs-fixed jaw offset, piece convex hulls, board overhang) over non-task clutter.
+4. **Raw-Crop Visual GT Audit:** Visually inspect zoomed raw-camera crops and contact sheets *before* quoting benchmark scores so clipped rims or mislabelled look-alikes are caught early.
+5. **Automated Pre-Push Regression & Out-of-Set Rejection:** Run `ooda/pre_push_eval_gate.py` (asset SHA-256, SPDX hygiene, Sim Twin settling + conservation, retrieval non-regression, out-of-set distractors returning `T0_UNTRUSTED`, occlusion & lighting stress) fail-closed before every upstream push.

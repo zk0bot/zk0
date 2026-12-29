@@ -156,3 +156,11 @@ def test_tool_selection_gate_blocks_disallowed() -> None:
         registry,
     )
     assert waived_hsv == []
+
+
+def test_out_of_set_bounds_rejects_to_t0() -> None:
+    ar = _load_module("test_ar_oos", CANONICAL_REGISTRY)
+    assert ar._bounds_match([140.0, 12.0, 12.0], [20.0, 20.0, 36.0], tol=0.22) is False
+    assert ar._bounds_match([32.0, 8.0, 2.0], [18.0, 18.0, 32.0], tol=0.22) is False
+    assert ar._bounds_match([25.0, 25.0, 25.0], [18.0, 18.0, 32.0], tol=0.22) is False
+    assert ar._bounds_match([20.5, 19.5, 35.0], [20.0, 20.0, 36.0], tol=0.22) is True
