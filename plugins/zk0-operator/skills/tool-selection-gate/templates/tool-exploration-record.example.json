@@ -30,7 +30,7 @@
     }
   ],
   "quality_floor_tripwire": {
-    "metric": "mask_iou",
+    "metric": "mean_pred_iou",
     "min_value": 0.85,
     "on_fail": "Escalate to next approved tier or refine prompt boxes; do not ship weak heuristic."
   },

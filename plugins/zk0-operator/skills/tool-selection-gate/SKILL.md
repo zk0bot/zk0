@@ -47,13 +47,13 @@ Encode project-specific banned traps and deprecated heuristics in a JSON registr
 python3 scripts/tool_selection_gate.py --registry path/to/approved_tool_stack.json --check-script path/to/script.py
 ```
 
-The checker exits non-zero when a script imports a disqualified library/license trap, pulls a banned runtime extension, or uses a deprecated heuristic pattern without either a vetted replacement or an explicit `TOOL_SELECTION_WAIVER:`.
+The checker reads a **JSON** registry (`approved_tool_stack.json`, not YAML), requires at least one of `--check-script` or `--check-manifest`, and exits non-zero when a script imports a disqualified library/license trap, pulls a banned runtime extension, uses a deprecated heuristic pattern without either an executable vetted replacement or a valid `TOOL_SELECTION_WAIVER: <benchmark_id>, <reason>, <expires>`, or checks a manifest with a missing, empty, non-string, or disallowed license.
 
 ## 4. Generalized "Explore -> Benchmark -> Record -> Share" Loop
 Treat every tool choice — across building a sim twin, finding a solution, executing in the real world, or general engineering tasks — as a reusable asset instead of a one-off chat reply:
 1. **Explore** against hard constraints (license, hardware, cost, privacy) and record disqualified traps so the next contributor doesn't re-hit them.
 2. **Benchmark** top 2 candidates with a 5-minute falsifier on real inputs against a pre-registered quality floor.
-3. **Record** the outcome in the machine-readable schema at `templates/tool-exploration-record.example.json` (`candidates_tested`, `falsifier_metrics`, `winner`, `disqualified_with_reason`, `quality_floor_tripwire`).
+3. **Record** the outcome in the machine-readable schema at `templates/tool-exploration-record.example.json` (`candidates_tested` entries with per-item `status`: `"winner" | "disqualified" | "deprecated"`, `falsifier_metric`, and `reason`, plus `quality_floor_tripwire`).
 4. **Share** winners and traps into the domain registry and gate script (`scripts/tool_selection_gate.py`), leaving a clean `SKILL.md` for collaborators.
 
 ## 5. Weekly Scout & Monthly First-Monday Refresh Cadence

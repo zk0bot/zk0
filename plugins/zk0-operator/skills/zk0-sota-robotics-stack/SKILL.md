@@ -19,7 +19,7 @@ The rule is simple: **check the vetted permissive SOTA stack before writing cust
 
 | Job Stage | Subproblem | Default Tool Path | Output Asset Format |
 | --- | --- | --- | --- |
-| **Job 1 — Sim Twin** | 2-cam -> 3D mesh & physics | `zk0-asset-index-v1` lookup -> `RT-DETR v2`/`RF-DETR`/`Florence-2` + `SAM 2.1 Hiera Tiny` -> `Revolve r(z)` (axisymmetric) or `TripoSR` (portable zero-CUDA) / optional `TRELLIS` (Linux-CUDA-only host, scale-locked to 2-cam box) -> `CoACD` convex hulls -> `MuJoCo` settling gate (`mjEQ_WELD=0`) | Versioned `T1_ESTIMATE` bundle (`visual.stl`, `hull_*.stl`, `asset.json`, `SHA-256`) |
+| **Job 1 — Sim Twin** | 2-cam -> 3D mesh & physics | `zk0-asset-index-v1` lookup -> `RT-DETR v2`/`RF-DETR`/`Florence-2` + `SAM 2.1 Hiera Tiny` -> `Revolve r(z)` (axisymmetric) or `TripoSR` (MIT, zero-CUDA, scale-locked to 2-cam box) -> `CoACD` convex hulls -> `MuJoCo` settling gate (`mjEQ_WELD=0`) | Versioned `T1_ESTIMATE` bundle (`visual.stl`, `hull_*.stl`, `asset.json`, `SHA-256`) |
 | **Job 2 — Solution Finding** | Offline planning & verification | `Placo` IK + `MuJoCo` domain-randomized sweeps across mass/friction uncertainty intervals + `Qwen` MoE (`0.2–1 Hz` Planner) + `ByteTrack` multi-frame state verification | Verified trajectory / regression gate report (`PASS` / `PARTIAL` / `FAIL`) |
 | **Job 3 — Real-World Execution** | Safe execution & tactile ID | `< 1 s` extrinsic bump guard (`L0–L3`) + air-close tare + deterministic `20 Hz` Driver under external Safety Guard + gentle tactile micro-probes (contact width, lift-onset current) | Promoted `T2_BENCH_VERIFIED` bundle + sanitized traces & exploration record |
 
@@ -36,11 +36,13 @@ Summary of defaults:
 | 2D Segmentation | `SAM 2.1 Hiera Tiny` (`facebook/sam2.1-hiera-tiny`) | Apache-2.0 | M16 (`~0.4 GB`) | `mask_iou >= 0.85` |
 | Multi-Frame Tracking | `ByteTrack` (2-stage IoU + velocity) | MIT | M16/M24/GPU24 | `id_switches == 0` / 10 frames |
 | Metric Depth / Multi-View | `DA3 Small` / `MapAnything Apache` (`facebook/map-anything-apache`) | Apache-2.0 | M16/M24/GPU24 (DA3 Small) / M24/GPU24 (MapAnything Apache) | scale verified against FK |
-| 3D Mesh Synthesis | `TripoSR` (M16/M24 core) / `TRELLIS` (optional Linux-CUDA GPU24 only) | MIT | Cache miss only | watertight + silhouette IoU |
+| 3D Mesh Synthesis | `TripoSR` (`MIT`, zero-CUDA) / `Revolve r(z)` (axisymmetric) | MIT | M16/M24/GPU24 (cache miss only) | watertight + silhouette IoU |
 | Convex Decomposition | `CoACD` | MIT | CPU (`~0.2 GB`) | `<= 64` hull verts recommended |
 | Inverse Kinematics | `Placo` | MIT | CPU (`~0.1 GB`) | `<= 0.5 mm` anchor parity |
 | Physics Simulation | `MuJoCo` (`>= 3.0`) | Apache-2.0 | CPU (`~0.3 GB`) | `mjEQ_WELD=0`, `max_pen <= 2.0 mm` |
-| Local Planner (0.2–1 Hz) | `Qwen3.6-35B-A3B` MoE (default, Apache-2.0); challengers: `Muse-Glimmer-1.5-30B` (Apache-2.0), `Gemma-4-26B-A4B-it` (Apache-2.0), `GLM-4.7-Flash` (MIT) | Apache-2.0 / MIT | M16 (`IQ2*`, vision offloaded) / M24 (`Q3–Q4`) / GPU24 (`Q4`) | deterministic 20 Hz Driver |
+| Local Planner (0.2–1 Hz) | `Qwen3.6-35B-A3B` MoE (default, Apache-2.0); challengers: `Muse-Glimmer-1.5-30B` (Apache-2.0), `Gemma-4-26B-A4B-it` (Apache-2.0), `GLM-4.7-Flash` (MIT) | Apache-2.0 / MIT | M16 (`IQ2*`, vision offloaded) / M24 (`Q3–Q4`, vision offloaded) / GPU24 (`Q4`) | deterministic 20 Hz Driver |
+
+Note on planner RAM: `approx_ram_gb_*` entries in [sota-stack-registry.yaml](sota-stack-registry.yaml) are weights-only estimates (`GGUF + KV cache + mmproj` add ~1–4 GB; unload vision models on `M16`/`M24` when running 26B–35B planners).
 
 Note on `transformers` compatibility: `Florence-2-base` may raise `AttributeError: forced_bos_token_id` on newer `transformers` releases (`5.x`); pin a tested version or pair `RT-DETR v2` (Apache-2.0) with `SAM 2.1 Hiera Tiny` (Apache-2.0) until patched.
 
@@ -61,7 +63,8 @@ Do not pull or depend on in the portable core runtime:
 - Non-commercial / restricted geo-MAU 3D generators (e.g., Tencent's v2 Hunyuan 3D family) — violates permissive allowlist.
 - `CC-BY-NC-SA-4.0` stereo reconstruction families (e.g., Naver's DUSt/MASt 3R line) — violates permissive allowlist.
 - `VGGT` — non-commercial weight restriction.
-- `nvdiffrast`, `kaolin`, `spconv` — CUDA-only compiled extensions that break Apple Silicon portability (never required by core runtimes; only permitted in explicitly flagged optional Linux-CUDA-only cache-miss generators such as `TRELLIS`).
+- `TRELLIS` upstream `setup.sh` / `nvdiffrast` — although `microsoft/TRELLIS-image-large` weights are `MIT`, upstream `setup.sh` compiles `nvdiffrast` (**NVIDIA Source Code License 1-Way Commercial**, non-permissive for commercial/publicly redistributed generation toolchains) plus CUDA-only `kaolin` and `spconv`. Excluded from permissive defaults; use `TripoSR` (`MIT`) or `Revolve r(z)`.
+- `nvdiffrast`, `kaolin`, `spconv` — excluded from permissive allowlisted defaults and generation toolchains (`nvdiffrast`: NVIDIA Source Code License 1-Way Commercial + CUDA-only; `kaolin`/`spconv`: CUDA-only extensions that break Apple Silicon portability).
 
 ## 6. Companion Skills
 

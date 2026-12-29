@@ -8,23 +8,21 @@ license_allowlist:
 hardware_profiles:
   M16:
     description: MacBook Air 16 GB unified memory (zero mandatory CUDA)
-    core_cuda_extensions_allowed: false
-    optional_cuda_extensions_allowed: false
+    cuda_extensions_allowed: false
     core_budget_gb: 0.6
     vision_budget_gb: 1.2
     planner_budget_gb: 10.0
-    planner_note: Unload vision models before running local planner on 16 GB unified memory.
+    planner_note: Weights-only estimate; GGUF + KV cache + mmproj add ~1-4 GB. Unload vision models before running local planner on 16 GB unified memory.
   M24:
     description: MacBook Air 24 GB unified memory (zero mandatory CUDA)
-    core_cuda_extensions_allowed: false
-    optional_cuda_extensions_allowed: false
+    cuda_extensions_allowed: false
     core_budget_gb: 0.6
     vision_budget_gb: 2.0
     planner_budget_gb: 16.5
+    planner_note: Weights-only estimate; GGUF + KV cache + mmproj add ~1-4 GB. Unload vision models when running 26B-35B local planners.
   GPU24:
     description: Linux desktop GPU with 24 GB VRAM
-    core_cuda_extensions_allowed: false
-    optional_cuda_extensions_allowed: true
+    cuda_extensions_allowed: false
     core_budget_gb: 0.6
     vision_budget_gb: 2.0
     planner_budget_gb: 18.0
@@ -120,17 +118,8 @@ subproblems:
         approx_ram_gb: 4.0
         profiles: [M16, M24, GPU24]
         cuda_extensions: false
-        caveat: Requires PyMCubes on macOS/zero-CUDA hosts; load on cache miss only, then unload.
+        caveat: Requires PyMCubes on macOS/zero-CUDA hosts; load on cache miss only, then unload. Pair with axisymmetric Revolve r(z) for rotationally symmetric parts.
         usage: load on cache miss only, then unload
-      - name: TRELLIS (optional Linux-CUDA-only cache-miss generator)
-        model_id: microsoft/TRELLIS-image-large
-        license: MIT
-        approx_ram_gb: 12.0
-        profiles: [GPU24]
-        cuda_extensions: true
-        optional_cuda_only: true
-        caveat: Upstream setup.sh compiles spconv, nvdiffrast, and kaolin (Linux CUDA only); excluded from portable M16/M24 core runtime — use TripoSR or Revolve r(z) for zero-CUDA builds.
-        usage: high-detail asymmetric objects on cache miss (Linux CUDA hosts only)
 
   convex_decomposition:
     defaults:
@@ -208,16 +197,18 @@ disqualified_traps:
   - pattern: ultralytics
     reason: AGPL-3.0 copyleft; use RF-DETR, RT-DETR v2 (Apache-2.0), or Florence-2 (MIT).
   - pattern: "hunyuan.*3d.*v2"
-    reason: Non-commercial / restricted geo-MAU license; use TripoSR (zero-CUDA MIT) or optional Linux-CUDA-only TRELLIS (MIT).
+    reason: Non-commercial / restricted geo-MAU license; use TripoSR (zero-CUDA MIT) or axisymmetric Revolve r(z).
+  - pattern: "TRELLIS (upstream setup.sh with nvdiffrast)"
+    reason: Although HF weights are MIT, upstream setup.sh compiles nvdiffrast (NVIDIA Source Code License 1-Way Commercial — non-permissive for commercial/publicly redistributed generation toolchains) plus CUDA-only kaolin and spconv; use TripoSR (MIT) or Revolve r(z).
   - pattern: "cc-by-nc-sa stereo reconstruction (dust/mast 3r family)"
-    reason: CC-BY-NC-SA-4.0 non-commercial license; use MapAnything or DA3 (Apache-2.0).
+    reason: CC-BY-NC-SA-4.0 non-commercial license; use MapAnything Apache or DA3 (Apache-2.0).
   - pattern: vggt
-    reason: Non-commercial weight restriction; use MapAnything or DA3 (Apache-2.0).
+    reason: Non-commercial weight restriction; use MapAnything Apache or DA3 (Apache-2.0).
   - pattern: nvdiffrast
-    reason: CUDA-only compiled extension breaks Apple Silicon portability (banned from core runtimes; only allowed inside optional_cuda_only Linux generators such as TRELLIS).
+    reason: Non-permissive NVIDIA Source Code License (1-Way Commercial) and CUDA-only extension that breaks Apple Silicon portability; excluded from permissive allowlisted defaults and generation toolchains.
   - pattern: kaolin
-    reason: CUDA-only compiled extension breaks Apple Silicon portability (banned from core runtimes; only allowed inside optional_cuda_only Linux generators such as TRELLIS).
+    reason: CUDA-only compiled extension that breaks Apple Silicon portability; excluded from permissive allowlisted defaults (use TripoSR or Revolve r(z)).
   - pattern: spconv
-    reason: CUDA-only compiled extension breaks Apple Silicon portability (banned from core runtimes; only allowed inside optional_cuda_only Linux generators such as TRELLIS).
+    reason: CUDA-only compiled extension that breaks Apple Silicon portability; excluded from permissive allowlisted defaults (use TripoSR or Revolve r(z)).
   - pattern: "cv2.inRange (standalone segmentation)"
     reason: Naive HSV thresholding bleeds across textured/dark wood surfaces; requires SAM 2.1 or logged benchmark waiver.
