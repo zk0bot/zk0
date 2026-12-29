@@ -8,19 +8,27 @@ license_allowlist:
 hardware_profiles:
   M16:
     description: MacBook Air 16 GB unified memory (zero mandatory CUDA)
-    cuda_extensions_allowed: false
-    core_budget_gb: 0.5
+    core_cuda_extensions_allowed: false
+    optional_cuda_extensions_allowed: false
+    core_budget_gb: 0.6
     vision_budget_gb: 1.2
+    planner_budget_gb: 10.0
+    planner_note: Unload vision models before running local planner on 16 GB unified memory.
   M24:
     description: MacBook Air 24 GB unified memory (zero mandatory CUDA)
-    cuda_extensions_allowed: false
-    core_budget_gb: 0.5
+    core_cuda_extensions_allowed: false
+    optional_cuda_extensions_allowed: false
+    core_budget_gb: 0.6
     vision_budget_gb: 2.0
+    planner_budget_gb: 16.5
   GPU24:
     description: Linux desktop GPU with 24 GB VRAM
-    cuda_extensions_allowed: false
-    core_budget_gb: 0.5
-    vram_cap_gb: 16.5
+    core_cuda_extensions_allowed: false
+    optional_cuda_extensions_allowed: true
+    core_budget_gb: 0.6
+    vision_budget_gb: 2.0
+    planner_budget_gb: 18.0
+    vram_cap_gb: 20.0
 
 subproblems:
   2d_detection:
@@ -31,13 +39,14 @@ subproblems:
         mode: open-vocabulary phrase grounding
         approx_ram_gb: 0.5
         cuda_extensions: false
-        caveat: Verify transformers compatibility (5.x may raise forced_bos_token_id)
+        caveat: Verify transformers compatibility (5.x may raise forced_bos_token_id); stub flash_attn imports on CPU/MPS when using trust_remote_code=True.
       - name: RF-DETR
         model_id: roboflow/rf-detr
         license: Apache-2.0
         mode: fine-tuned real-time detector
         approx_ram_gb: 0.4
         cuda_extensions: false
+        caveat: GitHub repo roboflow/rf-detr / PyPI package rfdetr (not a Hugging Face repo ID); pin base Apache-2.0 weights (Nano/Small/Medium/Large) and exclude rfdetr[plus]/XL+ (Roboflow PML-1.0).
       - name: RT-DETR v2 r18vd
         model_id: PekingU/rtdetr_v2_r18vd
         license: Apache-2.0
@@ -56,18 +65,21 @@ subproblems:
         approx_ram_gb: 0.4
         profiles: [M16, M24, GPU24]
         cuda_extensions: false
+        caveat: Use SAM2_BUILD_CUDA=0 or transformers Sam2Model on Apple Silicon zero-CUDA installs.
       - name: SAM 2.1 Hiera Small
         model_id: facebook/sam2.1-hiera-small
         license: Apache-2.0
         approx_ram_gb: 0.8
         profiles: [M24, GPU24]
         cuda_extensions: false
+        caveat: Use SAM2_BUILD_CUDA=0 or transformers Sam2Model on Apple Silicon zero-CUDA installs.
       - name: SAM 2.1 Hiera Base+
         model_id: facebook/sam2.1-hiera-base-plus
         license: Apache-2.0
         approx_ram_gb: 1.2
         profiles: [GPU24]
         cuda_extensions: false
+        caveat: Use SAM2_BUILD_CUDA=0 or transformers Sam2Model on Apple Silicon zero-CUDA installs.
     quality_floor:
       metric: mask_iou
       min_value: 0.85
@@ -76,10 +88,11 @@ subproblems:
   multi_frame_tracking:
     defaults:
       - name: ByteTrack
-        model_id: bytetrack-2stage-iou
+        model_id: ifzhang/ByteTrack
         license: MIT
         approx_ram_gb: 0.05
         cuda_extensions: false
+        caveat: Reference MIT implementation (ifzhang/ByteTrack), distinct from Ultralytics AGPL-3.0 tracker code.
     quality_floor:
       metric: id_switches_per_10_frames
       max_value: 0
@@ -107,6 +120,7 @@ subproblems:
         approx_ram_gb: 4.0
         profiles: [M16, M24, GPU24]
         cuda_extensions: false
+        caveat: Requires PyMCubes on macOS/zero-CUDA hosts; load on cache miss only, then unload.
         usage: load on cache miss only, then unload
       - name: TRELLIS (optional Linux-CUDA-only cache-miss generator)
         model_id: microsoft/TRELLIS-image-large
@@ -148,31 +162,44 @@ subproblems:
         model_id: Qwen/Qwen3.6-35B-A3B
         license: Apache-2.0
         active_params_b: 3
+        profiles: [M16, M24, GPU24]
+        quantization: "IQ2_XXS (M16, vision offloaded) / Q3_K_M (M24, GPU24)"
         approx_ram_gb_m16: 10.0
         approx_ram_gb_m24: 16.0
+        approx_ram_gb_gpu24: 16.0
         cadence_hz: "0.2-1.0"
         cuda_extensions: false
       - name: Muse-Glimmer-1.5-30B (dense multimodal challenger)
         model_id: meta-models/Muse-Glimmer-1.5-30B
         license: Apache-2.0
         active_params_b: 29.6
-        approx_ram_gb_m24: 17.5
+        profiles: [M24, GPU24]
+        quantization: "IQ3_M / Q3_K_M (M24) / Q4_K_M (GPU24)"
+        approx_ram_gb_m24: 14.5
+        approx_ram_gb_gpu24: 17.5
         cadence_hz: "0.2-1.0"
         cuda_extensions: false
-        caveat: Dense multimodal (1M ctx, adjustable reasoning); benchmark head-to-head vs Qwen MoE on M24/GPU24.
+        caveat: 29.6B dense multimodal (1M ctx); use IQ3_M/Q3_K_M (~14.5 GB) on M24 and Q4_K_M (~17.5 GB) on GPU24.
       - name: Gemma-4-26B-A4B-it MoE (multimodal challenger)
         model_id: google/gemma-4-26b-a4b-it
         license: Apache-2.0
         active_params_b: 4
-        approx_ram_gb_m16: 11.0
-        approx_ram_gb_m24: 15.0
+        profiles: [M16, M24, GPU24]
+        quantization: "IQ2_M (M16, vision offloaded) / Q4_K_M (M24, GPU24)"
+        approx_ram_gb_m16: 9.5
+        approx_ram_gb_m24: 14.5
+        approx_ram_gb_gpu24: 14.5
         cadence_hz: "0.2-1.0"
         cuda_extensions: false
       - name: GLM-4.7-Flash MoE (MIT tool-call fallback)
         model_id: zai-org/GLM-4.7-Flash
         license: MIT
         active_params_b: 3
-        approx_ram_gb_m16: 10.0
+        profiles: [M16, M24, GPU24]
+        quantization: "IQ2_XS (M16, vision offloaded) / Q4_K_M (M24, GPU24)"
+        approx_ram_gb_m16: 9.5
+        approx_ram_gb_m24: 16.0
+        approx_ram_gb_gpu24: 16.0
         cadence_hz: "0.2-1.0"
         cuda_extensions: false
     refresh_cadence: "weekly open-source scout + monthly first-Monday deep refresh"
