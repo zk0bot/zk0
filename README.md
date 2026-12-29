@@ -30,13 +30,17 @@ Open-source federated learning platform for SmolVLA models on SO-100 datasets us
 
 ## Repository map — what lives where
 
+**For the full cross-org map across every `zk0bot` GitHub repo and Hugging Face dataset/collection (plus how humans and AI agents locate assets), see [`docs/REPO_MAP.md`](docs/REPO_MAP.md).**
+
 | Path | What it is |
 | --- | --- |
 | `src/` | The zk0 Python package: the node software, federated training (Flower), and evaluation code that operators run. |
 | `sim/` | The simulation workbench: MuJoCo scenes and arm models for the SO-101, reproduction notes (`REPRODUCE.md`), and staging for simulation assets before they are published to Hugging Face. |
+| `ooda/` | Reusable 3-tier (`Planner` / `Navigator` / `Driver`) OODA loop tooling, bump guard, tool-selection gate, planner harness, and thin `asset_registry.py` CLI shim (binary assets live on [`zk0bot/3t-ooda-assets`](https://huggingface.co/datasets/zk0bot/3t-ooda-assets)). |
+| `plugins/` | Agent operator plugins & skills (`zk0-operator`), including canonical `scripts/asset_registry.py` and `references/robot_embodiment_schema.json`. |
 | `tools/` | Operator and maintenance scripts used to run nodes, training jobs, and fleet chores. |
 | `tests/` | The test suite for the package and the harness. |
-| `docs/` | The written record: `ARCHITECTURE.md` (how the system fits together), `ROADMAP.md`, `INSTALLATION.md`, `NODE-OPERATORS.md`, `RUNNING.md`, the white paper, and long-form write-ups of results and incidents. |
+| `docs/` | The written record: **`REPO_MAP.md`** (cross-org GitHub + HF map), `3t-ooda/` (community spec, collab guide & ledger), `ARCHITECTURE.md`, `ROADMAP.md`, `INSTALLATION.md`, `NODE-OPERATORS.md`, `RUNNING.md`, the white paper, and long-form write-ups. |
 | `factory-playbook/` | The published operating manual for the six-floor factory: blueprints, rules, handover gates, escalation procedures, loop specifications, and playbook lint tools (`factory-playbook/tools/check_all.sh`). |
 | `website/` | Source of the zk0.bot website (the Jekyll site configured by the root `Gemfile`, `CNAME`, and `index.md`). |
 | `ci/` | Continuous-integration guards: the guard audit, leak scan, and self-check scripts, plus the pinned dependency constraints they enforce. |
