@@ -236,7 +236,7 @@ def main() -> None:
         rows=[
             ("O", "OBSERVE", "Cams, joints, goal & memory"),
             ("O", "ORIENT", "Build & test MuJoCo Sim Twin"),
-            ("D", "DECIDE", "Glimmer / Qwen + Stockfish"),
+            ("D", "DECIDE", "Glimmer / Qwen + Arasan (MIT)"),
             ("A", "ACT", "Send Roadmap to Navigator"),
         ],
     )

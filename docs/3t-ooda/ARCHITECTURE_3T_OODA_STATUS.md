@@ -12,7 +12,7 @@
 
 | Tier & Role | Observe / Orient | Decide / Act | Status |
 | :--- | :--- | :--- | :--- |
-| **Tier 1 · Planner** (`0.1–1 Hz`, Strategist) | Full cams, joints, memory → build & test `MuJoCo v3` Sim Twin (`0.14 mm`, inventory gate) | Test plans (`Glimmer 1.5` first + `Stockfish`) → dispatch **Roadmap** | **Twin LIVE** / Glimmer first |
+| **Tier 1 · Planner** (`0.1–1 Hz`, Strategist) | Full cams, joints, memory → build & test `MuJoCo v3` Sim Twin (`0.14 mm`, inventory gate) | Test plans (`Glimmer 1.5` first + `Arasan v27.0 MIT`) → dispatch **Roadmap** | **Twin LIVE** / Glimmer first |
 | **Tier 2 · Navigator** (`1–5 Hz`, Co-Driver) | Live cams (`Bump Guard`, `OWLv2+GDINO+SAM 2.1`, **jaw-tip drift detector**) → check reality vs. Roadmap | `Placo` IK + damped `0.85×` XY shift (`DRIFT_ALARM > 35 mm`) → feed **turn-by-turn cues** | **LIVE** (`0.92` IoU, `7.6 px` tip) |
 | **Tier 3 · Driver** (`20+ Hz`, Race Driver) | Immediate joints, mA, contact → micro-check (`<50 ms`) + closed-loop Z-servo | Smooth steering (`≤10°/s`) on `STS3215` + report `T1→T2` | **LIVE** (`13 mA`, Z-servo `0.6 mm`) |
 | **Safety Guard** (`External`) | Torque, `pan` mA, `42°C`, bystander gate outside all 3 tiers | Hard abort / fold-up park (`Torque_Enable = 0`) | **LIVE** (`1.23°` park err) |
@@ -51,7 +51,7 @@
 | `CoACD` / `Placo` / `MuJoCo` | Community | `MIT`/`Apache-2.0` | Hulls, IK, sim |
 | Wegiel Royal 30 spec | Vendor + Org | Spec ref | `30 mm` squares |
 | Glimmer / Qwen / Gemma / GLM | Community (HF) | `Apache-2.0`/`MIT` | Planner (Glimmer #1) |
-| `Stockfish` | Community | Queued | Chess move tool |
+| `Arasan v27.0` | Community | `MIT` | Chess move tool |
 
 ### 4b. Certified & Indexed (`zk0-asset-index-v1`, `10/10` SHA-256, `49` files)
 
@@ -69,6 +69,7 @@
 
 | Candidate | Reason | Replacement |
 | :--- | :--- | :--- |
+| `Stockfish` | `GPL-3.0` copyleft | `Arasan v27.0` (`MIT`) |
 | `ultralytics` `YOLOv8/v11` | `AGPL-3.0` copyleft | `OWLv2` / `GDINO` |
 | `Hunyuan3D v2` / `VGGT` | NC / geo-MAU license | `TripoSR` / `DA3` |
 | `CC-BY-NC-SA` stereo line | `CC-BY-NC-SA-4.0` | `MapAnything` Apache |
