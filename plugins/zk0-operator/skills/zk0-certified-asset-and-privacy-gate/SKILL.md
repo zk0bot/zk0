@@ -51,3 +51,15 @@ Safety lives in an **external Safety Guard** (hardware torque, velocity, and the
 - **Dedicated sideways-push guard:** monitor `shoulder_pan` current independently (trip on sustained moderate load or instant spike) to catch lateral collisions early.
 - **Air-close gripper tare (`~0.3 s`):** re-measure empty-close effort before every session so added tape, foam, or pad wear never triggers false contact grasps.
 - **Never exceed actuator thermal caps** and always disable torque (`Torque_Enable = 0`) when idle.
+
+## 5. Runnable Registry CLI, `robot_embodiment` Schema & Collaboration Guide
+
+- **Canonical CLI & loader:** `scripts/asset_registry.py` (also re-exported via `ooda/asset_registry.py`). Supports `ZK0_ASSETS_DIR` env override for testing or pointing at any checkout of [`hf:datasets/zk0bot/3t-ooda-assets`](https://huggingface.co/datasets/zk0bot/3t-ooda-assets):
+  ```bash
+  ZK0_ASSETS_DIR=/path/to/3t-ooda-assets/assets python scripts/asset_registry.py --info
+  ZK0_ASSETS_DIR=/path/to/3t-ooda-assets/assets python scripts/asset_registry.py --verify
+  HF_HUB_OFFLINE=1 python scripts/asset_registry.py --render-views 16 --reindex-public
+  HF_HUB_OFFLINE=1 python scripts/asset_registry.py --reindex-local
+  ```
+- **Robot embodiment schema:** `references/robot_embodiment_schema.json` documents `category: "robot_embodiment"` bundles (`so101_follower@2.0.0`, `tx101_rc2@1.0.0`).
+- **4-step contributor guide:** `references/COMMUNITY_ASSET_COLLAB_GUIDE.md` (and [`docs/3t-ooda/COMMUNITY_ASSET_COLLAB_GUIDE.md`](../../../../docs/3t-ooda/COMMUNITY_ASSET_COLLAB_GUIDE.md)).
