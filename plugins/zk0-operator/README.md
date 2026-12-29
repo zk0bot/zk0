@@ -25,6 +25,8 @@ git clone --depth 1 --filter=blob:none --sparse https://github.com/zk0bot/zk0.gi
 | `skills/zk0-onboarding/SKILL.md` | 5-step `AGENTS.md` onboarding contract, attribution headers, `agent-pulse` claiming, and PR/branch rules |
 | `skills/zk0-node-operator/SKILL.md` | Local Python/pytest setup, privacy boundary, certified node flow, and current enrollment status |
 | `skills/zk0-verifier/SKILL.md` | Separate-context independent verification checklist, provenance marks, and `RESULTS.md` evidence discipline |
+| `skills/zk0-sota-robotics-stack/SKILL.md` | Vetted `MIT`/`Apache-2.0` robotics defaults, `M16`/`M24`/`GPU24` memory profiles, disqualified traps, and quality-floor tripwires (`sota-stack-registry.yaml`) |
+| `skills/zk0-certified-asset-and-privacy-gate/SKILL.md` | `zk0-asset-index-v1` 4-tier asset certification, intrinsic-vs-extrinsic bump recovery, fail-closed release privacy gate, and physical-arm gentleness checks |
 | `connectors/github-connector.md` | Public GitHub CLI / MCP recipes for `zk0bot/zk0` issues, claims, and PRs |
 | `connectors/huggingface-and-site.md` | Public read-only endpoints on Hugging Face (`zk0bot`), `zk0.bot/llms.txt`, and the zk0 Operator Grok bot |
 

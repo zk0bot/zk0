@@ -1,0 +1,169 @@
+schema: zk0-sota-stack-registry-v1
+updated_at: "2026-12-29"
+license_allowlist:
+  - MIT
+  - Apache-2.0
+  - CC-BY-4.0
+
+hardware_profiles:
+  M16:
+    description: MacBook Air 16 GB unified memory (zero mandatory CUDA)
+    cuda_extensions_allowed: false
+    core_budget_gb: 0.5
+    vision_budget_gb: 1.2
+  M24:
+    description: MacBook Air 24 GB unified memory (zero mandatory CUDA)
+    cuda_extensions_allowed: false
+    core_budget_gb: 0.5
+    vision_budget_gb: 2.0
+  GPU24:
+    description: Linux desktop GPU with 24 GB VRAM
+    cuda_extensions_allowed: false
+    core_budget_gb: 0.5
+    vram_cap_gb: 16.5
+
+subproblems:
+  2d_detection:
+    defaults:
+      - name: Florence-2-base
+        model_id: microsoft/Florence-2-base
+        license: MIT
+        mode: open-vocabulary phrase grounding
+        approx_ram_gb: 0.5
+        cuda_extensions: false
+        caveat: Verify transformers compatibility (5.x may raise forced_bos_token_id)
+      - name: RF-DETR
+        model_id: roboflow/rf-detr
+        license: Apache-2.0
+        mode: fine-tuned real-time detector
+        approx_ram_gb: 0.4
+        cuda_extensions: false
+      - name: RT-DETR v2 r18vd
+        model_id: PekingU/rtdetr_v2_r18vd
+        license: Apache-2.0
+        mode: real-time detector (COCO or fine-tuned)
+        approx_ram_gb: 0.3
+        cuda_extensions: false
+    quality_floor:
+      metric: box_recall
+      min_value: 0.90
+
+  2d_segmentation:
+    defaults:
+      - name: SAM 2.1 Hiera Tiny
+        model_id: facebook/sam2.1-hiera-tiny
+        license: Apache-2.0
+        approx_ram_gb: 0.4
+        profiles: [M16, M24, GPU24]
+        cuda_extensions: false
+      - name: SAM 2.1 Hiera Small
+        model_id: facebook/sam2.1-hiera-small
+        license: Apache-2.0
+        approx_ram_gb: 0.8
+        profiles: [M24, GPU24]
+        cuda_extensions: false
+      - name: SAM 2.1 Hiera Base+
+        model_id: facebook/sam2.1-hiera-base-plus
+        license: Apache-2.0
+        approx_ram_gb: 1.2
+        profiles: [GPU24]
+        cuda_extensions: false
+    quality_floor:
+      metric: mask_iou
+      min_value: 0.85
+      on_fail: Escalate to next approved tier or refine prompt boxes; do not ship naive HSV thresholding.
+
+  multi_frame_tracking:
+    defaults:
+      - name: ByteTrack
+        model_id: bytetrack-2stage-iou
+        license: MIT
+        approx_ram_gb: 0.05
+        cuda_extensions: false
+    quality_floor:
+      metric: id_switches_per_10_frames
+      max_value: 0
+
+  depth_geometry:
+    defaults:
+      - name: Depth Anything 3 Small
+        model_id: depth-anything/DA3-SMALL
+        license: Apache-2.0
+        approx_ram_gb: 0.5
+        profiles: [M16, M24, GPU24]
+        cuda_extensions: false
+      - name: MapAnything
+        model_id: facebook/map-anything
+        license: Apache-2.0
+        approx_ram_gb: 1.5
+        profiles: [M24, GPU24]
+        cuda_extensions: false
+
+  3d_mesh_synthesis:
+    defaults:
+      - name: TripoSR
+        model_id: stabilityai/TripoSR
+        license: MIT
+        approx_ram_gb: 4.0
+        profiles: [M16, M24, GPU24]
+        cuda_extensions: false
+        usage: load on cache miss only, then unload
+      - name: TRELLIS
+        model_id: microsoft/TRELLIS-image-large
+        license: MIT
+        approx_ram_gb: 12.0
+        profiles: [GPU24]
+        cuda_extensions: false
+        usage: high-detail asymmetric objects on cache miss
+
+  convex_decomposition:
+    defaults:
+      - name: CoACD
+        model_id: coacd
+        license: MIT
+        approx_ram_gb: 0.2
+        cuda_extensions: false
+
+  inverse_kinematics:
+    defaults:
+      - name: Placo
+        model_id: placo
+        license: MIT
+        approx_ram_gb: 0.1
+        cuda_extensions: false
+
+  physics_simulation:
+    defaults:
+      - name: MuJoCo
+        model_id: "mujoco>=3.0"
+        license: Apache-2.0
+        approx_ram_gb: 0.3
+        cuda_extensions: false
+
+  local_planner_llm:
+    defaults:
+      - name: Qwen3-30B-A3B / Qwen3.5-35B-A3B MoE
+        license: Apache-2.0
+        active_params_b: 3
+        approx_ram_gb_m16: 10.0
+        approx_ram_gb_m24: 16.0
+        cadence_hz: "0.2-1.0"
+        cuda_extensions: false
+
+disqualified_traps:
+  - pattern: ultralytics
+    reason: AGPL-3.0 copyleft; use RF-DETR, RT-DETR v2 (Apache-2.0), or Florence-2 (MIT).
+  - pattern: "hunyuan.*3d.*v2"
+    reason: Non-commercial / restricted geo-MAU license; use TripoSR or TRELLIS (MIT).
+  - pattern: "cc-by-nc-sa stereo reconstruction (dust/mast 3r family)"
+    reason: CC-BY-NC-SA-4.0 non-commercial license; use MapAnything or DA3 (Apache-2.0).
+  - pattern: vggt
+    reason: Non-commercial weight restriction; use MapAnything or DA3 (Apache-2.0).
+  - pattern: nvdiffrast
+    reason: CUDA-only compiled extension breaks Apple Silicon portability.
+  - pattern: kaolin
+    reason: CUDA-only compiled extension breaks Apple Silicon portability.
+  - pattern: spconv
+    reason: CUDA-only compiled extension breaks Apple Silicon portability.
+  - pattern: "cv2.inRange (standalone segmentation)"
+    reason: Naive HSV thresholding bleeds across textured/dark wood surfaces; requires SAM 2.1 or logged benchmark waiver.
