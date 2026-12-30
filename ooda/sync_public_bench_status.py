@@ -4,11 +4,13 @@
 Targets the clean, embodiment-neutral dataset `zk0bot/3t-ooda-assets`:
   - ZERO Python source files uploaded to HF (code lives in github.com/zk0bot/zk0/ooda)
   - ZERO duplicate `chess_ooda/` mirrors
+  - NEVER overwrites repo-root README.md (stages strictly into --out-dir)
+  - `--dry-run` writes NOTHING anywhere on disk (pure in-memory screening)
   - Fail-closed bystander face detection on every staged image
   - Fail-closed privacy_guard + banned-pattern text scan on every staged text file
   - Strict exclusion of `local_only` real crops, hybrid vectors, and internal reviews
 
-Zero physical robot motion. Zero hardcoded local paths.
+Zero physical robot motion. Zero hardcoded local paths. Zero internal hostnames.
 """
 
 from __future__ import annotations
@@ -20,32 +22,43 @@ import os
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 from typing import Any
 
-PROJECT_DIR = pathlib.Path(__file__).resolve().parent.parent
-DOCS_DIR = PROJECT_DIR / "docs"
-IMG_STAGE_DIR = DOCS_DIR / "bench_status_images"
-OUT_MD = DOCS_DIR / "BENCH_STATUS.md"
-OUT_README = PROJECT_DIR / "README.md"
-APPENDIX_MD = DOCS_DIR / "README_INDEX_APPENDIX.md"
-SUMS_PATH = PROJECT_DIR / "SHA256SUMS_3T_OODA_ASSETS.txt"
+OODA_DIR = pathlib.Path(__file__).resolve().parent
+PROJECT_DIR = OODA_DIR.parent
+DEFAULT_OUT_DIR = PROJECT_DIR / ".staging" / "hf_3t_ooda_assets"
 HF_REPO_ID = "zk0bot/3t-ooda-assets"
 GH_OODA_BASE = "https://github.com/zk0bot/zk0/blob/main/ooda"
 
-_EXTRA_BANNED_TERMS = (
-    "/" + "home/",
-    "sp" + "ark-9045",
-    "DGX " + "Spark",
-    "muse" + "-work",
-    "pop-os" + "-1",
+# Generic public privacy patterns only; site-specific hostnames/paths MUST be supplied
+# externally via ZK0_EXTRA_BANNED_TERMS_FILE or ZK0_EXTRA_BANNED_TERMS (comma-separated).
+_BASE_BANNED_TERMS = (
+    r"(?:^|[\s(\"'`])/home/[^/\s]+",
     r"\bF" + r"SD\b",
-    r"\bDUSt" + r"3R\b",
 )
-EXTRA_BANNED_RE = re.compile("(" + "|".join(_EXTRA_BANNED_TERMS) + ")", re.IGNORECASE)
 
 MD_IMG_RE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
-FILE_LINK_RE = re.compile(r"file://[^\s)]*?/zk0-so101-chess-ooda/([^\s)#]+)(#[^\s)]+)?")
+FILE_LINK_RE = re.compile(r"file://[^\s)]*?/zk0-[^/\s)]+/([^\s)#]+)(#[^\s)]+)?")
+
+
+def _compile_extra_banned_re() -> re.Pattern[str]:
+    terms: list[str] = list(_BASE_BANNED_TERMS)
+    env_terms = os.environ.get("ZK0_EXTRA_BANNED_TERMS", "").strip()
+    if env_terms:
+        for t in env_terms.split(","):
+            if t.strip():
+                terms.append(re.escape(t.strip()))
+    terms_file = os.environ.get("ZK0_EXTRA_BANNED_TERMS_FILE", "").strip()
+    if terms_file:
+        tf = pathlib.Path(terms_file)
+        if tf.is_file():
+            for line in tf.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if stripped and not stripped.startswith("#"):
+                    terms.append(re.escape(stripped))
+    return re.compile("(" + "|".join(terms) + ")", re.IGNORECASE)
 
 
 def _import_privacy_guard() -> Any:
@@ -65,7 +78,7 @@ def _stable_image_name(raw_name: str) -> str:
     return raw_name
 
 
-def _resolve_image_src(target: str, artifact_dir: pathlib.Path) -> pathlib.Path:
+def _resolve_image_src(target: str, artifact_dir: pathlib.Path, docs_dir: pathlib.Path) -> pathlib.Path:
     p = pathlib.Path(target)
     if p.is_file():
         return p
@@ -76,7 +89,7 @@ def _resolve_image_src(target: str, artifact_dir: pathlib.Path) -> pathlib.Path:
         lives = sorted(artifact_dir.glob("bench_live_*.jpg"))
         if lives:
             return lives[-1]
-    for fallback_dir in (DOCS_DIR, PROJECT_DIR / "sim_twin"):
+    for fallback_dir in (docs_dir, docs_dir / "3t-ooda", PROJECT_DIR / "sim_twin"):
         cand2 = fallback_dir / p.name
         if cand2.is_file():
             return cand2
@@ -87,23 +100,35 @@ def _stage_and_screen_images(
     md_text: str,
     artifact_dir: pathlib.Path,
     pg: Any,
+    *,
+    docs_dir: pathlib.Path,
+    img_stage_dir: pathlib.Path | None,
+    dry_run: bool,
     extra_images: list[pathlib.Path] | None = None,
-) -> tuple[str, list[pathlib.Path]]:
+) -> tuple[str, list[tuple[str, pathlib.Path]]]:
+    """Screen images for bystanders. When dry_run=True, write NOTHING to disk."""
     import cv2
 
-    IMG_STAGE_DIR.mkdir(parents=True, exist_ok=True)
+    if not dry_run and img_stage_dir is not None:
+        img_stage_dir.mkdir(parents=True, exist_ok=True)
+
     staged: dict[str, pathlib.Path] = {}
     frames_rgb: dict[str, list[Any]] = {}
 
     def _stage_one(src: pathlib.Path) -> str:
         stable_name = _stable_image_name(src.name)
-        dst = IMG_STAGE_DIR / stable_name
-        if src.resolve() != dst.resolve():
-            shutil.copy2(src, dst)
-        staged[stable_name] = dst
-        bgr = cv2.imread(str(dst))
+        if dry_run or img_stage_dir is None:
+            read_path = src
+            staged[stable_name] = src
+        else:
+            dst = img_stage_dir / stable_name
+            if src.resolve() != dst.resolve():
+                shutil.copy2(src, dst)
+            read_path = dst
+            staged[stable_name] = dst
+        bgr = cv2.imread(str(read_path))
         if bgr is None:
-            raise RuntimeError(f"Failed to decode image for privacy screening: {dst}")
+            raise RuntimeError(f"Failed to decode image for privacy screening: {read_path}")
         frames_rgb[stable_name] = [cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)]
         return stable_name
 
@@ -112,7 +137,7 @@ def _stage_and_screen_images(
         target = match.group(2).strip()
         if target.startswith(("http://", "https://")):
             return match.group(0)
-        src = _resolve_image_src(target, artifact_dir)
+        src = _resolve_image_src(target, artifact_dir, docs_dir)
         stable_name = _stage_one(src)
         if stable_name == "bench_live_latest.jpg":
             m_ts = re.search(r"bench_live_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})", src.name)
@@ -131,16 +156,18 @@ def _stage_and_screen_images(
         if not clean:
             raise RuntimeError(f"PRIVACY_BLOCK: bystander hit in staged image(s): hits={hits} details={details}")
     print(f"BYSTANDER_SCAN_PASS: {len(staged)} staged image(s), 0 hits")
-    return rewritten, sorted(staged.values())
+    return rewritten, [(f"docs/bench_status_images/{k}", v) for k, v in sorted(staged.items())]
 
 
-def _rewrite_links_and_sanitize(md_text: str, *, for_root_readme: bool = False) -> str:
+def _rewrite_links_and_sanitize(
+    md_text: str,
+    *,
+    for_root_readme: bool = False,
+    appendix_md: pathlib.Path | None = None,
+) -> str:
     def _replace_file_link(match: re.Match[str]) -> str:
         rel = match.group(1)
         anchor = match.group(2) or ""
-        # Route Python tools cleanly to GitHub zk0bot/zk0/ooda (no .py code hosted on HF)
-        if rel.startswith("tools/") and rel.endswith(".py"):
-            return f"{GH_OODA_BASE}/{pathlib.Path(rel).name}{anchor}"
         if rel.endswith(".py"):
             return f"{GH_OODA_BASE}/{pathlib.Path(rel).name}{anchor}"
         if for_root_readme:
@@ -150,7 +177,6 @@ def _rewrite_links_and_sanitize(md_text: str, *, for_root_readme: bool = False) 
         return f"../{rel}{anchor}"
 
     text = FILE_LINK_RE.sub(_replace_file_link, md_text)
-    # Rewrite any plain relative links to tools/*.py as well
     text = re.sub(
         r"\]\((?:\.\./)?tools/([^)]+\.py)\)",
         lambda m: f"]({GH_OODA_BASE}/{m.group(1)})",
@@ -158,18 +184,16 @@ def _rewrite_links_and_sanitize(md_text: str, *, for_root_readme: bool = False) 
     )
     if for_root_readme:
         text = text.replace("](bench_status_images/", "](docs/bench_status_images/")
-    text = text.replace("DGX " + "Spark", "GPU24")
-    text = re.sub(r"\bpop-os" + r"-1\b", "bench-host", text)
 
     now_iso = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     if for_root_readme:
         banner = (
-            "> **Scope & license:** `SO-101 only, TX-101 parity owed` (TX-101 RC2 sim parity verified; physical TX-101 bring-up owed)"
-            " · `scale correction pending FK tie-out` · Assets/docs: `CC BY 4.0` · Code (on GitHub): `Apache-2.0`"
+            "> **Scope:** `SO-101 only, TX-101 parity owed` (`internal-bench`; TX-101 RC2 sim-only parity report)"
+            " · `scale correction pending FK tie-out`"
+            " · Code (on GitHub): [`github.com/zk0bot/zk0/tree/main/ooda`](https://github.com/zk0bot/zk0/tree/main/ooda)"
             " · Domain: `Autonomous Personal Robots` · External counted nodes as of Dec 29: `0`.\n"
             f"> **Live status card** synced 2×/day (`09:00` & `21:00` local; last publish `{now_iso}`)."
-            " Code/CLI: [`github.com/zk0bot/zk0/tree/main/ooda`](https://github.com/zk0bot/zk0/tree/main/ooda)"
-            " · Standalone alias: [`docs/BENCH_STATUS.md`](docs/BENCH_STATUS.md)"
+            " Standalone alias: [`docs/BENCH_STATUS.md`](docs/BENCH_STATUS.md)"
             " · Historical SO-101 archive: [`zk0bot/so101-popos-community-v3`](https://huggingface.co/datasets/zk0bot/so101-popos-community-v3).\n"
         )
         lines = text.splitlines()
@@ -181,8 +205,8 @@ def _rewrite_links_and_sanitize(md_text: str, *, for_root_readme: bool = False) 
             text = "\n".join(lines) + "\n"
         else:
             text = banner + "\n" + text
-        if APPENDIX_MD.is_file():
-            appendix = APPENDIX_MD.read_text(encoding="utf-8").strip()
+        if appendix_md is not None and appendix_md.is_file():
+            appendix = appendix_md.read_text(encoding="utf-8").strip()
             text = text.rstrip() + "\n\n---\n\n" + appendix + "\n"
         return text
 
@@ -192,7 +216,7 @@ def _rewrite_links_and_sanitize(md_text: str, *, for_root_readme: bool = False) 
         " [`ARCHITECTURE_3T_OODA_STATUS.md`](./ARCHITECTURE_3T_OODA_STATUS.md),"
         " [`COMMUNITY_ASSET_COLLAB_GUIDE.md`](./COMMUNITY_ASSET_COLLAB_GUIDE.md),"
         " and [`../assets/index.json`](../assets/index.json)."
-        " Assets/docs: `CC BY 4.0` · **SO-101 only, TX-101 parity owed**.\n"
+        " **SO-101 only, TX-101 parity owed** (`internal-bench`).\n"
     )
     lines = text.splitlines()
     if lines and lines[0].startswith("# "):
@@ -205,28 +229,27 @@ def _rewrite_links_and_sanitize(md_text: str, *, for_root_readme: bool = False) 
     return text
 
 
-def _scan_text_file(path: pathlib.Path, label: str, pg: Any) -> list[str]:
+def _scan_text(txt: str, label: str, pg: Any, banned_re: re.Pattern[str]) -> list[str]:
     issues: list[str] = []
-    txt = path.read_text(encoding="utf-8", errors="ignore")
     try:
         pg.scan_text_for_leaks(txt, label=label)
     except Exception as exc:
         issues.append(f"privacy_guard({exc})")
-    m = EXTRA_BANNED_RE.search(txt)
+    m = banned_re.search(txt)
     if m:
         issues.append(f"extra_banned({m.group(0)!r})")
     return issues
 
 
-def _collect_public_asset_files() -> list[str]:
-    out: list[str] = []
-    assets_root = PROJECT_DIR / "assets"
+def _collect_public_asset_files(project_dir: pathlib.Path) -> list[tuple[str, pathlib.Path]]:
+    out: list[tuple[str, pathlib.Path]] = []
+    assets_root = project_dir / "assets"
     if not assets_root.is_dir():
         return out
     for fp in sorted(assets_root.rglob("*")):
         if not fp.is_file():
             continue
-        rel = str(fp.relative_to(PROJECT_DIR))
+        rel = fp.relative_to(project_dir).as_posix()
         if rel.endswith(".py"):
             continue
         if "internal_review" in rel:
@@ -235,26 +258,62 @@ def _collect_public_asset_files() -> list[str]:
             continue
         if "reference_samples/" in rel and "stl_views/" not in rel:
             continue
-        # Skip gallery.json if it references local_only crops
         if rel.endswith("reference_samples/gallery.json"):
             continue
-        out.append(rel)
+        out.append((rel, fp))
     return out
 
 
-def _write_checksums(rels: list[str]) -> int:
-    clean_rels = sorted(set(r for r in rels if (PROJECT_DIR / r).is_file()))
-    for r in clean_rels:
-        assert not r.endswith(".py"), f"Forbidden .py file in HF dataset: {r}"
-        assert "internal_review" not in r, f"Forbidden internal_review path: {r}"
-        assert "embeddings/dinov2_vits14_v1" not in r, f"Forbidden hybrid embedding path: {r}"
-        if "reference_samples/" in r and "stl_views/" not in r:
-            raise AssertionError(f"Forbidden local_only real crop path: {r}")
-    out_lines = [
-        f"{hashlib.sha256((PROJECT_DIR / r).read_bytes()).hexdigest()}  {r}" for r in clean_rels
+def _compute_checksum_text(entries: dict[str, bytes | pathlib.Path]) -> tuple[str, int]:
+    lines: list[str] = []
+    for rel in sorted(entries):
+        if rel.endswith(".py"):
+            raise AssertionError(f"Forbidden .py file in HF dataset: {rel}")
+        if "internal_review" in rel:
+            raise AssertionError(f"Forbidden internal_review path: {rel}")
+        if "embeddings/dinov2_vits14_v1" in rel:
+            raise AssertionError(f"Forbidden hybrid embedding path: {rel}")
+        if "reference_samples/" in rel and "stl_views/" not in rel:
+            raise AssertionError(f"Forbidden local_only real crop path: {rel}")
+        val = entries[rel]
+        digest = hashlib.sha256(val if isinstance(val, bytes) else val.read_bytes()).hexdigest()
+        lines.append(f"{digest}  {rel}")
+    return "\n".join(lines) + "\n", len(lines)
+
+
+def _core_text_sources(project_dir: pathlib.Path) -> list[tuple[str, pathlib.Path]]:
+    """Map HF repo path -> local checkout path (supports both zk0 repo and bench workspace layouts)."""
+    mapping = [
+        ("docs/README_INDEX_APPENDIX.md", [project_dir / "docs" / "README_INDEX_APPENDIX.md"]),
+        (
+            "docs/ARCHITECTURE_3T_OODA_STATUS.md",
+            [project_dir / "docs" / "3t-ooda" / "ARCHITECTURE_3T_OODA_STATUS.md", project_dir / "docs" / "ARCHITECTURE_3T_OODA_STATUS.md"],
+        ),
+        (
+            "docs/COMMUNITY_ASSET_COLLAB_GUIDE.md",
+            [
+                project_dir / "plugins" / "zk0-operator" / "skills" / "zk0-certified-asset-and-privacy-gate" / "references" / "COMMUNITY_ASSET_COLLAB_GUIDE.md",
+                project_dir / "docs" / "COMMUNITY_ASSET_COLLAB_GUIDE.md",
+            ],
+        ),
+        (
+            "docs/ZK0-OODA-COMMUNITY-SPEC-V1.md",
+            [project_dir / "docs" / "3t-ooda" / "ZK0-OODA-COMMUNITY-SPEC-V1.md", project_dir / "docs" / "ZK0-OODA-COMMUNITY-SPEC-V1.md"],
+        ),
+        ("assets/index.json", [project_dir / "assets" / "index.json"]),
+        ("reports/exploration_retrieval_crossview_v4.json", [project_dir / "reports" / "exploration_retrieval_crossview_v4.json"]),
+        ("reports/exploration_retrieval_crossview_v5_pbr.json", [project_dir / "reports" / "exploration_retrieval_crossview_v5_pbr.json"]),
+        ("reports/pre_push_eval_gate_v1.json", [project_dir / "reports" / "pre_push_eval_gate_v1.json"]),
+        ("reports/tx101_chess_parity_v1.json", [project_dir / "reports" / "tx101_chess_parity_v1.json"]),
+        ("reports/PANEL_ZK0_ASSET_INDEX_V1_RECONCILED.md", [project_dir / "reports" / "PANEL_ZK0_ASSET_INDEX_V1_RECONCILED.md"]),
     ]
-    SUMS_PATH.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
-    return len(out_lines)
+    out: list[tuple[str, pathlib.Path]] = []
+    for repo_rel, candidates in mapping:
+        for cand in candidates:
+            if cand.is_file():
+                out.append((repo_rel, cand))
+                break
+    return out
 
 
 def _build_cli() -> argparse.ArgumentParser:
@@ -263,111 +322,143 @@ def _build_cli() -> argparse.ArgumentParser:
     )
     p.add_argument("--source", type=pathlib.Path, default=None, help="Path to bench_hourly_update.md.")
     p.add_argument("--artifact-dir", type=pathlib.Path, default=None, help="Directory holding live bench images.")
+    p.add_argument(
+        "--out-dir",
+        type=pathlib.Path,
+        default=DEFAULT_OUT_DIR,
+        help="Staging directory for HF outputs (never overwrites repo-root README.md).",
+    )
     p.add_argument("--full-assets", action="store_true", help="Also upload all public asset bundles under assets/*/.")
     p.add_argument("--skip-eval", action="store_true", help="Skip pre_push_eval_gate.py --quick check (not recommended).")
-    p.add_argument("--dry-run", action="store_true", help="Stage, screen, and update checksums without pushing to HF.")
+    p.add_argument("--dry-run", action="store_true", help="Screen & verify in memory without writing any files or pushing.")
     return p
 
 
-def main() -> None:
-    args = _build_cli().parse_args()
-    art_dir = args.artifact_dir or pathlib.Path(os.environ.get("ZK0_ARTIFACT_DIR", str(DOCS_DIR)))
+def main(argv: list[str] | None = None) -> int:
+    args = _build_cli().parse_args(argv)
+    docs_dir = PROJECT_DIR / "docs"
+    art_dir = args.artifact_dir or pathlib.Path(os.environ.get("ZK0_ARTIFACT_DIR", str(docs_dir)))
     src_md = args.source or (art_dir / "bench_hourly_update.md")
     if not src_md.is_file():
         raise FileNotFoundError(f"Source markdown not found: {src_md} (pass --source / --artifact-dir)")
 
+    out_dir = args.out_dir.resolve()
+    if not args.dry_run and out_dir == PROJECT_DIR.resolve():
+        raise ValueError(
+            "Refusing to use repository root as --out-dir (would overwrite repo-root README.md). "
+            f"Pass a dedicated staging directory such as {DEFAULT_OUT_DIR}."
+        )
+
     pg = _import_privacy_guard()
+    banned_re = _compile_extra_banned_re()
+
     if not args.skip_eval:
-        gate_script = PROJECT_DIR / "tools" / "pre_push_eval_gate.py"
+        gate_script = OODA_DIR / "pre_push_eval_gate.py"
+        if not gate_script.is_file():
+            gate_script = PROJECT_DIR / "ooda" / "pre_push_eval_gate.py"
         if gate_script.is_file():
-            import subprocess
             gp = subprocess.run([sys.executable, str(gate_script), "--quick"], capture_output=True, text=True, timeout=60)
             if gp.returncode != 0:
                 raise RuntimeError(f"PRE_PUSH_EVAL_GATE_BLOCKED:\n{gp.stdout[-400:]}\n{gp.stderr[-400:]}")
             print("PRE_PUSH_EVAL_GATE_QUICK: PASS")
+
     raw_md = src_md.read_text(encoding="utf-8")
     extra_imgs = [PROJECT_DIR / "sim_twin" / "tx101_chess_parity_proof.jpg"]
-    rewritten_imgs_md, staged_imgs = _stage_and_screen_images(raw_md, art_dir, pg, extra_images=extra_imgs)
-    clean_bench_md = _rewrite_links_and_sanitize(rewritten_imgs_md, for_root_readme=False)
-    OUT_MD.write_text(clean_bench_md, encoding="utf-8")
-    clean_readme_md = _rewrite_links_and_sanitize(rewritten_imgs_md, for_root_readme=True)
-    OUT_README.write_text(clean_readme_md, encoding="utf-8")
+    img_stage_dir = None if args.dry_run else (out_dir / "docs" / "bench_status_images")
+    rewritten_imgs_md, staged_imgs = _stage_and_screen_images(
+        raw_md,
+        art_dir,
+        pg,
+        docs_dir=docs_dir,
+        img_stage_dir=img_stage_dir,
+        dry_run=args.dry_run,
+        extra_images=extra_imgs,
+    )
 
-    # Core text files always synced cleanly to root of zk0bot/3t-ooda-assets
-    core_text = [
-        "README.md",
-        "docs/BENCH_STATUS.md",
-        "docs/README_INDEX_APPENDIX.md",
-        "docs/ARCHITECTURE_3T_OODA_STATUS.md",
-        "docs/COMMUNITY_ASSET_COLLAB_GUIDE.md",
-        "docs/ZK0-OODA-COMMUNITY-SPEC-V1.md",
-        "assets/index.json",
-        "reports/exploration_retrieval_crossview_v4.json",
-        "reports/exploration_retrieval_crossview_v5_pbr.json",
-        "reports/pre_push_eval_gate_v1.json",
-        "reports/tx101_chess_parity_v1.json",
-        "reports/PANEL_ZK0_ASSET_INDEX_V1_RECONCILED.md",
-    ]
+    appendix_md = docs_dir / "README_INDEX_APPENDIX.md"
+    clean_bench_md = _rewrite_links_and_sanitize(rewritten_imgs_md, for_root_readme=False)
+    clean_readme_md = _rewrite_links_and_sanitize(rewritten_imgs_md, for_root_readme=True, appendix_md=appendix_md)
+
+    text_payloads: dict[str, bytes] = {
+        "README.md": clean_readme_md.encode("utf-8"),
+        "docs/BENCH_STATUS.md": clean_bench_md.encode("utf-8"),
+    }
+    text_sources = _core_text_sources(PROJECT_DIR)
+
     fails = 0
-    for rel in core_text + ["tools/sync_public_bench_status.py"]:
-        fp = PROJECT_DIR / rel
-        if not fp.is_file():
-            continue
-        issues = _scan_text_file(fp, rel, pg)
+    for repo_rel, data in text_payloads.items():
+        issues = _scan_text(data.decode("utf-8"), repo_rel, pg, banned_re)
         if issues:
-            print(f"TEXT_LEAK_FAIL: {rel} -> {', '.join(issues)}")
+            print(f"TEXT_LEAK_FAIL: {repo_rel} -> {', '.join(issues)}")
             fails += 1
+    for repo_rel, fp in text_sources:
+        issues = _scan_text(fp.read_text(encoding="utf-8", errors="ignore"), repo_rel, pg, banned_re)
+        if issues:
+            print(f"TEXT_LEAK_FAIL: {repo_rel} -> {', '.join(issues)}")
+            fails += 1
+    self_issues = _scan_text(pathlib.Path(__file__).read_text(encoding="utf-8"), "ooda/sync_public_bench_status.py", pg, banned_re)
+    if self_issues:
+        print(f"TEXT_LEAK_FAIL: ooda/sync_public_bench_status.py -> {', '.join(self_issues)}")
+        fails += 1
     if fails:
         raise RuntimeError(f"Fail-closed privacy scan blocked publish ({fails} core file(s) failed).")
-    print(f"CORE_TEXT_SCAN_PASS: {len(core_text) + 1} files, 0 leaks")
+    print(f"CORE_TEXT_SCAN_PASS: {len(text_payloads) + len(text_sources) + 1} files, 0 leaks")
 
-    staged_img_rels = [str(p.relative_to(PROJECT_DIR)) for p in staged_imgs]
-    upload_rels: list[str] = list(core_text) + ["docs/architecture_3t_ooda_infographic.png"] + staged_img_rels
+    ops_entries: dict[str, bytes | pathlib.Path] = dict(text_payloads)
+    for repo_rel, fp in text_sources:
+        ops_entries[repo_rel] = fp
+    for repo_rel, fp in staged_imgs:
+        ops_entries[repo_rel] = fp
+
+    for info_cand in (
+        docs_dir / "3t-ooda" / "architecture_3t_ooda_infographic.png",
+        docs_dir / "architecture_3t_ooda_infographic.png",
+    ):
+        if info_cand.is_file():
+            ops_entries["docs/architecture_3t_ooda_infographic.png"] = info_cand
+            break
+
     if args.full_assets:
-        asset_rels = _collect_public_asset_files()
-        # Text-scan every public asset JSON/XML/MJCF before uploading
+        asset_items = _collect_public_asset_files(PROJECT_DIR)
         asset_fails = 0
-        for rel in asset_rels:
-            if rel.endswith((".json", ".xml", ".mjcf", ".md", ".txt")):
-                issues = _scan_text_file(PROJECT_DIR / rel, rel, pg)
+        for repo_rel, fp in asset_items:
+            if repo_rel.endswith((".json", ".xml", ".mjcf", ".md", ".txt")):
+                issues = _scan_text(fp.read_text(encoding="utf-8", errors="ignore"), repo_rel, pg, banned_re)
                 if issues:
-                    print(f"ASSET_LEAK_FAIL: {rel} -> {', '.join(issues)}")
+                    print(f"ASSET_LEAK_FAIL: {repo_rel} -> {', '.join(issues)}")
                     asset_fails += 1
+            ops_entries[repo_rel] = fp
         if asset_fails:
             raise RuntimeError(f"Fail-closed asset scan blocked publish ({asset_fails} file(s) failed).")
-        upload_rels.extend(asset_rels)
 
-    upload_rels = sorted(set(r for r in upload_rels if (PROJECT_DIR / r).is_file()))
-    # When not running --full-assets, checksum file tracks all currently included public files + existing asset entries
-    sum_rels = list(upload_rels)
-    if not args.full_assets and SUMS_PATH.is_file():
-        for line in SUMS_PATH.read_text(encoding="utf-8").splitlines():
-            parts = line.strip().split(None, 1)
-            if len(parts) == 2 and (PROJECT_DIR / parts[1].strip()).is_file():
-                sum_rels.append(parts[1].strip())
-    total_sums = _write_checksums(sum_rels)
-    print(f"SHA256SUMS_REFRESHED: {total_sums} files -> {SUMS_PATH.name}")
+    sums_text, total_sums = _compute_checksum_text(ops_entries)
+    print(f"SHA256SUMS_READY: {total_sums} files (dry_run={args.dry_run})")
 
     if args.dry_run:
-        print(f"DRY_RUN_COMPLETE: {len(upload_rels)} file(s) ready for {HF_REPO_ID}.")
-        return
+        print(f"DRY_RUN_COMPLETE: {len(ops_entries)} file(s) screened in memory for {HF_REPO_ID} (0 disk writes).")
+        return 0
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for repo_rel, data in text_payloads.items():
+        dst = out_dir / repo_rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(data)
+    sums_path = out_dir / "SHA256SUMS.txt"
+    sums_path.write_text(sums_text, encoding="utf-8")
 
     from huggingface_hub import CommitOperationAdd, HfApi
 
-    ops_map: dict[str, pathlib.Path] = {r: PROJECT_DIR / r for r in upload_rels}
-    ops_map["SHA256SUMS.txt"] = SUMS_PATH
+    operations: list[CommitOperationAdd] = []
+    for repo_rel in sorted(ops_entries):
+        if repo_rel.endswith(".py") or "internal_review" in repo_rel or "embeddings/dinov2_vits14_v1" in repo_rel:
+            raise AssertionError(f"Blocked forbidden upload path: {repo_rel}")
+        if "reference_samples/" in repo_rel and "stl_views/" not in repo_rel:
+            raise AssertionError(f"Blocked local_only file: {repo_rel}")
+        src_or_staged = (out_dir / repo_rel) if repo_rel in text_payloads else ops_entries[repo_rel]
+        assert isinstance(src_or_staged, pathlib.Path)
+        operations.append(CommitOperationAdd(path_in_repo=repo_rel, path_or_fileobj=str(src_or_staged)))
+    operations.append(CommitOperationAdd(path_in_repo="SHA256SUMS.txt", path_or_fileobj=str(sums_path)))
 
-    for repo_path in ops_map:
-        assert not repo_path.endswith(".py"), f"Blocked .py upload to HF dataset: {repo_path}"
-        assert "internal_review" not in repo_path
-        assert "embeddings/dinov2_vits14_v1" not in repo_path
-        if "reference_samples/" in repo_path and "stl_views/" not in repo_path:
-            raise AssertionError(f"Blocked local_only file: {repo_path}")
-
-    operations = [
-        CommitOperationAdd(path_in_repo=rp, path_or_fileobj=str(fp))
-        for rp, fp in sorted(ops_map.items())
-    ]
     api = HfApi()
     stamp = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     tag = "full assets + live card" if args.full_assets else "live status card"
@@ -378,7 +469,8 @@ def main() -> None:
         commit_message=f"Sync {tag} ({stamp}, 0 bystander hits, 0 leaks, 0 .py files)",
     )
     print(f"HF_COMMIT_OK: {info.oid} repo={HF_REPO_ID} files={len(operations)}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

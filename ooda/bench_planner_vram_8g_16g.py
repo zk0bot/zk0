@@ -153,9 +153,28 @@ def run_self_test(eval_path: pathlib.Path) -> None:
     print(f"PLANNER_HARNESS_SELF_TEST_PASS: {passed}/{len(cases)} valid + 2 negative grader checks ok")
 
 
-def run_live(eval_path: pathlib.Path, llama_bin: str, model_gguf: str, profile: str, out_json: pathlib.Path | None) -> None:
+def run_live(
+    eval_path: pathlib.Path,
+    llama_bin: str,
+    model_gguf: str,
+    profile: str,
+    out_json: pathlib.Path | None,
+    model_name: str | None = None,
+) -> None:
     cases = load_cases(eval_path)
-    kv_flags = VRAM_PROFILES[profile]["kv_flags"]
+    prof_cfg = VRAM_PROFILES[profile]
+    kv_flags = prof_cfg["kv_flags"]
+    matched_model = next(
+        (m for m in prof_cfg["models"] if model_name and m["name"].lower() == model_name.lower()),
+        None,
+    )
+    if matched_model is None:
+        gguf_low = pathlib.Path(model_gguf).name.lower()
+        matched_model = next(
+            (m for m in prof_cfg["models"] if m["name"].lower().split("-")[0] in gguf_low),
+            None,
+        )
+    extra_flags = list(matched_model["extra_flags"]) if matched_model else ["-ngl", "99"]
     results = []
     latencies = []
     for c in cases:
@@ -168,7 +187,7 @@ def run_live(eval_path: pathlib.Path, llama_bin: str, model_gguf: str, profile: 
             "--temp", "0.0",
             "--no-display-prompt",
             *kv_flags,
-            "-ngl", "99",
+            *extra_flags,
             "-p", prompt,
         ]
         t0 = time.monotonic()

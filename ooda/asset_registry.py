@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
-import runpy
 import sys
 
 _CANONICAL = (
@@ -18,15 +17,25 @@ _CANONICAL = (
     / "asset_registry.py"
 )
 
-_spec = importlib.util.spec_from_file_location("_zk0_canonical_asset_registry", _CANONICAL)
-assert _spec is not None and _spec.loader is not None
-_mod = importlib.util.module_from_spec(_spec)
-sys.modules[_spec.name] = _mod
-_spec.loader.exec_module(_mod)
+_SPEC = importlib.util.spec_from_file_location("_zk0_canonical_asset_registry", _CANONICAL)
+if _SPEC is None or _SPEC.loader is None:
+    raise ImportError(f"Unable to load canonical asset_registry.py from {_CANONICAL}")
+_MOD = importlib.util.module_from_spec(_SPEC)
+sys.modules[_SPEC.name] = _MOD
+_SPEC.loader.exec_module(_MOD)
 
-for _name in dir(_mod):
-    if not _name.startswith("__"):
-        globals()[_name] = getattr(_mod, _name)
+
+def __getattr__(name: str) -> object:
+    return getattr(_MOD, name)
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(dir(_MOD)))
+
+
+def main(argv: list[str] | None = None) -> int:
+    return int(_MOD.main(argv))
+
 
 if __name__ == "__main__":
-    runpy.run_path(str(_CANONICAL), run_name="__main__")
+    raise SystemExit(main())

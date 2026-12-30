@@ -20,8 +20,8 @@ import pathlib
 from PIL import Image, ImageDraw, ImageFont
 
 PROJECT_DIR = pathlib.Path(__file__).resolve().parent.parent
-OUT_DOC = PROJECT_DIR / "docs" / "architecture_3t_ooda_infographic.png"
-ART_DIR = pathlib.Path(os.environ.get("ZK0_ARTIFACT_DIR", str(PROJECT_DIR / "docs")))
+OUT_DOC = PROJECT_DIR / "docs" / "3t-ooda" / "architecture_3t_ooda_infographic.png"
+ART_DIR = pathlib.Path(os.environ.get("ZK0_ARTIFACT_DIR", str(PROJECT_DIR / "docs" / "3t-ooda")))
 OUT_ART = ART_DIR / "architecture_3t_ooda_infographic.png"
 
 S = 2
@@ -32,8 +32,11 @@ FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
 
-def _f(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(FONT_BOLD if bold else FONT_REG, size * S)
+def _f(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    font_path = FONT_BOLD if bold else FONT_REG
+    if pathlib.Path(font_path).is_file():
+        return ImageFont.truetype(font_path, size * S)
+    return ImageFont.load_default()
 
 
 def _rr(

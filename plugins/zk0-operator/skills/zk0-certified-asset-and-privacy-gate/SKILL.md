@@ -62,7 +62,7 @@ Safety lives in an **external Safety Guard** (hardware torque, velocity, and the
   HF_HUB_OFFLINE=1 python scripts/asset_registry.py --reindex-local
   ```
 - **Robot embodiment schema:** `references/robot_embodiment_schema.json` documents `category: "robot_embodiment"` bundles (`so101_follower@2.0.0`, `tx101_rc2@1.0.0`).
-- **4-step contributor guide:** `references/COMMUNITY_ASSET_COLLAB_GUIDE.md` (and [`docs/3t-ooda/COMMUNITY_ASSET_COLLAB_GUIDE.md`](../../../../docs/3t-ooda/COMMUNITY_ASSET_COLLAB_GUIDE.md)).
+- **4-step contributor guide:** `references/COMMUNITY_ASSET_COLLAB_GUIDE.md`.
 
 ## 6. Sim Twin Diligence & Anti-Omission Gate
 

@@ -8,12 +8,13 @@ Reusable Python tooling for the `zk0` nested 3-tier (`Planner` / `Navigator` / `
 - **Frozen historical SO-101 & LeRobot v3 archive:** [`hf:datasets/zk0bot/so101-popos-community-v3`](https://huggingface.co/datasets/zk0bot/so101-popos-community-v3).
 
 ## Files
-- `asset_registry.py` — Thin shim delegating to the canonical plugin CLI/loader at [`plugins/zk0-operator/skills/zk0-certified-asset-and-privacy-gate/scripts/asset_registry.py`](../plugins/zk0-operator/skills/zk0-certified-asset-and-privacy-gate/scripts/asset_registry.py) (zero duplication).
-- `ooda_extrinsic_guard.py` — `< 1 s` three-zone ORB+RANSAC bump recovery detector (`L0`–`L3`).
-- `tool_selection_gate.py` — Fail-closed permissive SPDX / hardware-profile pre-flight gate.
+- `asset_registry.py` — Thin shim delegating to the plugin CLI/loader at [`plugins/zk0-operator/skills/zk0-certified-asset-and-privacy-gate/scripts/asset_registry.py`](../plugins/zk0-operator/skills/zk0-certified-asset-and-privacy-gate/scripts/asset_registry.py) (zero duplication).
+- `ooda_extrinsic_guard.py` — `< 1 s` three-zone ORB+RANSAC bump recovery detector (`L0`–`L3`, fail-closed `FAULT` on probe failure).
+- `tool_selection_gate.py` — Thin shim delegating to the plugin `tool_selection_gate.py` (fail-closed SPDX / waiver pre-flight gate).
+- `pre_push_eval_gate.py` — Fail-closed offline pre-push integrity, self-test, license-hygiene & Sim Twin eval gate.
 - `bench_planner_vram_8g_16g.py` — 8 GB / 16 GB VRAM local planner eval harness (`Glimmer 1.5` first).
 - `render_3t_ooda_infographic.py` — Mobile-portrait top-down nested 3T OODA infographic generator.
-- `sync_public_bench_status.py` — Privacy- & bystander-gated 2×/day publisher to `hf:datasets/zk0bot/3t-ooda-assets`.
+- `sync_public_bench_status.py` — Privacy- & bystander-gated 2×/day publisher to `hf:datasets/zk0bot/3t-ooda-assets` (stages to `--out-dir`; `--dry-run` writes nothing).
 
 ## Quick CLI
 ```bash

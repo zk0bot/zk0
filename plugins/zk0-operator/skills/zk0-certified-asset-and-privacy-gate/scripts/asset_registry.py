@@ -4,7 +4,7 @@
 Implements:
   - Lookup order: Local Certified Cache -> Org Public Index (zk0bot) -> Community -> Synthesize (T0_UNTRUSTED)
   - 4-tier trust ladder: T0_UNTRUSTED -> T1_ESTIMATE -> T2_BENCH_VERIFIED -> T3_CERTIFIED
-  - Fail-closed permissive SPDX license gate (MIT / Apache-2.0 / CC-BY-4.0 / CC0-1.0 / BSD-3-Clause)
+  - Fail-closed permissive SPDX license gate (MIT / Apache-2.0 / CC-BY-4.0)
   - Immutable SHA-256 verification of all visual/collision STLs & metadata
   - Explicit intrinsic (certify once) vs extrinsic (sense fast each run) split
   - Supersession lifecycle (`superseded_by` retirement — never silent edits!)
@@ -27,7 +27,18 @@ import sys
 import time
 from typing import Any, Callable
 
-PROJECT_DIR = pathlib.Path(__file__).resolve().parent
+def _default_project_dir() -> pathlib.Path:
+    env_proj = os.environ.get("ZK0_PROJECT_DIR", "").strip()
+    if env_proj:
+        return pathlib.Path(env_proj).resolve()
+    here = pathlib.Path(__file__).resolve()
+    # Canonical plugin path: <repo>/plugins/zk0-operator/skills/zk0-certified-asset-and-privacy-gate/scripts/asset_registry.py
+    if len(here.parents) >= 6 and here.parents[4].name == "plugins":
+        return here.parents[5]
+    return here.parent
+
+
+PROJECT_DIR = _default_project_dir()
 ASSETS_DIR = pathlib.Path(os.environ.get("ZK0_ASSETS_DIR", str(PROJECT_DIR / "assets")))
 INDEX_PATH = ASSETS_DIR / "index.json"
 SIM_DIR = PROJECT_DIR / "sim_twin"
@@ -127,7 +138,7 @@ DEFAULT_EMBEDDING_INDEX_SPEC: dict[str, Any] = {
 
 DEFAULT_COLLABORATION_PROTOCOL: dict[str, Any] = {
     "schema": "zk0-collab-protocol-1.0",
-    "guide_doc": "docs/COMMUNITY_ASSET_COLLAB_GUIDE.md",
+    "guide_doc": "plugins/zk0-operator/skills/zk0-certified-asset-and-privacy-gate/references/COMMUNITY_ASSET_COLLAB_GUIDE.md",
     "steps": [
         "1. Discover & verify index (`python asset_registry.py --info && python asset_registry.py --verify`).",
         "2. Match local objects using single-view `match_asset_from_crop` or dual-cam `match_asset_multiview`.",
@@ -156,8 +167,30 @@ def sha256_file(path: pathlib.Path) -> str:
     return h.hexdigest()
 
 
-def check_license_permissive(spdx: str) -> None:
-    if spdx not in ALLOWED_SPDX_LICENSES:
+def _validate_safe_segment(value: str, label: str) -> str:
+    if not isinstance(value, str) or not value or value.strip() != value:
+        raise AssetRegistryError(f"Invalid {label}: {value!r}")
+    if "\x00" in value or "/" in value or "\\" in value or value in (".", "..") or ".." in value or value.startswith("."):
+        raise AssetRegistryError(f"Unsafe path segment in {label}: {value!r}")
+    return value
+
+
+def _safe_resolve_under(base: pathlib.Path, rel: str | pathlib.Path, label: str) -> pathlib.Path:
+    rel_str = str(rel)
+    if not rel_str or "\x00" in rel_str:
+        raise AssetRegistryError(f"Invalid relative path for {label}: {rel!r}")
+    rel_p = pathlib.Path(rel_str)
+    if rel_p.is_absolute():
+        raise AssetRegistryError(f"Absolute path rejected for {label}: {rel!r}")
+    base_r = base.resolve()
+    cand = (base_r / rel_p).resolve()
+    if not cand.is_relative_to(base_r):
+        raise AssetRegistryError(f"Path traversal blocked for {label}: {rel!r} escapes {base_r}")
+    return cand
+
+
+def check_license_permissive(spdx: Any) -> None:
+    if not isinstance(spdx, str) or not spdx.strip() or spdx not in ALLOWED_SPDX_LICENSES:
         raise AssetRegistryError(
             f"Rejected non-permissive or unknown license '{spdx}'. Allowed: {sorted(ALLOWED_SPDX_LICENSES)}"
         )
@@ -203,18 +236,25 @@ def verify_asset_hashes(asset_id: str) -> dict[str, Any]:
     if asset_id not in reg["assets"]:
         raise AssetRegistryError(f"Asset '{asset_id}' not found in registry")
     entry = reg["assets"][asset_id]
-    pkg_dir = ASSETS_DIR / entry["package_dir"]
-    meta_path = pkg_dir / "asset.json"
+    if entry.get("revoked"):
+        raise AssetRegistryError(f"Asset '{asset_id}' is REVOKED.")
+    pkg_dir = _safe_resolve_under(ASSETS_DIR, entry["package_dir"], f"package_dir:{asset_id}")
+    meta_path = _safe_resolve_under(pkg_dir, "asset.json", f"asset.json:{asset_id}")
     if not meta_path.is_file():
         raise AssetRegistryError(f"Missing asset.json for '{asset_id}': {meta_path}")
+    expected_meta_sha = entry.get("asset_json_sha256")
+    if not isinstance(expected_meta_sha, str) or not expected_meta_sha.strip():
+        raise AssetRegistryError(f"Missing or empty asset_json_sha256 in index.json for '{asset_id}'!")
     actual_meta_sha = sha256_file(meta_path)
-    if entry.get("asset_json_sha256") and actual_meta_sha != entry["asset_json_sha256"]:
+    if actual_meta_sha != expected_meta_sha.strip():
         raise AssetRegistryError(f"SHA-256 mismatch on asset.json for '{asset_id}'!")
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    check_license_permissive(meta["license_spdx"])
+    if meta.get("revoked"):
+        raise AssetRegistryError(f"Asset '{asset_id}' is REVOKED.")
+    check_license_permissive(meta.get("license_spdx"))
     checked = 0
     for f_entry in meta.get("files", []):
-        fp = pkg_dir / f_entry["path"]
+        fp = _safe_resolve_under(pkg_dir, f_entry["path"], f"file:{asset_id}")
         if not fp.is_file():
             raise AssetRegistryError(f"Missing asset file '{fp}' for '{asset_id}'")
         got = sha256_file(fp)
@@ -237,19 +277,24 @@ def resolve_asset(
     reg = load_registry()
     if asset_id in reg["assets"]:
         entry = reg["assets"][asset_id]
+        if entry.get("revoked"):
+            raise AssetRegistryError(f"Asset '{asset_id}' is REVOKED.")
         if entry.get("superseded_by") and not allow_superseded:
             raise AssetRegistryError(
                 f"Asset '{asset_id}' is SUPERSEDED by '{entry['superseded_by']}'. Resolve the replacement or pass allow_superseded=True."
             )
-        check_license_permissive(entry["license_spdx"])
+        check_license_permissive(entry.get("license_spdx"))
         if TIER_RANK[entry["trust_tier"]] < TIER_RANK[min_tier]:
             raise AssetRegistryError(
                 f"Asset '{asset_id}' is tier '{entry['trust_tier']}', below required '{min_tier}' (quarantined)."
             )
         if verify_hashes:
             verify_asset_hashes(asset_id)
-        pkg_dir = ASSETS_DIR / entry["package_dir"]
-        meta = json.loads((pkg_dir / "asset.json").read_text(encoding="utf-8"))
+        pkg_dir = _safe_resolve_under(ASSETS_DIR, entry["package_dir"], f"package_dir:{asset_id}")
+        meta_path = _safe_resolve_under(pkg_dir, "asset.json", f"asset.json:{asset_id}")
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if meta.get("revoked"):
+            raise AssetRegistryError(f"Asset '{asset_id}' is REVOKED.")
         return {
             "source": "local_certified_cache" if entry["trust_tier"] == "T3_CERTIFIED" else "local_cache",
             "asset_id": asset_id,
@@ -289,13 +334,15 @@ def package_asset(
     if trust_tier not in TIER_RANK:
         raise AssetRegistryError(f"Unknown trust_tier '{trust_tier}'")
 
+    _validate_safe_segment(asset_id, "asset_id")
+    _validate_safe_segment(version, "version")
     rel_dir = f"{asset_id}@{version}"
-    pkg_dir = ASSETS_DIR / rel_dir
+    pkg_dir = _safe_resolve_under(ASSETS_DIR, rel_dir, f"package_dir:{asset_id}")
     pkg_dir.mkdir(parents=True, exist_ok=True)
 
     file_records = []
     for src, rel_dst, role in files_to_copy:
-        dst = pkg_dir / rel_dst
+        dst = _safe_resolve_under(pkg_dir, rel_dst, f"rel_dst:{asset_id}")
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
         file_records.append({
@@ -387,7 +434,8 @@ def supersede_asset(old_asset_id: str, new_asset_id: str, reason: str) -> None:
         raise AssetRegistryError(f"Asset '{old_asset_id}' not found")
     reg["assets"][old_asset_id]["superseded_by"] = new_asset_id
     reg["assets"][old_asset_id]["superseded_reason"] = reason
-    pkg_meta_p = ASSETS_DIR / reg["assets"][old_asset_id]["package_dir"] / "asset.json"
+    pkg_dir = _safe_resolve_under(ASSETS_DIR, reg["assets"][old_asset_id]["package_dir"], f"package_dir:{old_asset_id}")
+    pkg_meta_p = _safe_resolve_under(pkg_dir, "asset.json", f"asset.json:{old_asset_id}")
     if pkg_meta_p.is_file():
         m = json.loads(pkg_meta_p.read_text(encoding="utf-8"))
         m["superseded_by"] = new_asset_id
@@ -691,8 +739,8 @@ def append_reference_crop(
     if asset_id not in reg["assets"]:
         raise AssetRegistryError(f"Asset '{asset_id}' not found in registry")
     entry = reg["assets"][asset_id]
-    pkg_dir = ASSETS_DIR / entry["package_dir"]
-    ref_dir = pkg_dir / "reference_samples"
+    pkg_dir = _safe_resolve_under(ASSETS_DIR, entry["package_dir"], f"package_dir:{asset_id}")
+    ref_dir = _safe_resolve_under(pkg_dir, "reference_samples", f"reference_samples:{asset_id}")
     ref_dir.mkdir(parents=True, exist_ok=True)
 
     crop_rgb = _mask_and_crop_square_rgb(image_bgr, mask_u8, size=224, pad_frac=0.10)
@@ -779,12 +827,12 @@ def render_canonical_stl_views(asset_id: str, n_views: int = 16) -> list[dict[st
     if asset_id not in reg["assets"]:
         raise AssetRegistryError(f"Asset '{asset_id}' not found in registry")
     entry = reg["assets"][asset_id]
-    pkg_dir = ASSETS_DIR / entry["package_dir"]
-    meta = json.loads((pkg_dir / "asset.json").read_text(encoding="utf-8"))
+    pkg_dir = _safe_resolve_under(ASSETS_DIR, entry["package_dir"], f"package_dir:{asset_id}")
+    meta = json.loads(_safe_resolve_under(pkg_dir, "asset.json", f"asset.json:{asset_id}").read_text(encoding="utf-8"))
     vis_files = [f["path"] for f in meta.get("files", []) if f.get("role") == "visual_mesh"]
     if not vis_files:
         return []
-    stl_path = (pkg_dir / vis_files[0]).resolve()
+    stl_path = _safe_resolve_under(pkg_dir, vis_files[0], f"visual_mesh:{asset_id}")
     intr = meta.get("intrinsic", {})
     h_m = float(intr.get("height_mm", 40.0)) / 1000.0
     r_m = float(intr.get("max_radius_mm", 15.0)) / 1000.0
@@ -963,9 +1011,9 @@ def reindex_embeddings(
         if aid not in reg["assets"]:
             continue
         entry = reg["assets"][aid]
-        pkg_dir = ASSETS_DIR / entry["package_dir"]
-        ref_dir = pkg_dir / "reference_samples"
-        gallery_path = ref_dir / "gallery.json"
+        pkg_dir = _safe_resolve_under(ASSETS_DIR, entry["package_dir"], f"package_dir:{aid}")
+        ref_dir = _safe_resolve_under(pkg_dir, "reference_samples", f"reference_samples:{aid}")
+        gallery_path = _safe_resolve_under(ref_dir, "gallery.json", f"gallery.json:{aid}")
         if not gallery_path.is_file():
             continue
         gallery = json.loads(gallery_path.read_text(encoding="utf-8"))
@@ -974,7 +1022,7 @@ def reindex_embeddings(
         for c in gallery.get("crops", []):
             if public_only and c.get("visibility", "local_only" if c.get("source") == "real_camera" else "public") != "public":
                 continue
-            fp = pkg_dir / c["path"]
+            fp = _safe_resolve_under(pkg_dir, c["path"], f"crop:{aid}")
             if fp.is_file():
                 crop_paths.append(fp)
                 crop_tags.append(str(c.get("view_tag", fp.stem)))
@@ -1230,7 +1278,7 @@ def _load_gallery_silhouettes(pkg_dir: pathlib.Path, public_only: bool) -> list[
     for c in gal.get("crops", []):
         if public_only and c.get("visibility") != "public":
             continue
-        p = pkg_dir / c["path"]
+        p = _safe_resolve_under(pkg_dir, c["path"], "gallery_crop")
         if not p.is_file():
             continue
         bgr = cv2.imread(str(p))
@@ -1335,21 +1383,28 @@ def match_asset_from_crop(
     scored: list[dict[str, Any]] = []
     meta_cache: dict[str, dict[str, Any]] = {}
     for aid, entry in reg["assets"].items():
-        if entry.get("superseded_by"):
+        if entry.get("superseded_by") or entry.get("revoked"):
             continue
-        pkg_dir = ASSETS_DIR / entry["package_dir"]
-        meta_path = pkg_dir / "asset.json"
+        pkg_dir = _safe_resolve_under(ASSETS_DIR, entry["package_dir"], f"package_dir:{aid}")
+        meta_path = _safe_resolve_under(pkg_dir, "asset.json", f"asset.json:{aid}")
         if not meta_path.is_file():
             continue
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if meta.get("revoked"):
+            continue
         meta_cache[aid] = meta
         emb_meta = meta.get("retrieval", {}).get("embeddings", {}).get(emb_key)
         if not emb_meta:
             continue
-        npy_path = pkg_dir / emb_meta["tensor_path"]
+        npy_path = _safe_resolve_under(pkg_dir, emb_meta["tensor_path"], f"tensor_path:{aid}")
         if not npy_path.is_file():
             continue
-        mat = np.load(str(npy_path)).astype(np.float32)
+        expected_npy_sha = emb_meta.get("sha256")
+        if not isinstance(expected_npy_sha, str) or not expected_npy_sha.strip():
+            raise AssetRegistryError(f"Missing or empty embedding sha256 for '{aid}' ({emb_key}).")
+        if sha256_file(npy_path) != expected_npy_sha.strip():
+            raise AssetRegistryError(f"SHA-256 mismatch on embedding tensor '{npy_path}' for '{aid}'.")
+        mat = np.load(str(npy_path), allow_pickle=False).astype(np.float32)
         sims = mat @ q_vec
         if view_hint:
             vclasses = _load_embedding_view_classes(npy_path, int(mat.shape[0]))
@@ -1643,8 +1698,8 @@ def _build_cli() -> argparse.ArgumentParser:
     return p
 
 
-if __name__ == "__main__":
-    args = _build_cli().parse_args()
+def main(argv: list[str] | None = None) -> int:
+    args = _build_cli().parse_args(argv)
     ran_any = False
 
     if args.bootstrap:
@@ -1697,3 +1752,8 @@ if __name__ == "__main__":
             f"REGISTRY_VERIFY_PASS: {res['assets_verified']}/{res['assets_verified']} assets SHA-256 verified, "
             f"tiers={res['tiers']}, unknown->T0_UNTRUSTED, NC & BSD rejected!"
         )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

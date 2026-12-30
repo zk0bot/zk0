@@ -28,7 +28,8 @@ import sys
 import time
 from typing import Any
 
-PROJECT_DIR = pathlib.Path(__file__).resolve().parent.parent
+OODA_DIR = pathlib.Path(__file__).resolve().parent
+PROJECT_DIR = OODA_DIR.parent
 REPORTS_DIR = PROJECT_DIR / "reports"
 SIM_DIR = PROJECT_DIR / "sim_twin"
 OUT_JSON = REPORTS_DIR / "pre_push_eval_gate_v1.json"
@@ -59,8 +60,8 @@ def _check_asset_integrity() -> dict[str, Any]:
 def _check_self_tests() -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key, script in (
-        ("tool_selection_gate", PROJECT_DIR / "tools" / "tool_selection_gate.py"),
-        ("planner_vram_harness", PROJECT_DIR / "tools" / "bench_planner_vram_8g_16g.py"),
+        ("tool_selection_gate", OODA_DIR / "tool_selection_gate.py"),
+        ("planner_vram_harness", OODA_DIR / "bench_planner_vram_8g_16g.py"),
     ):
         if not script.is_file():
             out[key] = {"ok": True, "skipped": "not_present_in_this_checkout"}
@@ -74,8 +75,16 @@ def _check_self_tests() -> dict[str, Any]:
 def _check_license_hygiene() -> dict[str, Any]:
     bad_hits: list[str] = []
     docs_to_scan = [
+        PROJECT_DIR / "docs" / "3t-ooda" / "ARCHITECTURE_3T_OODA_STATUS.md",
         PROJECT_DIR / "docs" / "ARCHITECTURE_3T_OODA_STATUS.md",
         PROJECT_DIR / "docs" / "BENCH_STATUS.md",
+        PROJECT_DIR
+        / "plugins"
+        / "zk0-operator"
+        / "skills"
+        / "zk0-certified-asset-and-privacy-gate"
+        / "references"
+        / "COMMUNITY_ASSET_COLLAB_GUIDE.md",
         PROJECT_DIR / "docs" / "COMMUNITY_ASSET_COLLAB_GUIDE.md",
         PROJECT_DIR / "docs" / "README_INDEX_APPENDIX.md",
     ]

@@ -4,7 +4,7 @@ All endpoints below are public and read-only (no credentials required).
 
 ## Hugging Face (`zk0bot`)
 
-- Canonical cross-org repo & asset map: `https://github.com/zk0bot/zk0/blob/main/docs/REPO_MAP.md`
+- Cross-org repo & asset map: `https://github.com/zk0bot/zk0/blob/main/docs/REPO_MAP.md`
 - Organization hub: `https://huggingface.co/zk0bot`
 - API model inventory: `https://huggingface.co/api/models?author=zk0bot`
 - API dataset inventory: `https://huggingface.co/api/datasets?author=zk0bot`

@@ -4,9 +4,9 @@
 
 ## 1. Visual Flow Infographic (Top-Down Nested Rally-Car OODA)
 
-![Top-Down Nested 3-Tier Rally-Car OODA Mobile Infographic](architecture_3t_ooda_infographic.png)
+![Top-Down Nested 3-Tier Rally-Car OODA Mobile Infographic](https://huggingface.co/datasets/zk0bot/3t-ooda-assets/resolve/main/docs/architecture_3t_ooda_infographic.png)
 
-*Every tier runs its own complete `O → O → D → A` loop at its own rate (`Planner` → Roadmap → `Navigator` → turn-by-turn cues → `Driver` → steering controls). Mobile-portrait `640 px` wide (`2×` supersampled). Regenerate via `python tools/render_3t_ooda_infographic.py`.*
+*Every tier runs its own complete `O → O → D → A` loop at its own rate (`Planner` → Roadmap → `Navigator` → turn-by-turn cues → `Driver` → steering controls). Mobile-portrait `640 px` wide (`2×` supersampled). Regenerate via `python ooda/render_3t_ooda_infographic.py`.*
 
 ## 2. Nested 3-Tier × OODA Mapping Table
 
@@ -35,11 +35,11 @@
 | **3. Gemma-4-26B MoE** | `IQ2_XXS` + CPU MoE | `Q4_K_M` (~13 GB) | Fallback if #1 fails |
 | **4. GLM-4.7-Flash** | `IQ2_XXS` + CPU MoE | `Q4_K_M` (~14 GB) | `MIT` fallback |
 
-*Context cap `--ctx-size 8192`, KV cache `--cache-type-k q4_0`. Eval harness: `tools/bench_planner_vram_8g_16g.py` + `reports/chess_ooda_planner_eval_v1.jsonl` (`10/10` `--self-test` PASS).*
+*Context cap `--ctx-size 8192`, KV cache `--cache-type-k q4_0`. Eval harness: `ooda/bench_planner_vram_8g_16g.py` + `reports/chess_ooda_planner_eval_v1.jsonl` (`10/10` `--self-test` PASS).*
 
 ## 4. Asset Provenance & Lifecycle Ledger
 
-*Sourced from `assets/index.json` and public/private PR records. Label: **SO-101 only, TX-101 parity owed**.*
+*Sourced from `assets/index.json` and public PR records. Label: **SO-101 only, TX-101 parity owed**.*
 
 ### 4a. Borrowed & Reused (Local · Org · Community)
 
@@ -83,13 +83,12 @@
 | Artifact | Where Shared | Status |
 | :--- | :--- | :--- |
 | `zk0-asset-index-v1` (`10` bundles) | Local + HF `zk0bot` | `8` objects + `2` arms (`16` views) |
-| Community Collab Guide | `docs/COMMUNITY_ASSET_COLLAB_GUIDE.md` | 4-step end-to-end guide |
+| Community Collab Guide | [`plugins/zk0-operator/.../COMMUNITY_ASSET_COLLAB_GUIDE.md`](../../plugins/zk0-operator/skills/zk0-certified-asset-and-privacy-gate/references/COMMUNITY_ASSET_COLLAB_GUIDE.md) | 4-step end-to-end guide |
 | Retrieval v4 (16-view+`view_hint`+MV) | Local + HF `zk0bot` | `8/8` hyb noisy, `2/2` MV pass |
 | `ZK0-OODA-COMMUNITY-SPEC-V1` Rev 4 | HF `zk0bot` + Drive | Blind-panel PASS |
 | Nested 3T OODA mobile map | Local + HF `zk0bot` | `640×1610` PNG |
 | `zk0-operator` plugin (3 skills) | Public PR **#182** | `a20894a` (CI green) |
 | HF dataset cross-links | Public PR **#183** | `1f2a706` (CI green) |
-| `tool-selection-gate` pointer | Private PR **#17** | **MERGED** (`a28d6b2`) |
 | Sim Twin v3, `H5`, Gate 3b, eval | Local + HF `zk0bot` | `0` leaks scanned |
 
 *Real `local_only` camera crops and `internal_review/` audits stay strictly local (never uploaded to Hugging Face).*
@@ -106,7 +105,7 @@
 **Canonical `embedding_index_spec` (embedded in `assets/index.json` & every `embeddings/*/manifest.json`):**
 - **Model:** `facebook/dinov2-small` (`Apache-2.0`, `384`-d, `float16`, `L2_unit_norm`, `cosine_dot`, ~85 MB RAM, zero CUDA) · Alt: `google/siglip2-base-patch16-224` (`768`-d, opt-in via `--model-id`; **never mix models**).
 - **Preprocessing & Gallery:** `224×224` square (`pad_frac=0.10`, neutral-gray `[128,128,128]`, WebP q90, EXIF-stripped); **`16` canonical STL views/piece** (`8` side `25°`, `4` oblique `48°`, `2` top `65°`, `2` fallen `35°`) + `64×64` binary Silhouette IoU + `16`-bin width profile + `view_hint` (`1.0×` match / `0.78×` mismatch).
-- **End-to-end CLI & guide:** `python asset_registry.py --info` · `--verify` · `--reindex-public` · `--reindex-local` → see [`docs/COMMUNITY_ASSET_COLLAB_GUIDE.md`](COMMUNITY_ASSET_COLLAB_GUIDE.md).
+- **End-to-end CLI & guide:** `python ooda/asset_registry.py --info` · `--verify` · `--reindex-public` · `--reindex-local` → see [`COMMUNITY_ASSET_COLLAB_GUIDE.md`](../../plugins/zk0-operator/skills/zk0-certified-asset-and-privacy-gate/references/COMMUNITY_ASSET_COLLAB_GUIDE.md).
 
 | Mode (8 Held-Out Queries, Zero CUDA) | v2 `DINOv2` | v3 (12v) | v4 (16v + `view_hint`*) |
 | :--- | :--- | :--- | :--- |

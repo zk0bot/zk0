@@ -3,10 +3,12 @@
 
 Compares current dual-1080p bench frames against calibrated reference frames across
 three independent zones (background/camera, board plane, arm base/clamp mount):
-  - L0_NOMINAL:     all zones <= thresh_px -> safe to reuse cached extrinsics
+  - L0_NOMINAL:     all probes ok & all zones <= thresh_px -> safe to reuse cached extrinsics
   - L1_CAMERA_BUMP: global camera shifted -> invalidate H_cam only (keep board & arm intrinsic state)
   - L2_BOARD_BUMP:  board shifted relative to camera -> invalidate H_board + object poses
   - L3_BASE_MOVED:  arm base/clamp shifted relative to camera -> invalidate T_arm_to_board + object poses
+  - FAULT:          any required ORB probe returned ok=False or raised -> fail CLOSED
+                    (blind_open_loop_motion_allowed=False, human_ack_required=True, exit 2)
 
 Always preserves 100% of intrinsic knowledge (`zk0-asset-index-v1`, STS3215 gentleness profile,
 archive rules, Beta posteriors, approved SOTA perception stack) so OODA resets fast without
@@ -27,8 +29,22 @@ from typing import Any
 import cv2
 import numpy as np
 
+ALL_EXTRINSIC_KEYS = [
+    "H_side_px_to_cmd_xy",
+    "H_top_px_to_board_rc",
+    "board_pose_xy_yaw",
+    "H_board_rc_to_px",
+    "T_arm_to_board",
+    "T_arm_to_table",
+    "live_piece_poses_world",
+]
 
-def _zone_shift_orb(ref_gray: np.ndarray, cur_gray: np.ndarray, box_xyxy: tuple[int, int, int, int] | None = None) -> dict[str, Any]:
+
+def _zone_shift_orb(
+    ref_gray: np.ndarray,
+    cur_gray: np.ndarray,
+    box_xyxy: tuple[int, int, int, int] | None = None,
+) -> dict[str, Any]:
     """Robust zone-to-zone displacement via ORB + Lowe ratio test + RANSAC affine/translation."""
     if box_xyxy is not None:
         x0, y0, x1, y1 = box_xyxy
@@ -78,6 +94,41 @@ def _zone_shift_orb(ref_gray: np.ndarray, cur_gray: np.ndarray, box_xyxy: tuple[
     }
 
 
+def _safe_zone_shift(
+    ref_gray: np.ndarray,
+    cur_gray: np.ndarray,
+    box_xyxy: tuple[int, int, int, int] | None = None,
+) -> dict[str, Any]:
+    """Run _zone_shift_orb and convert any exception into a fail-closed ok=False probe record."""
+    try:
+        res = _zone_shift_orb(ref_gray, cur_gray, box_xyxy)
+    except Exception as exc:
+        return {
+            "ok": False,
+            "dx_px": 0.0,
+            "dy_px": 0.0,
+            "mag_px": 0.0,
+            "mad_px": 0.0,
+            "matches": 0,
+            "reason": f"exception:{type(exc).__name__}:{exc}",
+        }
+    if not isinstance(res, dict) or not res.get("ok"):
+        out = dict(res) if isinstance(res, dict) else {"dx_px": 0.0, "dy_px": 0.0, "mag_px": 0.0, "mad_px": 0.0, "matches": 0}
+        out["ok"] = False
+        out.setdefault("reason", "probe_returned_not_ok")
+        return out
+    return res
+
+
+def _read_gray_or_raise(path: pathlib.Path, label: str) -> np.ndarray:
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing {label} frame: {path}")
+    img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+    if img is None or img.size == 0:
+        raise ValueError(f"Unreadable or empty {label} frame: {path}")
+    return img
+
+
 def evaluate_drift(
     ref_side: pathlib.Path,
     cur_side: pathlib.Path,
@@ -86,69 +137,99 @@ def evaluate_drift(
     thresh_px: float = 3.5,
 ) -> dict[str, Any]:
     t0 = time.monotonic()
-    rs = cv2.imread(str(ref_side), cv2.IMREAD_GRAYSCALE)
-    cs = cv2.imread(str(cur_side), cv2.IMREAD_GRAYSCALE)
-    rt = cv2.imread(str(ref_top), cv2.IMREAD_GRAYSCALE)
-    ct = cv2.imread(str(cur_top), cv2.IMREAD_GRAYSCALE)
-    assert rs is not None and cs is not None and rt is not None and ct is not None, "Missing reference or current frame"
+    rs = _read_gray_or_raise(ref_side, "ref_side")
+    cs = _read_gray_or_raise(cur_side, "cur_side")
+    rt = _read_gray_or_raise(ref_top, "ref_top")
+    ct = _read_gray_or_raise(cur_top, "cur_top")
 
     # Global camera shift (brick wall/background static anchors on side; full frame/upper floor on top)
-    side_bg = _zone_shift_orb(rs, cs, (1150, 0, 1920, 700))
-    if not side_bg["ok"] or side_bg["matches"] < 20:
-        side_bg = _zone_shift_orb(rs, cs, None)
-    top_bg = _zone_shift_orb(rt, ct, (0, 0, 900, 320))
+    side_bg = _safe_zone_shift(rs, cs, (1150, 0, 1920, 700))
+    if not side_bg["ok"] or side_bg.get("matches", 0) < 20:
+        side_bg = _safe_zone_shift(rs, cs, None)
+    top_bg = _safe_zone_shift(rt, ct, (0, 0, 900, 320))
 
     # Board region (top-cam central/right chessboard area)
-    top_board_raw = _zone_shift_orb(rt, ct, (820, 180, 1860, 960))
-    board_rel_dx = round(top_board_raw["dx_px"] - top_bg["dx_px"], 2)
-    board_rel_dy = round(top_board_raw["dy_px"] - top_bg["dy_px"], 2)
+    top_board_raw = _safe_zone_shift(rt, ct, (820, 180, 1860, 960))
+    board_rel_dx = round(float(top_board_raw.get("dx_px", 0.0)) - float(top_bg.get("dx_px", 0.0)), 2)
+    board_rel_dy = round(float(top_board_raw.get("dy_px", 0.0)) - float(top_bg.get("dy_px", 0.0)), 2)
     board_rel_mag = round(float(np.hypot(board_rel_dx, board_rel_dy)), 2)
 
     # Arm base / clamp mount region (left lower side cam + lower left/center top cam)
-    side_base_raw = _zone_shift_orb(rs, cs, (0, 420, 620, 1080))
-    base_rel_dx = round(side_base_raw["dx_px"] - side_bg["dx_px"], 2)
-    base_rel_dy = round(side_base_raw["dy_px"] - side_bg["dy_px"], 2)
+    side_base_raw = _safe_zone_shift(rs, cs, (0, 420, 620, 1080))
+    base_rel_dx = round(float(side_base_raw.get("dx_px", 0.0)) - float(side_bg.get("dx_px", 0.0)), 2)
+    base_rel_dy = round(float(side_base_raw.get("dy_px", 0.0)) - float(side_bg.get("dy_px", 0.0)), 2)
     base_rel_mag = round(float(np.hypot(base_rel_dx, base_rel_dy)), 2)
 
     # Also measure top-cam parked-arm relative motion for cross-check
-    top_arm_raw = _zone_shift_orb(rt, ct, (200, 720, 1300, 1080))
-    top_arm_rel_mag = round(float(np.hypot(top_arm_raw["dx_px"] - top_bg["dx_px"], top_arm_raw["dy_px"] - top_bg["dy_px"])), 2)
+    top_arm_raw = _safe_zone_shift(rt, ct, (200, 720, 1300, 1080))
+    top_arm_rel_mag = round(
+        float(
+            np.hypot(
+                float(top_arm_raw.get("dx_px", 0.0)) - float(top_bg.get("dx_px", 0.0)),
+                float(top_arm_raw.get("dy_px", 0.0)) - float(top_bg.get("dy_px", 0.0)),
+            )
+        ),
+        2,
+    )
 
-    cam_side_bumped = side_bg["mag_px"] > thresh_px
-    cam_top_bumped = top_bg["mag_px"] > thresh_px
-    board_bumped = (board_rel_mag > thresh_px) or (top_board_raw.get("mad_px", 0.0) > 10.0)
-    base_moved = (base_rel_mag > max(thresh_px, 6.0)) or (top_arm_rel_mag > max(thresh_px, 6.0))
+    required_probes = {
+        "side_background_cam": side_bg,
+        "top_background_cam": top_bg,
+        "top_board_raw": top_board_raw,
+        "side_arm_base_raw": side_base_raw,
+        "top_arm_raw": top_arm_raw,
+    }
+    failed_probes = [
+        {"zone": name, "reason": str(probe.get("reason", "probe_failed"))}
+        for name, probe in required_probes.items()
+        if not probe.get("ok", False)
+    ]
 
     invalidated: list[str] = []
     triggers: list[str] = []
     recovery_steps: list[str] = []
     level = "L0_NOMINAL"
+    human_ack_required = False
 
-    if cam_side_bumped or cam_top_bumped:
-        level = "L1_CAMERA_BUMP"
-        if cam_side_bumped:
-            triggers.append(f"SIDE_CAMERA_SHIFT:{side_bg['mag_px']:.1f}px")
-            invalidated.append("H_side_px_to_cmd_xy")
-        if cam_top_bumped:
-            triggers.append(f"TOP_CAMERA_SHIFT:{top_bg['mag_px']:.1f}px")
-            invalidated.append("H_top_px_to_board_rc")
-        recovery_steps.append("re_anchor_camera_homographies_from_fresh_frame")
+    if failed_probes:
+        level = "FAULT"
+        human_ack_required = True
+        for fp in failed_probes:
+            triggers.append(f"PROBE_FAULT:{fp['zone']}:{fp['reason']}")
+        invalidated = list(ALL_EXTRINSIC_KEYS)
+        recovery_steps.append("halt_motion_inspect_cameras_and_require_human_ack")
+    else:
+        cam_side_bumped = side_bg["mag_px"] > thresh_px
+        cam_top_bumped = top_bg["mag_px"] > thresh_px
+        board_bumped = (board_rel_mag > thresh_px) or (top_board_raw.get("mad_px", 0.0) > 10.0)
+        base_moved = (base_rel_mag > max(thresh_px, 6.0)) or (top_arm_rel_mag > max(thresh_px, 6.0))
 
-    if board_bumped:
-        level = "L2_BOARD_BUMP"
-        triggers.append(f"BOARD_SHIFT_REL:{board_rel_mag:.1f}px(mad={top_board_raw.get('mad_px',0):.1f}px)")
-        for k in ["board_pose_xy_yaw", "H_board_rc_to_px", "live_piece_poses_world"]:
-            if k not in invalidated:
-                invalidated.append(k)
-        recovery_steps.append("re_detect_board_corners_and_resync_sam2_masks")
+        if cam_side_bumped or cam_top_bumped:
+            level = "L1_CAMERA_BUMP"
+            if cam_side_bumped:
+                triggers.append(f"SIDE_CAMERA_SHIFT:{side_bg['mag_px']:.1f}px")
+                invalidated.append("H_side_px_to_cmd_xy")
+            if cam_top_bumped:
+                triggers.append(f"TOP_CAMERA_SHIFT:{top_bg['mag_px']:.1f}px")
+                invalidated.append("H_top_px_to_board_rc")
+            recovery_steps.append("re_anchor_camera_homographies_from_fresh_frame")
 
-    if base_moved:
-        level = "L3_BASE_MOVED"
-        triggers.append(f"ARM_BASE_SHIFT_REL:side={base_rel_mag:.1f}px,top={top_arm_rel_mag:.1f}px")
-        for k in ["T_arm_to_board", "T_arm_to_table", "H_side_px_to_cmd_xy", "live_piece_poses_world"]:
-            if k not in invalidated:
-                invalidated.append(k)
-        recovery_steps.append("block_open_loop_motion_until_2pt_autonomous_arm_reanchor")
+        if board_bumped:
+            level = "L2_BOARD_BUMP"
+            triggers.append(f"BOARD_SHIFT_REL:{board_rel_mag:.1f}px(mad={top_board_raw.get('mad_px', 0):.1f}px)")
+            for k in ["board_pose_xy_yaw", "H_board_rc_to_px", "live_piece_poses_world"]:
+                if k not in invalidated:
+                    invalidated.append(k)
+            recovery_steps.append("re_detect_board_corners_and_resync_sam2_masks")
+
+        if base_moved:
+            level = "L3_BASE_MOVED"
+            human_ack_required = True
+            triggers.append(f"ARM_BASE_SHIFT_REL:side={base_rel_mag:.1f}px,top={top_arm_rel_mag:.1f}px")
+            for k in ["T_arm_to_board", "T_arm_to_table", "H_side_px_to_cmd_xy", "live_piece_poses_world"]:
+                if k not in invalidated:
+                    invalidated.append(k)
+            recovery_steps.append("block_open_loop_motion_until_2pt_autonomous_arm_reanchor")
 
     elapsed_ms = (time.monotonic() - t0) * 1000.0
     return {
@@ -157,7 +238,9 @@ def evaluate_drift(
         "elapsed_ms": round(elapsed_ms, 1),
         "threshold_px": thresh_px,
         "recovery_level": level,
-        "blind_open_loop_motion_allowed": level == "L0_NOMINAL",
+        "blind_open_loop_motion_allowed": (level == "L0_NOMINAL") and (not failed_probes),
+        "human_ack_required": human_ack_required,
+        "failed_probes": failed_probes,
         "triggers": triggers,
         "zones": {
             "side_background_cam": side_bg,
@@ -188,7 +271,7 @@ def evaluate_drift(
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Intrinsic-vs-Extrinsic OODA drift & bump recovery guard.")
     ap.add_argument("--ref-side", type=pathlib.Path, required=True)
     ap.add_argument("--cur-side", type=pathlib.Path, required=True)
@@ -196,7 +279,7 @@ def main() -> int:
     ap.add_argument("--cur-top", type=pathlib.Path, required=True)
     ap.add_argument("--thresh-px", type=float, default=3.5)
     ap.add_argument("--out", type=pathlib.Path, default=None)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     rep = evaluate_drift(args.ref_side, args.cur_side, args.ref_top, args.cur_top, thresh_px=args.thresh_px)
     if args.out:
