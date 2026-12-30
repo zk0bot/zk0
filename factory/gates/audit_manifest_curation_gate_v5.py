@@ -64,7 +64,7 @@ def _probe_mp4_wh(p: pathlib.Path) -> tuple[int, int]:
         return int(s.width), int(s.height)
 
 
-def _iter_row_video_paths(r: dict) -> list[str]:
+def _iter_row_video_paths(r: dict, media_root: str | None = None) -> list[str]:
     out: list[str] = []
     if r.get("video_path"):
         out.append(str(r["video_path"]))
@@ -73,6 +73,18 @@ def _iter_row_video_paths(r: dict) -> list[str]:
         out.extend(str(v) for v in vps.values() if v)
     elif isinstance(vps, list):
         out.extend(str(v) for v in vps if v)
+    vids = r.get("videos")
+    if isinstance(vids, dict):
+        for ent in vids.values():
+            if isinstance(ent, dict):
+                cand = ent.get("path") or ent.get("relpath")
+                if cand:
+                    p = pathlib.Path(str(cand))
+                    if not p.is_absolute() and media_root:
+                        p = pathlib.Path(media_root) / p
+                    out.append(str(p))
+            elif isinstance(ent, str) and ent:
+                out.append(ent)
     return out
 
 
@@ -87,6 +99,7 @@ def main() -> int:
     ap.add_argument("--eval-exclude-jsonl", action="append", default=[])
     ap.add_argument("--allow-no-eval-exclude", action="store_true")
     ap.add_argument("--allow-skip-vga", action="store_true")
+    ap.add_argument("--media-root", default=None, help="Root dir for relative videos[cam].relpath entries")
     ap.add_argument("--is-distillation-traces", action="store_true")
     ap.add_argument("--min-cell-count", type=int, default=0)
     ap.add_argument("--required-cells-json", default=None)
@@ -175,22 +188,30 @@ def main() -> int:
         checks["4_split_hygiene"] = {"pass": (not empty_ev) and len(ov) == 0, "eval_rows_loaded": ev_count, "overlap_count": len(ov)}
 
     # Check 5: Payload integrity (VGA default ON + video_path & video_paths PyAV probe)
-    sub_vga, mp4_bad, probed = [], [], 0
+    sub_vga, mp4_bad, missing_vpaths, probed = [], [], [], 0
     if not args.allow_skip_vga:
         for r in rows:
+            sid = r.get("seg_id") or r.get("segment_id")
             w, h = int(r.get("native_cam_width") or 0), int(r.get("native_cam_height") or 0)
             if max(w, h) < 640 or min(w, h) < 480 or r.get("upscaled_from_below_vga"):
-                sub_vga.append(r.get("seg_id") or r.get("segment_id"))
-            for vp in _iter_row_video_paths(r):
+                sub_vga.append(sid)
+            vlist = _iter_row_video_paths(r, media_root=args.media_root)
+            if not vlist:
+                missing_vpaths.append(sid)
+            for vp in vlist:
                 p = pathlib.Path(vp)
                 if not p.is_file():
-                    mp4_bad.append({"seg_id": r.get("seg_id"), "err": "missing"})
+                    mp4_bad.append({"seg_id": sid, "err": "missing", "path": vp})
                 else:
                     mw, mh = _probe_mp4_wh(p)
                     probed += 1
                     if max(mw, mh) < 640 or min(mw, mh) < 480:
-                        mp4_bad.append({"seg_id": r.get("seg_id"), "dims": [mw, mh]})
-    checks["5_payload_integrity"] = {"pass": args.allow_skip_vga or (len(sub_vga) == 0 and len(mp4_bad) == 0), "sub_vga": len(sub_vga), "mp4_bad": len(mp4_bad), "mp4_probed": probed}
+                        mp4_bad.append({"seg_id": sid, "dims": [mw, mh]})
+    checks["5_payload_integrity"] = {
+        "pass": args.allow_skip_vga or (len(sub_vga) == 0 and len(mp4_bad) == 0 and len(missing_vpaths) == 0),
+        "sub_vga": len(sub_vga), "mp4_bad": len(mp4_bad),
+        "missing_video_paths": len(missing_vpaths), "mp4_probed": probed,
+    }
 
     # Check 6: Prompt completeness & 9-verb vocabulary (restored from v4!)
     bad_verb, placeholders, short_p = [], [], []
