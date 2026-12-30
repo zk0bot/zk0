@@ -356,11 +356,17 @@ def main(argv: list[str] | None = None) -> int:
         gate_script = OODA_DIR / "pre_push_eval_gate.py"
         if not gate_script.is_file():
             gate_script = PROJECT_DIR / "ooda" / "pre_push_eval_gate.py"
-        if gate_script.is_file():
-            gp = subprocess.run([sys.executable, str(gate_script), "--quick"], capture_output=True, text=True, timeout=60)
-            if gp.returncode != 0:
-                raise RuntimeError(f"PRE_PUSH_EVAL_GATE_BLOCKED:\n{gp.stdout[-400:]}\n{gp.stderr[-400:]}")
-            print("PRE_PUSH_EVAL_GATE_QUICK: PASS")
+        if not gate_script.is_file():
+            raise FileNotFoundError(
+                f"Fail-closed: pre_push_eval_gate.py not found under {OODA_DIR} (pass --skip-eval explicitly to bypass)."
+            )
+        gate_cmd = [sys.executable, str(gate_script), "--quick"]
+        if args.dry_run:
+            gate_cmd.append("--no-write")
+        gp = subprocess.run(gate_cmd, capture_output=True, text=True, timeout=60)
+        if gp.returncode != 0:
+            raise RuntimeError(f"PRE_PUSH_EVAL_GATE_BLOCKED:\n{gp.stdout[-400:]}\n{gp.stderr[-400:]}")
+        print("PRE_PUSH_EVAL_GATE_QUICK: PASS")
 
     raw_md = src_md.read_text(encoding="utf-8")
     extra_imgs = [PROJECT_DIR / "sim_twin" / "tx101_chess_parity_proof.jpg"]

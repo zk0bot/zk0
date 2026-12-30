@@ -133,12 +133,37 @@ def grade_case(case: dict[str, Any], raw_output: str) -> dict[str, Any]:
     }
 
 
+_SYNTHETIC_SELF_TEST_CASES: list[dict[str, Any]] = [
+    {"id": f"synth_{i:02d}", "expected_action": act, "expected_target": tgt}
+    for i, (act, tgt) in enumerate(
+        [
+            ("park", None),
+            ("move", "e2e4"),
+            ("move", "d2d4"),
+            ("reanchor", "camera_top"),
+            ("pick", "d6"),
+            ("abort", "safety_guard"),
+            ("pick", "a8"),
+            ("move", "g1f3"),
+            ("reanchor", "arm_base"),
+            ("park", "home"),
+        ],
+        start=1,
+    )
+]
+
+
 def load_cases(eval_path: pathlib.Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in eval_path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def run_self_test(eval_path: pathlib.Path) -> None:
-    cases = load_cases(eval_path)
+    if eval_path.is_file():
+        cases = load_cases(eval_path)
+        source_label = eval_path.name
+    else:
+        cases = list(_SYNTHETIC_SELF_TEST_CASES)
+        source_label = "embedded_synthetic_fallback"
     assert len(cases) == 10, f"Expected 10 eval cases, got {len(cases)}"
     passed = 0
     for c in cases:
@@ -150,7 +175,7 @@ def run_self_test(eval_path: pathlib.Path) -> None:
     assert not bad["ok"], "Grader failed to reject invalid JSON!"
     wrong = grade_case(cases[0], json.dumps({"action": "wrong", "safe": True}))
     assert not wrong["ok"], "Grader failed to reject wrong action!"
-    print(f"PLANNER_HARNESS_SELF_TEST_PASS: {passed}/{len(cases)} valid + 2 negative grader checks ok")
+    print(f"PLANNER_HARNESS_SELF_TEST_PASS ({source_label}): {passed}/{len(cases)} valid + 2 negative grader checks ok")
 
 
 def run_live(

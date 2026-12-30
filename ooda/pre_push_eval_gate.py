@@ -34,6 +34,8 @@ REPORTS_DIR = PROJECT_DIR / "reports"
 SIM_DIR = PROJECT_DIR / "sim_twin"
 OUT_JSON = REPORTS_DIR / "pre_push_eval_gate_v1.json"
 
+if str(OODA_DIR) not in sys.path:
+    sys.path.insert(0, str(OODA_DIR))
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
@@ -243,11 +245,12 @@ def _run_retrieval_and_edge_cases() -> dict[str, Any]:
     }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Fail-closed pre-push test & eval gate.")
     ap.add_argument("--quick", action="store_true", help="Fast checks (integrity, self-tests, license hygiene, sim manifest).")
     ap.add_argument("--with-retrieval", action="store_true", help="Also run Retrieval v4 non-regression & edge-case stress suite.")
-    args = ap.parse_args()
+    ap.add_argument("--no-write", "--dry-run", dest="no_write", action="store_true", help="Run checks without creating reports/ or writing JSON.")
+    args = ap.parse_args(argv)
 
     t0 = time.monotonic()
     checks: dict[str, Any] = {
@@ -270,8 +273,9 @@ def main() -> None:
         "elapsed_s": round(time.monotonic() - t0, 2),
         "checks": checks,
     }
-    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if not args.no_write:
+        REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        OUT_JSON.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     if not all_ok:
         raise SystemExit("PRE_PUSH_EVAL_GATE_FAIL: one or more checks failed!")

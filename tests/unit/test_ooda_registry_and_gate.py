@@ -390,3 +390,44 @@ def test_out_of_set_bounds_rejects_to_t0() -> None:
     assert ar._bounds_match([32.0, 8.0, 2.0], [18.0, 18.0, 32.0], tol=0.22) is False
     assert ar._bounds_match([25.0, 25.0, 25.0], [18.0, 18.0, 32.0], tol=0.22) is False
     assert ar._bounds_match([20.5, 19.5, 35.0], [20.0, 20.0, 36.0], tol=0.22) is True
+
+
+def test_eval_gate_quick_no_write_and_planner_self_test(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 1. bench_planner_vram_8g_16g.py --self-test must pass in a clean checkout (embedded fallback)
+    planner = REPO_ROOT / "ooda" / "bench_planner_vram_8g_16g.py"
+    p1 = subprocess.run([sys.executable, str(planner), "--self-test"], capture_output=True, text=True, timeout=15)
+    assert p1.returncode == 0, f"planner --self-test failed: {p1.stdout}\n{p1.stderr}"
+    assert "PLANNER_HARNESS_SELF_TEST_PASS" in p1.stdout
+
+    # 2. importing ooda.pre_push_eval_gate works cleanly
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    import ooda.pre_push_eval_gate as gate_mod  # noqa: F401
+
+    # 3. pre_push_eval_gate.py --quick --no-write exits 0 and writes NOTHING to disk
+    gate_script = REPO_ROOT / "ooda" / "pre_push_eval_gate.py"
+    out_json = REPO_ROOT / "reports" / "pre_push_eval_gate_v1.json"
+    existed_before = out_json.exists()
+    mtime_before = out_json.stat().st_mtime_ns if existed_before else None
+    p2 = subprocess.run([sys.executable, str(gate_script), "--quick", "--no-write"], capture_output=True, text=True, timeout=30)
+    assert p2.returncode == 0, f"pre_push_eval_gate --quick --no-write failed: {p2.stdout}\n{p2.stderr}"
+    assert "PRE_PUSH_EVAL_GATE_PASS" in p2.stdout
+    assert out_json.exists() == existed_before
+    if existed_before:
+        assert out_json.stat().st_mtime_ns == mtime_before
+
+    # 4. sync_public_bench_status.py --dry-run (WITHOUT --skip-eval) writes NOTHING to disk
+    sb = _load_module("test_sync_status_eval", SYNC_STATUS)
+    fake_pg = types.SimpleNamespace(
+        inspect_frames_for_bystanders=lambda _frames, stride=1: (True, 0, []),
+        scan_text_for_leaks=lambda _txt, label="": None,
+    )
+    monkeypatch.setattr(sb, "_import_privacy_guard", lambda: fake_pg)
+    src_md = tmp_path / "bench_hourly_update.md"
+    src_md.write_text("# Live Status\n\nClean text.\n", encoding="utf-8")
+    out_dir = tmp_path / "staging_eval"
+    rc = sb.main(["--source", str(src_md), "--artifact-dir", str(tmp_path), "--out-dir", str(out_dir), "--dry-run"])
+    assert rc == 0
+    assert not out_dir.exists()
+    assert out_json.exists() == existed_before
+

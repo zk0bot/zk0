@@ -39,7 +39,8 @@ def _default_project_dir() -> pathlib.Path:
 
 
 PROJECT_DIR = _default_project_dir()
-ASSETS_DIR = pathlib.Path(os.environ.get("ZK0_ASSETS_DIR", str(PROJECT_DIR / "assets")))
+_env_assets = os.environ.get("ZK0_ASSETS_DIR", "").strip()
+ASSETS_DIR = pathlib.Path(_env_assets) if _env_assets else (PROJECT_DIR / "assets")
 INDEX_PATH = ASSETS_DIR / "index.json"
 SIM_DIR = PROJECT_DIR / "sim_twin"
 MESH_META_JSON = SIM_DIR / "meshes" / "piece_meshes_v2.json"

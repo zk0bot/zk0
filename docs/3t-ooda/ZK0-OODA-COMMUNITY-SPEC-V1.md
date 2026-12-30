@@ -15,7 +15,7 @@ We're proposing two small pieces that labs and home benches can test independent
 
 Contributed code, assets, and generation toolchains must use **`MIT`**, **`Apache-2.0`**, or **`CC-BY-4.0`**. Non-commercial (`*-NC*`), share-alike (`*-SA*`), geo/MAU-restricted weights, and outputs from banned non-commercial 3D models get rejected at intake. Adding `BSD-2/3-Clause`, `ISC`, or `CC0-1.0` stays open under RFC Q1.
 
-We also run a **tool-selection check** (`tools/tool_selection_gate.py`) before adding new perception code. It blocks copyleft or CUDA-only dependencies (`ultralytics` AGPL-3.0, `nvdiffrast`, `kaolin`, `spconv`) and rejects naive HSV thresholding (`cv2.inRange`) unless a vetted segmenter or logged waiver is on record.
+We also run a **tool-selection check** (`ooda/tool_selection_gate.py`) before adding new perception code. It blocks copyleft or CUDA-only dependencies (`ultralytics` AGPL-3.0, `nvdiffrast`, `kaolin`, `spconv`) and rejects naive HSV thresholding (`cv2.inRange`) unless a vetted segmenter or logged waiver is on record.
 
 ## 2. The `zk0-asset-index-v1` trust ladder
 
@@ -65,7 +65,7 @@ Extrinsic properties drift whenever someone bumps a camera, nudges the board, or
 - `~0.3 s` air-close gripper tare to catch tape wear, swelling, or self-friction
 - `~0.2 s` 4-corner homography check (`reproj <= 3.0 px`) and table-overhang margin
 - `~0.1 s` servo health, temperature, voltage, SRAM limits, and embodiment ID poll
-- `~0.5 s` three-zone drift guard (`tools/ooda_extrinsic_guard.py`): checks background (`L1_CAMERA_BUMP`), board relative to camera (`L2_BOARD_BUMP`), and arm mount relative to camera (`L3_BASE_MOVED`). On any drift, blind open-loop motion blocks immediately and only the invalidated transforms get re-anchored. Asset hashes, actuator limits, lookup rules, and skill posteriors stay intact.
+- `~0.5 s` three-zone drift guard (`ooda/ooda_extrinsic_guard.py`): checks background (`L1_CAMERA_BUMP`), board relative to camera (`L2_BOARD_BUMP`), and arm mount relative to camera (`L3_BASE_MOVED`). On any drift, blind open-loop motion blocks immediately and only the invalidated transforms get re-anchored. Asset hashes, actuator limits, lookup rules, and skill posteriors stay intact.
 
 Any result measured on SO-101 carries **`"SO-101 only, TX-101 parity owed"`** until another team reproduces equal or better behavior on TX-101.
 
