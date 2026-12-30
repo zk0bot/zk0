@@ -47,18 +47,29 @@ class FirstResponderHaltError(RuntimeError):
 
 @dataclasses.dataclass(frozen=True)
 class ReflexCapabilities:
-    """Declares embodiment reflex hardware capabilities (SO-101 vs TX-101 parity)."""
+    """Declares embodiment reflex hardware capabilities (SO-101 vs TX-101 zero-fork parity)."""
 
     embodiment_id: str = "so101_follower_option1_soft_tape_jaws"
     control_hz: float = 20.0
+    tactile_mode: str = "none_degraded"
     has_tactile_barometer: bool = False
     has_piezo_slip: bool = False
     has_strain_gauge_fto: bool = False
     has_mechanical_brake: bool = False
+    brake_location: str | None = None
+    brake_model: str | None = None
     brake_engage_after_s: float | None = None
+    brake_engage_ms_est: float | None = None
+    brake_release_ms_est: float | None = None
+    manual_brake_release_required: bool = False
     telemetry_live_under_estop: bool = False
     early_thermal_warn_c: float = 35.0
     thermal_hold_limit_c: float = THERMAL_HOLD_LIMIT_C
+    # Safety ceilings (mirrored from tx101_arm_profile_v1; None when unmeasured on SO-101)
+    hard_max_jaw_force_n: float | None = None
+    max_slip_trip_deg: float | None = None
+    max_j2_torque_nm: float | None = None
+    max_tcp_speed_mps: float = 0.25
     # Cross-embodiment swept-volume & release-dwell margins (tx101-design 20261230-2124)
     pad_bulge_lateral_mm: float = 2.5
     bottom_skirt_droop_mm: float = 4.0
@@ -72,23 +83,35 @@ class ReflexCapabilities:
 def tx101_sim_screening_profile() -> ReflexCapabilities:
     """Embodiment-as-config profile for TX-101 (SIM_SCREENING_ONLY, G2-G15 OPEN; parity owed).
 
-    Matches tx101-design envelopes 20261230-2124 (freeze/brake + swept/tactile): 100 Hz reflex,
-    shipping G11-FTO dual strain-gauge + 2x piezo slip default (10x LPS28DFW strictly lab-only
-    FTO quarantine), SWB-03/Concept-C non-PM brake lock after 5 s freeze, 80 C early thermal
-    warn (>=30 s handoff), independent 5 V/3.3 V live telemetry rail under E-stop, and
-    +2.5/+4.0/+1.5 mm swept-OBB inflation with >=60 mm vertical clearance retract & 250 ms dwell.
+    Matches tx101-design envelopes 20261230-2124 & 20261230-2145 (ADR-007): 100 Hz reflex,
+    shipping G11-FTO dual strain-gauge (HARD_MAX_JAW_FORCE_N=6.0 N) + 2x wrist-local
+    LDT0-028K piezo slip (10x LPS28DFW strictly lab-only FTO quarantine), anchored EXCLUSIVELY
+    on high-speed motor-shaft SWB-03 24 V spring-applied brakes (17-25 Nm output hold,
+    20-40 ms engage est. pending G2 scope trace; Concept-C v1 output-shaft brake dropped),
+    80 C early thermal warn / 90 C HS25 cutout, independent 5 V/3.3 V live telemetry under
+    E-stop, manual brake release for entrapment escape, and ISO/TS 15066 0.50 m/s SLS cap.
     """
     return ReflexCapabilities(
         embodiment_id="tx101_rev33f_sim_screening_only",
         control_hz=100.0,
+        tactile_mode="g11_fto_strain_piezo",
         has_tactile_barometer=False,  # lab-only LPS28DFW FTO quarantine; never shipping BOM
-        has_piezo_slip=True,          # shipping G11-FTO includes 2x piezo slip (>3 sigma -> 2 ms freeze)
-        has_strain_gauge_fto=True,    # shipping G11-FTO dual strain-gauge (>0.25 N approach / >0.08 N stick)
+        has_piezo_slip=True,          # shipping G11-FTO 2x LDT0-028K wrist-local piezo (1 ms ISR)
+        has_strain_gauge_fto=True,    # shipping G11-FTO dual strain-gauge bridges
         has_mechanical_brake=True,
+        brake_location="motor_high_speed_shaft",
+        brake_model="SWB-03",
         brake_engage_after_s=5.0,
+        brake_engage_ms_est=30.0,     # paper est. 20-40 ms, pending G2 scope trace
+        brake_release_ms_est=50.0,
+        manual_brake_release_required=True,
         telemetry_live_under_estop=True,
         early_thermal_warn_c=80.0,
         thermal_hold_limit_c=90.0,
+        hard_max_jaw_force_n=6.0,
+        max_slip_trip_deg=2.5,
+        max_j2_torque_nm=17.0,
+        max_tcp_speed_mps=0.50,
         pad_bulge_lateral_mm=2.5,
         bottom_skirt_droop_mm=4.0,
         wrist_radial_margin_mm=1.5,
@@ -112,6 +135,7 @@ class ContactFrame:
     voltage_v: tuple[float, ...]
     tactile_pressure_kpa: tuple[float, ...] | None = None
     piezo_slip_mv: tuple[float, ...] | None = None
+    dual_encoder_slip_residual_deg: float | None = None
 
     @property
     def degraded_no_tactile(self) -> bool:
