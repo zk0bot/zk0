@@ -110,5 +110,17 @@
     "notes": {
       "type": "string"
     }
+  },
+  "if": {
+    "properties": {
+      "binding_status": { "const": "BINDING" },
+      "all_pass": { "const": true }
+    },
+    "required": ["binding_status", "all_pass"]
+  },
+  "then": {
+    "properties": {
+      "disqualifying_flaws": { "maxItems": 0 }
+    }
   }
 }

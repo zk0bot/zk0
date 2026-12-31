@@ -26,13 +26,18 @@
     "required_negative_controls": {
       "type": "array",
       "minItems": 2,
+      "uniqueItems": true,
       "items": {
         "type": "string",
         "enum": [
           "epipolar_1dof_proxy_rejected",
           "whole_frame_masks_object_region_rejected"
         ]
-      }
+      },
+      "allOf": [
+        { "contains": { "const": "epipolar_1dof_proxy_rejected" } },
+        { "contains": { "const": "whole_frame_masks_object_region_rejected" } }
+      ]
     },
     "metrics": {
       "type": "array",

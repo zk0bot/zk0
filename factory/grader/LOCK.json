@@ -3,8 +3,8 @@
   "note": "C12 grader enclosure lock manifest. Updates require CODEOWNERS (@ivelin) and non-builder review.",
   "files": {
     "README.md": "106be96a0075a7a6bcde4918e27f133efff4453e4083f88a335cb584e143286d",
-    "enclosure_check.py": "54148a27de522cfc6b66b4215a9d85d97f3c0c95140fc1939f898eb260c942eb",
-    "schemas/metric_registry.schema.json": "48a718ca9f841113380b6f99d932e72be9971c98d15ceac332696e32958a41e4",
-    "schemas/verdict.schema.json": "8df2c9d920902dd804d2da2d9d58babd2e85d30b18a56e290f1854ab08c5f82e"
+    "enclosure_check.py": "3b719b38861f0519cd3d6eb52a7c3f9dea04ff347d070d176642c96127c09b98",
+    "schemas/metric_registry.schema.json": "78f94fad399f3eb2f57b7efa431be69a6994aa761e60ff89e617f077f4929f86",
+    "schemas/verdict.schema.json": "8075ed0a0d68b416d13049a378211246f4c6b40af9d5f77ef05999153690a6c0"
   }
 }

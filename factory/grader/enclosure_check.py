@@ -3,7 +3,8 @@
 
 This module enforces ONLY enclosure invariants:
   1. Hash-lock verification of locked files under factory/grader/.
-  2. AST import firewall preventing grader modules from importing builder code.
+  2. AST import firewall preventing grader modules from importing builder code
+     (including submodule from-imports, relative imports, and dynamic imports).
   3. Fail-closed verdict resolution: returns "BENCH-REPORTED / NOT VERIFIED"
      unless a valid verdict satisfies three-level C12 separation and matches
      the exact claim_id + input_bundle_sha256.
@@ -26,8 +27,33 @@ DEFAULT_GRADER_ROOT = Path(__file__).resolve().parent
 DEFAULT_LOCK_PATH = DEFAULT_GRADER_ROOT / "LOCK.json"
 
 FAIL_CLOSED_LABEL = "BENCH-REPORTED / NOT VERIFIED"
-HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
-COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
+HEX64_RE = re.compile(r"\A[0-9a-f]{64}\Z")
+COMMIT_RE = re.compile(r"\A[0-9a-f]{7,40}\Z")
+SEMVER_RE = re.compile(r"\A[0-9]+\.[0-9]+\.[0-9]+\Z")
+
+ALLOWED_ARM_SCOPES = frozenset({"SO-101", "TX-101", "SO-101+TX-101"})
+REQUIRED_VERDICT_KEYS = frozenset(
+    {
+        "schema_version",
+        "claim_id",
+        "scene_id",
+        "arm_scope",
+        "input_bundle_sha256",
+        "metric_registry_version",
+        "metric_definitions_used",
+        "held_out_pose_count",
+        "builder",
+        "signer",
+        "independent_raw_frame_code",
+        "known_answer_negative_controls_passed",
+        "disqualifying_flaws",
+        "binding_status",
+        "all_pass",
+        "grader_commit_sha",
+        "created_utc",
+    }
+)
+ALLOWED_VERDICT_KEYS = REQUIRED_VERDICT_KEYS | {"notes"}
 
 # Builder package prefixes that grader referee/adapter code MUST NEVER import.
 FORBIDDEN_BUILDER_IMPORTS = frozenset(
@@ -44,9 +70,7 @@ FORBIDDEN_BUILDER_IMPORTS = frozenset(
 # Directories scanned by the AST import firewall when non-empty.
 CODE_SUBDIRS = ("referee", "adapters")
 
-# Files that are allowed to exist outside the locked file map (only lock itself,
-# .gitkeep placeholders, and Python cache artifacts).
-IGNORED_NAMES = frozenset({"LOCK.json", ".gitkeep"})
+FORBIDDEN_DYNAMIC_CALLS = frozenset({"__import__", "exec", "eval"})
 
 
 def sha256_file(path: Path) -> str:
@@ -58,9 +82,16 @@ def sha256_file(path: Path) -> str:
 
 
 def _is_ignored(rel: Path) -> bool:
-    if "__pycache__" in rel.parts or rel.suffix == ".pyc":
+    if rel == Path("LOCK.json"):
         return True
-    if rel.name in IGNORED_NAMES:
+    if rel.name == ".gitkeep" and len(rel.parts) == 2 and rel.parts[0] in (*CODE_SUBDIRS, "verdicts"):
+        return True
+    if (
+        len(rel.parts) == 2
+        and rel.parts[0] == "__pycache__"
+        and rel.name.startswith("enclosure_check.")
+        and rel.suffix == ".pyc"
+    ):
         return True
     return False
 
@@ -69,7 +100,7 @@ def verify_lock(
     grader_root: Path = DEFAULT_GRADER_ROOT,
     lock_path: Path = DEFAULT_LOCK_PATH,
 ) -> list[str]:
-    """Verify every locked file hash and reject unexpected files in grader_root."""
+    """Verify every locked file hash and reject unexpected files/symlinks in grader_root."""
     errors: list[str] = []
     if not lock_path.is_file():
         return [f"Missing lock manifest: {lock_path.name}"]
@@ -79,6 +110,9 @@ def verify_lock(
     except (OSError, json.JSONDecodeError) as exc:
         return [f"Unreadable lock manifest: {exc}"]
 
+    if not isinstance(manifest, dict):
+        return ["LOCK.json root must be a JSON object"]
+
     if manifest.get("schema_version") != "1.0.0":
         errors.append("LOCK.json schema_version must equal '1.0.0'")
 
@@ -87,17 +121,22 @@ def verify_lock(
         errors.append("LOCK.json 'files' must be a non-empty object")
         return errors
 
+    root_resolved = grader_root.resolve()
     for rel_str, expected_sha in sorted(locked_files.items()):
         rel_path = Path(rel_str)
         if rel_path.is_absolute() or ".." in rel_path.parts:
             errors.append(f"Illegal path in LOCK.json: {rel_str}")
             continue
-        if not isinstance(expected_sha, str) or not HEX64_RE.match(expected_sha):
+        if not isinstance(expected_sha, str) or not HEX64_RE.fullmatch(expected_sha):
             errors.append(f"Invalid SHA-256 entry for {rel_str}")
             continue
-        target = (grader_root / rel_path).resolve()
+        raw_target = grader_root / rel_path
+        if raw_target.is_symlink():
+            errors.append(f"Symlink forbidden in grader enclosure: {rel_str}")
+            continue
+        target = raw_target.resolve()
         try:
-            target.relative_to(grader_root.resolve())
+            target.relative_to(root_resolved)
         except ValueError:
             errors.append(f"Path escapes grader root: {rel_str}")
             continue
@@ -110,11 +149,14 @@ def verify_lock(
                 f"SHA-256 mismatch for {rel_str}: expected {expected_sha}, got {actual_sha}"
             )
 
-    # Reject any unlisted file under grader_root (except LOCK.json, .gitkeep, __pycache__).
+    # Reject any symlink or unlisted file under grader_root (except root LOCK.json and allowed .gitkeep).
     for path in sorted(grader_root.rglob("*")):
+        rel = path.relative_to(grader_root)
+        if path.is_symlink():
+            errors.append(f"Symlink forbidden under grader enclosure: {rel.as_posix()}")
+            continue
         if not path.is_file():
             continue
-        rel = path.relative_to(grader_root)
         if _is_ignored(rel):
             continue
         if rel.as_posix() not in locked_files:
@@ -130,6 +172,15 @@ def _matches_forbidden(module_name: str) -> bool:
     return False
 
 
+def _call_name(node: ast.expr) -> str:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        prefix = _call_name(node.value)
+        return f"{prefix}.{node.attr}" if prefix else node.attr
+    return ""
+
+
 def scan_import_firewall(grader_root: Path = DEFAULT_GRADER_ROOT) -> list[str]:
     """Fail if any Python file in referee/ or adapters/ imports builder code."""
     violations: list[str] = []
@@ -138,7 +189,10 @@ def scan_import_firewall(grader_root: Path = DEFAULT_GRADER_ROOT) -> list[str]:
         if not base.is_dir():
             continue
         for py_file in sorted(base.rglob("*.py")):
-            rel = py_file.relative_to(grader_root).as_posix()
+            rel_path = py_file.relative_to(grader_root)
+            rel = rel_path.as_posix()
+            # Package depth within factory/grader/ (e.g. referee/foo.py -> parts=("referee", "foo.py") -> depth=1).
+            pkg_parts = ("factory", "grader", *rel_path.parts[:-1])
             try:
                 tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=rel)
             except (OSError, SyntaxError) as exc:
@@ -152,12 +206,47 @@ def scan_import_firewall(grader_root: Path = DEFAULT_GRADER_ROOT) -> list[str]:
                                 f"{rel}:{node.lineno}: forbidden builder import '{alias.name}'"
                             )
                 elif isinstance(node, ast.ImportFrom):
-                    if node.level > 0:
-                        continue
                     mod = node.module or ""
+                    if node.level > 0:
+                        ascend = node.level - 1
+                        if ascend >= len(pkg_parts) - 1:
+                            violations.append(
+                                f"{rel}:{node.lineno}: relative import escapes grader enclosure (level={node.level})"
+                            )
+                            continue
+                        base_pkg = pkg_parts[: len(pkg_parts) - ascend]
+                        resolved_mod = ".".join((*base_pkg, mod)) if mod else ".".join(base_pkg)
+                        candidates = [resolved_mod] + [
+                            f"{resolved_mod}.{alias.name}" for alias in node.names
+                        ]
+                        for cand in candidates:
+                            if _matches_forbidden(cand):
+                                violations.append(
+                                    f"{rel}:{node.lineno}: forbidden relative builder import '{cand}'"
+                                )
+                                break
+                        continue
                     if _matches_forbidden(mod):
                         violations.append(
                             f"{rel}:{node.lineno}: forbidden builder import-from '{mod}'"
+                        )
+                        continue
+                    for alias in node.names:
+                        full = f"{mod}.{alias.name}" if mod else alias.name
+                        if _matches_forbidden(full):
+                            violations.append(
+                                f"{rel}:{node.lineno}: forbidden builder submodule import '{full}'"
+                            )
+                elif isinstance(node, ast.Call):
+                    cname = _call_name(node.func)
+                    leaf = cname.split(".")[-1] if cname else ""
+                    if cname in FORBIDDEN_DYNAMIC_CALLS or leaf == "__import__":
+                        violations.append(
+                            f"{rel}:{node.lineno}: forbidden dynamic code/import call '{cname}'"
+                        )
+                    elif cname in ("importlib.import_module", "import_module"):
+                        violations.append(
+                            f"{rel}:{node.lineno}: forbidden dynamic import call '{cname}'"
                         )
     return violations
 
@@ -177,20 +266,38 @@ def validate_verdict_doc(
     if not isinstance(verdict, dict):
         return ["Verdict document must be a JSON object"]
 
+    if not isinstance(expected_claim_id, str) or not expected_claim_id.strip():
+        errors.append("expected_claim_id must be non-empty")
+
+    extra_keys = sorted(set(verdict.keys()) - ALLOWED_VERDICT_KEYS)
+    if extra_keys:
+        errors.append(f"unexpected keys in verdict document: {extra_keys}")
+    missing_keys = sorted(REQUIRED_VERDICT_KEYS - set(verdict.keys()))
+    if missing_keys:
+        errors.append(f"missing required keys in verdict document: {missing_keys}")
+
     if verdict.get("schema_version") != "1.0.0":
         errors.append("schema_version must equal '1.0.0'")
     if verdict.get("claim_id") != expected_claim_id:
         errors.append("claim_id does not match requested claim")
+    if not isinstance(verdict.get("scene_id"), str) or not verdict["scene_id"].strip():
+        errors.append("scene_id must be a non-empty string")
+    if verdict.get("arm_scope") not in ALLOWED_ARM_SCOPES:
+        errors.append(f"arm_scope must be one of {sorted(ALLOWED_ARM_SCOPES)}")
+    if not isinstance(verdict.get("created_utc"), str) or len(verdict["created_utc"].strip()) < 10:
+        errors.append("created_utc must be a string with length >= 10")
+
     bundle_sha = verdict.get("input_bundle_sha256")
     if (
         not isinstance(bundle_sha, str)
-        or not HEX64_RE.match(bundle_sha)
+        or not HEX64_RE.fullmatch(bundle_sha)
         or bundle_sha != expected_bundle_sha256
     ):
         errors.append("input_bundle_sha256 mismatch or invalid")
 
-    if not isinstance(verdict.get("metric_registry_version"), str) or not verdict["metric_registry_version"].strip():
-        errors.append("metric_registry_version required")
+    reg_ver = verdict.get("metric_registry_version")
+    if not isinstance(reg_ver, str) or not SEMVER_RE.fullmatch(reg_ver):
+        errors.append("metric_registry_version must be semver (MAJOR.MINOR.PATCH)")
 
     defs = verdict.get("metric_definitions_used")
     if not isinstance(defs, list) or not defs or not all(isinstance(d, str) and d.strip() for d in defs):
@@ -223,11 +330,11 @@ def validate_verdict_doc(
         errors.append("known_answer_negative_controls_passed must be true")
 
     flaws = verdict.get("disqualifying_flaws")
-    if not isinstance(flaws, list):
-        errors.append("disqualifying_flaws must be a list")
+    if not isinstance(flaws, list) or not all(isinstance(f, str) for f in flaws):
+        errors.append("disqualifying_flaws must be a list of strings")
 
     commit_sha = verdict.get("grader_commit_sha")
-    if not isinstance(commit_sha, str) or not COMMIT_RE.match(commit_sha):
+    if not isinstance(commit_sha, str) or not COMMIT_RE.fullmatch(commit_sha):
         errors.append("grader_commit_sha must be a 7-40 char lowercase hex string")
 
     status = verdict.get("binding_status")
@@ -301,9 +408,12 @@ def main(argv: list[str] | None = None) -> int:
     run_imports = args.scan_imports or not (args.verify_lock or args.scan_imports)
 
     errors: list[str] = []
+    checked: list[str] = []
     if run_lock:
+        checked.append("lock")
         errors.extend(verify_lock(args.grader_root, args.lock_path))
     if run_imports:
+        checked.append("AST import firewall")
         errors.extend(scan_import_firewall(args.grader_root))
 
     if errors:
@@ -311,7 +421,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[C12-ENCLOSURE FAIL] {err}", file=sys.stderr)
         return 1
 
-    print("[C12-ENCLOSURE OK] lock and AST import firewall verified")
+    print(f"[C12-ENCLOSURE OK] {' and '.join(checked)} verified")
     return 0
 
 
