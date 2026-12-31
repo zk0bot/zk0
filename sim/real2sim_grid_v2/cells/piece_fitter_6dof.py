@@ -29,8 +29,9 @@ import torch
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(os.environ.get("ZK0_GRID_V2_ROOT", Path(__file__).resolve().parents[1]))
-ASSETS_DIR = Path("${ZK0_ASSETS_REPO:-assets_repo}/assets")
-STABLE_POSES_JSON = Path("${ZK0_ASSETS_REPO:-assets_repo}/knowledge/wegiel_stable_poses_v1.json")
+ASSETS_REPO = Path(os.environ.get("ZK0_ASSETS_REPO", str(ROOT / "assets_repo")))
+ASSETS_DIR = ASSETS_REPO / "assets"
+STABLE_POSES_JSON = ASSETS_REPO / "knowledge" / "wegiel_stable_poses_v1.json"
 
 SQ_M = 0.03010
 PIECE_TYPES = ["pawn", "rook", "knight", "bishop", "queen", "king"]
@@ -351,13 +352,9 @@ class MultiViewPieceFitter:
         }
         self._cam_remap_cache: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float]] = {}
 
-        # Optional DINOv2-small (Apache-2.0, local HF cache!) for fine piece-type visual verification
+        # Optional DINOv2-small hook reserved (lazy/no-op so GPU VRAM is not allocated unused)
         self.dino_model = None
         self.dino_proc = None
-        if self.use_dinov2:
-            from transformers import AutoImageProcessor, AutoModel
-            self.dino_proc = AutoImageProcessor.from_pretrained("facebook/dinov2-small", local_files_only=True)
-            self.dino_model = AutoModel.from_pretrained("facebook/dinov2-small", local_files_only=True).to(self.device).eval()
 
     def _prepare_cam(self, vname: str, cam_dict: dict[str, Any]):
         if vname in self._cam_remap_cache:

@@ -2,7 +2,7 @@
 """
 Local-Only Bump Tolerance & Online Camera/Board Self-Recovery Gate (Maintainer 2026-12-31 14:30 CT).
 
-Every Observe step calls `check_and_absorb_bumps(live_imgs, servo_q_rad, calib_path)`:
+Every Observe step calls `check_and_absorb_bumps(live_imgs, calib_path=...)`:
 1) Compares each static camera (TOP, SIDE, LOW_OPP) against its stored reference calibration
    via local Kornia LoFTR (Apache-2.0) static-scene matching + groove-masked rectified sym180
    board corners + stock SO-101 arm proprioception silhouette.
@@ -79,6 +79,8 @@ def _measure_camera_drift_and_saddles(
     T_ref = np.array(cam_dict["T_board_to_cam"], dtype=np.float64)
     H_b2ref = _project_board_homography(cam_dict)
 
+    if ref_bgr is None or live_bgr is None:
+        return {"ok": False, "reason": "Unreadable reference or live camera frame (None)", "n_loftr_inliers": 0}
     ref_gray = cv2.cvtColor(ref_bgr, cv2.COLOR_BGR2GRAY)
     live_gray = cv2.cvtColor(live_bgr, cv2.COLOR_BGR2GRAY)
 
@@ -185,11 +187,26 @@ def check_and_absorb_bumps(
         "block_reasons": [],
     }
 
-    for ck in ["top", "side", "low_opp"]:
-        if ck not in live_imgs or ck not in calib["cameras"]:
+    required_cams = ("top", "side", "low_opp")
+    for ck in required_cams:
+        if ck not in live_imgs or live_imgs[ck] is None:
+            report["cameras"][ck] = {"status": "STALE_MISSING_CAMERA", "ok": False, "reason": "Live frame missing or unreadable"}
+            report["allow_real_motion"] = False
+            report["block_reasons"].append(f"{ck}: live frame missing or unreadable")
+            continue
+        if ck not in calib.get("cameras", {}):
+            report["cameras"][ck] = {"status": "STALE_MISSING_CALIB", "ok": False, "reason": "Camera missing from calibration JSON"}
+            report["allow_real_motion"] = False
+            report["block_reasons"].append(f"{ck}: missing from calibration JSON")
             continue
         cdict = calib["cameras"][ck]
-        ref_bgr = cv2.imread(cdict["reference_frame"])
+        ref_path = cdict.get("reference_frame", "")
+        ref_bgr = cv2.imread(ref_path) if ref_path else None
+        if ref_bgr is None:
+            report["cameras"][ck] = {"status": "STALE_MISSING_REF_FRAME", "ok": False, "reason": f"Failed to read reference frame: {ref_path}"}
+            report["allow_real_motion"] = False
+            report["block_reasons"].append(f"{ck}: unreadable reference frame")
+            continue
         chk = _measure_camera_drift_and_saddles(ck, live_imgs[ck], ref_bgr, cdict, matcher, device)
         if not chk["ok"]:
             report["cameras"][ck] = {"status": "STALE_BLOCKED", **chk}
@@ -197,7 +214,11 @@ def check_and_absorb_bumps(
             report["block_reasons"].append(f"{ck}: {chk['reason']}")
             continue
 
-        stale = (chk["before_rms_px"] > drift_thresh_px) or (chk["loftr_disp_med_px"] > drift_thresh_px)
+        stale = (
+            (chk["before_rms_px"] > drift_thresh_px)
+            or (chk["before_med_px"] > drift_thresh_px)
+            or (chk["loftr_disp_med_px"] > drift_thresh_px)
+        )
         cam_entry = {
             "status": "OK",
             "n_loftr_inliers": chk["n_loftr_inliers"],
@@ -219,6 +240,16 @@ def check_and_absorb_bumps(
             n = len(chk["keys"])
             ho_idx = [i for i in range(n) if i % 4 == 3]
             tr_idx = [i for i in range(n) if i % 4 != 3]
+            if len(ho_idx) == 0 or len(tr_idx) < 4:
+                cam_entry["status"] = "STALE_INSUFFICIENT_HELDOUT_BLOCK"
+                cam_entry["after_heldout_rms_px"] = None
+                report["allow_real_motion"] = False
+                report["block_reasons"].append(f"{ck}: insufficient saddles for train/held-out split (n={n}, tr={len(tr_idx)}, ho={len(ho_idx)})")
+                BUMP_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+                with open(BUMP_LOG_PATH, "a") as bf:
+                    bf.write(json.dumps({"ts_utc": report["ts_utc"], "camera": ck, **cam_entry}) + "\n")
+                report["cameras"][ck] = cam_entry
+                continue
             # Exact planar IPPE solver picking the hemisphere matching T_old, then LM refinement!
             pos_old = np.linalg.inv(T_old)[:3, 3]
             n_sols, rvecs_i, tvecs_i, _ = cv2.solvePnPGeneric(
@@ -238,35 +269,42 @@ def check_and_absorb_bumps(
                     chk["op"][tr_idx], chk["ip"][tr_idx], K, dist,
                     best_ip[1].copy(), best_ip[2].copy(), useExtrinsicGuess=True, flags=cv2.SOLVEPNP_ITERATIVE
                 )
-                T_new = C1.pose_to_mat(rv.ravel(), tv.ravel())
-                err_tr = np.linalg.norm(C1.project_points(chk["op"][tr_idx], T_new, K, dist) - chk["ip"][tr_idx], axis=1)
-                err_ho = np.linalg.norm(C1.project_points(chk["op"][ho_idx], T_new, K, dist) - chk["ip"][ho_idx], axis=1)
-                ho_rms = float(np.sqrt(np.mean(err_ho ** 2)))
-                tr_rms = float(np.sqrt(np.mean(err_tr ** 2)))
-                pos_new = np.linalg.inv(T_new)[:3, 3]
-                delta_mm = float(np.linalg.norm(pos_new - pos_old) * 1000.0)
-                delta_deg = float(np.rad2deg(Rotation.from_matrix(T_new[:3, :3] @ T_old[:3, :3].T).magnitude()))
-
-                cam_entry.update({
-                    "after_rms_px": round(tr_rms, 3),
-                    "after_heldout_rms_px": round(ho_rms, 3),
-                    "delta_cam_pos_mm": round(delta_mm, 1),
-                    "delta_cam_rot_deg": round(delta_deg, 2),
-                })
-                if ho_rms <= drift_thresh_px:
-                    cam_entry["status"] = "RECOVERED_ONLINE"
-                    if write_updated_calib:
-                        calib["cameras"][ck]["T_board_to_cam"] = T_new.tolist()
-                        calib["cameras"][ck]["cam_pos_in_board_m"] = pos_new.tolist()
-                        calib["cameras"][ck]["board_heldout_rms_px"] = round(ho_rms, 3)
-                else:
-                    cam_entry["status"] = "STALE_REFIT_FAILED_BLOCK"
+                if not ok_ref:
+                    cam_entry["status"] = "STALE_PNP_REFINE_FAILED_BLOCK"
+                    cam_entry["after_heldout_rms_px"] = None
                     report["allow_real_motion"] = False
-                    report["block_reasons"].append(f"{ck}: online refit held-out RMS {ho_rms:.2f}px > {drift_thresh_px}px")
+                    report["block_reasons"].append(f"{ck}: cv2.solvePnP iterative refinement returned ok_ref=False")
+                else:
+                    T_new = C1.pose_to_mat(rv.ravel(), tv.ravel())
+                    err_tr = np.linalg.norm(C1.project_points(chk["op"][tr_idx], T_new, K, dist) - chk["ip"][tr_idx], axis=1)
+                    err_ho = np.linalg.norm(C1.project_points(chk["op"][ho_idx], T_new, K, dist) - chk["ip"][ho_idx], axis=1)
+                    ho_rms = float(np.sqrt(np.mean(err_ho ** 2)))
+                    tr_rms = float(np.sqrt(np.mean(err_tr ** 2)))
+                    pos_new = np.linalg.inv(T_new)[:3, 3]
+                    delta_mm = float(np.linalg.norm(pos_new - pos_old) * 1000.0)
+                    delta_deg = float(np.rad2deg(Rotation.from_matrix(T_new[:3, :3] @ T_old[:3, :3].T).magnitude()))
+
+                    cam_entry.update({
+                        "after_rms_px": round(tr_rms, 3),
+                        "after_heldout_rms_px": round(ho_rms, 3),
+                        "delta_cam_pos_mm": round(delta_mm, 1),
+                        "delta_cam_rot_deg": round(delta_deg, 2),
+                    })
+                    if math.isfinite(ho_rms) and ho_rms <= drift_thresh_px:
+                        cam_entry["status"] = "RECOVERED_ONLINE"
+                        if write_updated_calib:
+                            calib["cameras"][ck]["T_board_to_cam"] = T_new.tolist()
+                            calib["cameras"][ck]["cam_pos_in_board_m"] = pos_new.tolist()
+                            calib["cameras"][ck]["board_heldout_rms_px"] = round(ho_rms, 3)
+                    else:
+                        cam_entry["status"] = "STALE_REFIT_FAILED_BLOCK"
+                        report["allow_real_motion"] = False
+                        report["block_reasons"].append(f"{ck}: online refit held-out RMS {ho_rms:.2f}px > {drift_thresh_px}px")
             else:
                 cam_entry["status"] = "STALE_PNP_FAILED_BLOCK"
+                cam_entry["after_heldout_rms_px"] = None
                 report["allow_real_motion"] = False
-                report["block_reasons"].append(f"{ck}: solvePnPRansac failed during online refit")
+                report["block_reasons"].append(f"{ck}: solvePnPGeneric IPPE failed during online refit")
 
             # Log every bump event cleanly to bump_events.jsonl!
             BUMP_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -288,7 +326,12 @@ def check_and_absorb_bumps(
 def run_synthetic_bump_self_test(calib_path: Path):
     """Simulate a real physical camera bump on LOW_OPP (+5 deg roll + 35 px shift) and prove online recovery!"""
     calib = json.loads(calib_path.read_text())
-    live_imgs = {ck: cv2.imread(calib["cameras"][ck]["reference_frame"]) for ck in ["top", "side", "low_opp"]}
+    live_imgs = {}
+    for ck in ["top", "side", "low_opp"]:
+        im = cv2.imread(calib["cameras"][ck]["reference_frame"])
+        if im is None:
+            raise FileNotFoundError(f"Missing reference frame for {ck}: {calib['cameras'][ck]['reference_frame']}")
+        live_imgs[ck] = im
 
     # Synthesize a physically exact rigid camera knock on LOW_OPP:
     # Undistort with (K, dist), apply rigid 3D rotation R_bump in camera frame, then re-apply distortion!

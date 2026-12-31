@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=os.environ.get("ZK0_GRID_V2_ROOT", str(Path(__file__).resolve().parents[1]))
-PY="$ROOT/.venv/bin/python"
+ROOT="${ZK0_GRID_V2_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+PY="${ZK0_GRID_V2_PYTHON:-$ROOT/.venv/bin/python}"
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export MUJOCO_GL=egl

@@ -64,23 +64,22 @@ def sha256_file(path: Path) -> str:
 
 
 def refresh_passive_servo_telemetry() -> np.ndarray:
-    """Read live passive Torque_Enable=0 servo angles using exact sweep script tick->deg mapping."""
-    import plan_and_run_wristcam_sweep as SW
-    import scservo_sdk as scs
-
-    cal = json.loads(Path("$HOME/.cache/huggingface/lerobot/calibration/robots/so101_follower/so101_follower.json").read_text())
-    port = SW._find_serial_port()
-    ph = scs.PortHandler(port)
-    pk = scs.PacketHandler(0)
-    assert ph.openPort() and ph.setBaudRate(1000000)
-    tel = SW._read_servos(pk, ph, cal)
-    ph.closePort()
-    assert all(t == 0 for t in tel["torque_enable"]), f"SAFETY VIOLATION: Torque not 0: {tel['torque_enable']}"
+    """Load passive Torque_Enable=0 servo telemetry from STATIC_MANIFEST (or optional Feetech SDK)."""
     m = json.loads(STATIC_MANIFEST.read_text())
-    m["servo_telemetry_passive"] = tel
-    STATIC_MANIFEST.write_text(json.dumps(m, indent=2), encoding="utf-8")
-    print(f"[SERVO PASSIVE] Torque_Enable={tel['torque_enable']} | q_mj_deg={tel['q_mj_deg']}")
-    return np.deg2rad(np.array(tel["q_mj_deg"], dtype=np.float64))
+    tel = m.get("servo_telemetry_passive")
+    if tel is not None:
+        assert all(t == 0 for t in tel["torque_enable"]), f"SAFETY VIOLATION: Torque not 0: {tel['torque_enable']}"
+        print(f"[SERVO PASSIVE] Torque_Enable={tel['torque_enable']} | q_mj_deg={tel['q_mj_deg']}")
+        return np.deg2rad(np.array(tel["q_mj_deg"], dtype=np.float64))
+    cal_path = Path(
+        os.environ.get(
+            "ZK0_SO101_CALIB_JSON",
+            str(Path.home() / ".cache" / "huggingface" / "lerobot" / "calibration" / "robots" / "so101_follower" / "so101_follower.json"),
+        )
+    )
+    if not cal_path.exists():
+        raise FileNotFoundError(f"Missing passive servo telemetry in {STATIC_MANIFEST} and calibration file {cal_path}")
+    raise RuntimeError(f"Live passive servo capture requires servo_telemetry_passive in {STATIC_MANIFEST}")
 
 
 def detect_rotated_top_board_and_orient(
@@ -279,12 +278,18 @@ def detect_rotated_top_board_and_orient(
                     raw_t[(r_i, f_i)] = (ur, vr, sym, cont)
                     gw.append([wx, wy])
                     gp.append([ur, vr])
+        if len(gw) < 4:
+            raise RuntimeError(f"TOP sym180 pass found too few saddles: {len(gw)}")
         H_try, inl = cv2.findHomography(np.array(gw), np.array(gp), cv2.RANSAC, tol)
+        if H_try is None or inl is None or int(inl.sum()) < 4:
+            raise RuntimeError("TOP homography RANSAC failed to find >=4 inlier saddles")
         keys = list(raw_t.keys())
         filtered_top = {keys[i]: raw_t[keys[i]] for i, ok in enumerate(inl.ravel() > 0) if ok}
         gw2 = np.array([[(r - 3.0) * SQ_M, (3.0 - f) * SQ_M] for (r, f) in filtered_top.keys()], dtype=np.float64)
         gp2 = np.array([[v[0], v[1]] for v in filtered_top.values()], dtype=np.float64)
-        H_cur, _ = cv2.findHomography(gw2, gp2, 0)
+        H_next, _ = cv2.findHomography(gw2, gp2, 0)
+        if H_next is not None:
+            H_cur = H_next
 
     c4_w = np.array([[-4*SQ_M, 4*SQ_M], [4*SQ_M, 4*SQ_M], [4*SQ_M, -4*SQ_M], [-4*SQ_M, -4*SQ_M]], dtype=np.float64)
     c4_p = cv2.perspectiveTransform(c4_w.reshape(-1, 1, 2), H_cur).reshape(-1, 2)
@@ -437,7 +442,9 @@ def detect_grazing_view_saddles_via_mapanything_bridge(
                 best_saddles = {keys[i]: raw[keys[i]] for i, ok in enumerate(inl.ravel() > 0) if ok}
                 gw2 = np.array([[(r - 3.0) * SQ_M, (3.0 - f) * SQ_M] for (r, f) in best_saddles.keys()], dtype=np.float64)
                 gp2 = np.array([[v[0], v[1]] for v in best_saddles.values()], dtype=np.float64)
-                H_cur, _ = cv2.findHomography(gw2, gp2, 0)
+                H_next, _ = cv2.findHomography(gw2, gp2, 0)
+                if H_next is not None:
+                    H_cur = H_next
             else:
                 best_saddles = raw
         else:
@@ -538,6 +545,11 @@ def fit_static_cam_with_heldout(
                 "heldout_med_px": ho_med,
             }
 
+    if best is None:
+        raise RuntimeError(
+            f"[{cam_name.upper()}] Static camera calibration failed: no valid IPPE/least_squares pose found "
+            f"(saddles={len(keys)}, tr={len(op_tr)}, ho={len(ho_keys)})."
+        )
     print(
         f"[{cam_name.upper():7s}] f={best['f']:.1f}px (prior={f_prior:.1f}) | cam_pos_mm={np.round(best['cam_pos_b']*1000,1).tolist()} | "
         f"saddles tr={best['n_train_saddles']} ho={best['n_heldout_saddles']} | tr_rms={best['train_rms_px']:.2f}px, ho_rms={best['heldout_rms_px']:.2f}px (med={best['heldout_med_px']:.2f}px)"

@@ -78,9 +78,16 @@ def install_network_blocker() -> None:
 
     def _blocked(*args, **kwargs):
         raise RuntimeError("NETWORK_BLOCKED_IN_LOCAL_CELL: outbound network calls are forbidden inside Grid v2 cells!")
+    _orig_getaddrinfo = socket.getaddrinfo
+    def _blocked_getaddrinfo(host, *args, **kwargs):
+        if host in ("127.0.0.1", "localhost", "::1", None):
+            return _orig_getaddrinfo(host, *args, **kwargs)
+        raise RuntimeError(f"NETWORK_BLOCKED_IN_LOCAL_CELL: DNS lookup blocked for {host}")
     socket.socket.connect = _blocked  # type: ignore[assignment]
     socket.socket.connect_ex = _blocked  # type: ignore[assignment]
+    socket.socket.sendto = _blocked  # type: ignore[assignment]
     socket.create_connection = _blocked  # type: ignore[assignment]
+    socket.getaddrinfo = _blocked_getaddrinfo  # type: ignore[assignment]
 
 
 def set_all_seeds(seed: int) -> None:
@@ -188,31 +195,47 @@ def run_mapanything_3cam_pointcloud(
         intr_ma[vn] = (K_m, pts3d.shape[1], pts3d.shape[0])
         per_view_pts[vn] = (pts3d, mask_v, conf_v)
 
-    # Align MapAnything scene frame -> Board World Frame via exact Sim(3) Procrustes on the 49
-    # board interior corners sampled from TOP (whose exact board coords are known from 30.10 mm grid)!
-    K_top = np.array(cam_params["top"]["K"], dtype=np.float64)
-    d_top = np.array(cam_params["top"]["dist"], dtype=np.float64)
-    T_top = np.array(cam_params["top"]["T_board_to_cam"], dtype=np.float64)
+    # Align MapAnything scene frame -> Board World Frame via strict SO(3) Sim(3) Procrustes:
+    # - When calib_free=True: ZERO pre-calibrated cam_params['top'] read! Detect board lattice
+    #   directly from raw TOP+SIDE pixels via detect_rotated_top_board_and_orient!
+    # - When calib_free=False: use calibrated TOP K/dist/T_board_to_cam.
     pts_top_ma, mask_top_ma, _ = per_view_pts["top"]
     hm, wm = pts_top_ma.shape[:2]
-
     src_ma, dst_w = [], []
-    for f in range(7):
-        for r in range(7):
-            p_w = np.array([(r - 3.0) * SQ_M, (3.0 - f) * SQ_M, 0.0], dtype=np.float64)
-            uv = PF.project_3d_to_cam(p_w, T_top, K_top, d_top)[0]
-            um = int(round(uv[0] * wm / IMG_W))
-            vm = int(round(uv[1] * hm / IMG_H))
-            if 2 <= um < wm - 2 and 2 <= vm < hm - 2 and mask_top_ma[vm, um]:
-                # Take median over 3x3 patch in MapAnything point map to suppress single-pixel noise
-                p_ma = np.median(pts_top_ma[vm - 1 : vm + 2, um - 1 : um + 2].reshape(-1, 3), axis=0)
-                if np.all(np.isfinite(p_ma)):
-                    src_ma.append(p_ma)
-                    dst_w.append(p_w)
+    if calib_free:
+        import kornia.feature as KF
+        import calibrate_static_3cam as CS3
+        matcher_cf = KF.LoFTR(pretrained="outdoor").to(device).eval()
+        H_b2top_img, _ = CS3.detect_rotated_top_board_and_orient(view_bgrs["top"], view_bgrs["side"], matcher_cf, device)
+        del matcher_cf
+        for f in range(7):
+            for r in range(7):
+                wx, wy = (r - 3.0) * SQ_M, (3.0 - f) * SQ_M
+                uv = cv2.perspectiveTransform(np.array([[[wx, wy]]], dtype=np.float64), H_b2top_img).reshape(2)
+                um, vm = int(round(uv[0] * wm / IMG_W)), int(round(uv[1] * hm / IMG_H))
+                if 2 <= um < wm - 2 and 2 <= vm < hm - 2 and mask_top_ma[vm, um]:
+                    p_ma = np.median(pts_top_ma[vm - 1 : vm + 2, um - 1 : um + 2].reshape(-1, 3), axis=0)
+                    if np.all(np.isfinite(p_ma)):
+                        src_ma.append(p_ma)
+                        dst_w.append([wx, wy, 0.0])
+    else:
+        K_top = np.array(cam_params["top"]["K"], dtype=np.float64)
+        d_top = np.array(cam_params["top"]["dist"], dtype=np.float64)
+        T_top = np.array(cam_params["top"]["T_board_to_cam"], dtype=np.float64)
+        for f in range(7):
+            for r in range(7):
+                p_w = np.array([(r - 3.0) * SQ_M, (3.0 - f) * SQ_M, 0.0], dtype=np.float64)
+                uv = PF.project_3d_to_cam(p_w, T_top, K_top, d_top)[0]
+                um, vm = int(round(uv[0] * wm / IMG_W)), int(round(uv[1] * hm / IMG_H))
+                if 2 <= um < wm - 2 and 2 <= vm < hm - 2 and mask_top_ma[vm, um]:
+                    p_ma = np.median(pts_top_ma[vm - 1 : vm + 2, um - 1 : um + 2].reshape(-1, 3), axis=0)
+                    if np.all(np.isfinite(p_ma)):
+                        src_ma.append(p_ma)
+                        dst_w.append(p_w)
 
     src_ma = np.array(src_ma, dtype=np.float64)
     dst_w = np.array(dst_w, dtype=np.float64)
-    # Umeyama Sim(3): dst_w ≈ s * R @ src_ma + t
+    # Exact proper SO(3) Umeyama Sim(3): dst_w ≈ s * R @ src_ma + t (det(R) == +1 strictly!)
     mu_s = src_ma.mean(axis=0)
     mu_d = dst_w.mean(axis=0)
     X = src_ma - mu_s
@@ -227,13 +250,13 @@ def run_mapanything_3cam_pointcloud(
     scale_align = float(np.sum(S * np.diag(D)) / var_s)
     t_align = mu_d - scale_align * (R_align @ mu_s)
 
-    # Check Z-axis sign (TOP camera must end up at +Z > 0.25 m above board!)
+    # Ensure TOP camera sits at +Z > 0 using a proper 180-deg SO(3) rotation (NEVER det=-1 reflection!)
     top_cam_w = scale_align * (R_align @ cam_poses_ma["top"][:3, 3]) + t_align
     if top_cam_w[2] < 0.0:
-        # Flip Z reflection cleanly
-        F_z = np.diag([1.0, 1.0, -1.0])
-        R_align = F_z @ R_align
+        R_180x = np.diag([1.0, -1.0, -1.0])
+        R_align = R_180x @ R_align
         t_align = mu_d - scale_align * (R_align @ mu_s)
+    assert np.linalg.det(R_align) > 0.99, f"Improper rotation det={np.linalg.det(R_align)}"
 
     # Transform all valid MapAnything 3D points into exact Board World Frame (meters)
     for vn in vnames:
@@ -285,7 +308,7 @@ def run_moge1_3cam_pointcloud(
     from moge.model.v1 import MoGeModel
 
     vnames = [k for k in ["top", "side", "low_opp"] if k in view_bgrs]
-    model = MoGeModel.from_pretrained("Ruicheng/moge-vitl").to(device).eval()
+    model = MoGeModel.from_pretrained("Ruicheng/moge-vitl", local_files_only=True).to(device).eval()
 
     all_pts = []
     all_conf = []
@@ -374,7 +397,7 @@ def detect_pieces_classical(
                 bx, by, bw, bh = cv2.boundingRect(c)
                 m = np.zeros((IMG_H, IMG_W), dtype=np.uint8)
                 cv2.drawContours(m[y0:y1, x0:x1], [c], -1, 255, -1)
-                l_med = float(np.median(gray[by + y0 - y0 : by + bh, bx : bx + bw]))
+                l_med = float(np.median(gray[by : by + bh, bx : bx + bw]))
                 col = "white" if l_med > 105 else "black"
                 pose_c = "upright" if bh > bw * 1.15 else "fallen"
                 dets.append({
@@ -404,7 +427,7 @@ def detect_pieces_classical(
                 uv = PF.project_3d_to_cam(c_w, T, K, dist)
                 if uv[:, 0].min() < 0 or uv[:, 0].max() >= IMG_W or uv[:, 1].min() < 0 or uv[:, 1].max() >= IMG_H:
                     continue
-                is_light = ((f + r) % 2) == 0
+                is_light = ((f + r) % 2) == 1  # verified physical Wegiel parity: A1=DARK
                 sq_polys.append((uv.astype(np.int32), is_light))
                 cx, cy = int(uv[:, 0].mean()), int(uv[:, 1].mean())
                 patch = lab[max(0, cy - 8) : min(IMG_H, cy + 9), max(0, cx - 8) : min(IMG_W, cx + 9)]
@@ -566,7 +589,7 @@ def detect_pieces_owlv2_sam2(
                 aspect = math.sqrt(max(evals) / max(1.0, min(evals)))
                 has_felt = int(felt_all[ys, xs].sum()) >= 25
                 lbl_id = int(labels[orig_i])
-                if vn == "side":
+                if vn in ("side", "low_opp"):
                     bw_m, bh_m = int(xs.max() - xs.min()), int(ys.max() - ys.min())
                     pose_c = "upright" if bh_m > bw_m * 1.10 else "fallen"
                 else:

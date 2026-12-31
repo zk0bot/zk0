@@ -428,12 +428,16 @@ def detect_top_board_homography_zero_crutch(
         if len(good_w) < 10:
             raise RuntimeError(f"TOP sym180 pass {pass_idx} found too few clean saddles: {len(good_w)}")
         H_try, inl = cv2.findHomography(np.array(good_w), np.array(good_p), cv2.RANSAC, tol)
+        if H_try is None or inl is None or int(inl.sum()) < 4:
+            raise RuntimeError(f"TOP sym180 pass {pass_idx} homography RANSAC failed")
         inl = inl.ravel() > 0
         keys = list(saddles_top.keys())
         filtered_top = {keys[i]: saddles_top[keys[i]] for i, ok in enumerate(inl) if ok}
         gw = np.array([[(r - 3.0) * SQ_M, (3.0 - f) * SQ_M] for (r, f) in filtered_top.keys()], dtype=np.float64)
         gp = np.array([[v[0], v[1]] for v in filtered_top.values()], dtype=np.float64)
-        H_cur, _ = cv2.findHomography(gw, gp, 0)
+        H_next, _ = cv2.findHomography(gw, gp, 0)
+        if H_next is not None:
+            H_cur = H_next
 
     # Exact outer boundary check over ALL (dr, df) in {-1, 0, +1}^2:
     # A TRUE 8x8 interior saddle grid has:
@@ -503,13 +507,20 @@ def detect_top_board_homography_zero_crutch(
                     saddles_top[(r_idx, f_idx)] = (ur, vr, sym, cont)
                     good_w.append([wx, wy])
                     good_p.append([ur, vr])
-        H_try, inl = cv2.findHomography(np.array(good_w), np.array(good_p), cv2.RANSAC, 6.5)
+        if len(good_w) >= 4:
+            H_try, inl = cv2.findHomography(np.array(good_w), np.array(good_p), cv2.RANSAC, 6.5)
+        else:
+            H_try, inl = None, None
+        if H_try is None or inl is None or int(inl.sum()) < 4:
+            raise RuntimeError("TOP shift-corrected homography RANSAC failed")
         inl = inl.ravel() > 0
         keys = list(saddles_top.keys())
         filtered_top = {keys[i]: saddles_top[keys[i]] for i, ok in enumerate(inl) if ok}
         gw = np.array([[(r - 3.0) * SQ_M, (3.0 - f) * SQ_M] for (r, f) in filtered_top.keys()], dtype=np.float64)
         gp = np.array([[v[0], v[1]] for v in filtered_top.values()], dtype=np.float64)
-        H_cur, _ = cv2.findHomography(gw, gp, 0)
+        H_next, _ = cv2.findHomography(gw, gp, 0)
+        if H_next is not None:
+            H_cur = H_next
 
     # Print projected 4 board corners (A1, A8, H8, H1) for sanity
     c4_w = np.array([[-4*SQ_M, 4*SQ_M], [4*SQ_M, 4*SQ_M], [4*SQ_M, -4*SQ_M], [-4*SQ_M, -4*SQ_M]], dtype=np.float64)

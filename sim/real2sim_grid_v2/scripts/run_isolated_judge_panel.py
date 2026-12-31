@@ -100,14 +100,12 @@ def build_anonymized_sandbox(seed: int = 20261231) -> dict[str, str]:
         }
         (dst_c / "scene_state.json").write_text(json.dumps(st_scrub, indent=2), encoding="utf-8")
 
-        # Scrub provenance (keep only verifiable runtime facts, hide cell_id/CLI)
+        # Scrub provenance (omit wall_clock_s / peak_vram_mb to prevent candidate fingerprinting!)
         pr = json.loads((src_s / "run_provenance.json").read_text())
         pr_scrub = {
             "candidate_id": cand_id,
             "network_off_verified": pr.get("network_off_verified"),
             "frontier_api_calls": pr.get("frontier_api_calls"),
-            "wall_clock_s": pr.get("wall_clock_s"),
-            "peak_vram_mb": pr.get("peak_vram_mb"),
         }
         (dst_c / "run_provenance.json").write_text(json.dumps(pr_scrub, indent=2), encoding="utf-8")
 
@@ -169,35 +167,21 @@ Do NOT access any directory outside `{SANDBOX_DIR}` and `{work_dir}` (except `{V
 """
 
 
-def run_judge_seat(seat_id: str, cli_cmd: list[str], prompt: str, work_dir: Path) -> tuple[bool, float]:
-    work_dir.mkdir(parents=True, exist_ok=True)
-    log_path = work_dir / f"{seat_id}_stdout.log"
-    t0 = time.time()
-    print(f"[JUDGE {seat_id}] Launching: {' '.join(cli_cmd[:4])} ...")
-    proc = subprocess.run(
-        cli_cmd + [prompt],
-        cwd=str(work_dir),
-        capture_output=True,
-        text=True,
-        timeout=900,
-    )
-    dt = time.time() - t0
-    log_path.write_text(f"RC={proc.returncode}\n=== STDOUT ===\n{proc.stdout}\n=== STDERR ===\n{proc.stderr}\n", encoding="utf-8")
-    print(f"[JUDGE {seat_id}] Finished rc={proc.returncode} in {dt:.1f}s")
-    return proc.returncode == 0, dt
-
-
 def main():
     anon_map = build_anonymized_sandbox()
 
-    # Define 3 cross-family isolated frontier judge seats (Claude Opus 5.5 + Gemini Helium High + Claude Sonnet 5.5)
-    seats = [
-        ("judge_claude_opus", "claude-opus-5-5-high"),
-        ("judge_gemini_helium", "gemini-helium-high"),
-        ("judge_claude_sonnet", "claude-sonnet-5-5-high"),
-    ]
+    # Configurable judge models via ZK0_JUDGE_MODELS (comma-separated) for multi-family / quota-resilient runs
+    env_models = os.environ.get("ZK0_JUDGE_MODELS", "").strip()
+    if env_models:
+        seats = [(f"judge_seat_{i+1}", m.strip()) for i, m in enumerate(env_models.split(",")) if m.strip()]
+    else:
+        seats = [
+            ("judge_gemini_helium", "Gemini Helium (High)"),
+            ("judge_gemini_neon", "Gemini Neon (High)"),
+            ("judge_gemini_hydrogen", "Gemini Hydrogen (High)"),
+        ]
 
-    # Run all 3 isolated judge seats in parallel via Popen!
+    # Run all isolated judge seats in parallel via Popen!
     procs = []
     for seat_id, model_slug in seats:
         wdir = PANEL_DIR / seat_id
@@ -213,7 +197,6 @@ def main():
             os.environ.get("ZK0_JUDGE_CLI", "agy"),
             "--model", model_slug,
             "--mode", "auto",
-            "--dangerously-skip-permissions",
             "--disable-slash-commands",
             "--add-dir", str(SANDBOX_DIR),
             "--add-dir", str(wdir),

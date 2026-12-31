@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -205,15 +206,18 @@ def http_post_json(url: str, payload: dict[str, Any], timeout: int = 180) -> dic
 
 def run_glimmer_3t_ooda_episode(winning_cell: str, port: int = 8091) -> dict[str, Any]:
     """Start local offline llama-server on loopback 127.0.0.1 with Muse-Glimmer-1.5-30B-UD-Q4_K_XL and run 1 OODA cycle."""
-    if not LLAMA_SERVER.exists() or not GLIMMER_GGUF.exists():
+    srv_bin = shutil.which(str(LLAMA_SERVER)) or (str(LLAMA_SERVER) if LLAMA_SERVER.exists() else None)
+    if not srv_bin or not GLIMMER_GGUF.exists():
         raise FileNotFoundError(f"Missing llama-server ({LLAMA_SERVER}) or Glimmer GGUF ({GLIMMER_GGUF})")
 
     # Launch loopback-only offline llama-server on RTX 3090 CUDA (15.7 GB Q4_K_XL fits in 24 GB VRAM!)
-    cudart_dir = LLAMA_SERVER.parent.parent / "cudart-llama-b13844-bin-ubuntu-cuda-13.5-x64"
     srv_env = os.environ.copy()
-    srv_env["LD_LIBRARY_PATH"] = f"{cudart_dir}:{LLAMA_SERVER.parent}:{srv_env.get('LD_LIBRARY_PATH', '')}"
+    cudart_env = os.environ.get("ZK0_CUDART_DIR", "")
+    extra_ld = [p for p in [cudart_env, str(Path(srv_bin).parent)] if p and Path(p).exists()]
+    if extra_ld:
+        srv_env["LD_LIBRARY_PATH"] = ":".join(extra_ld + ([srv_env["LD_LIBRARY_PATH"]] if srv_env.get("LD_LIBRARY_PATH") else []))
     cmd = [
-        str(LLAMA_SERVER),
+        srv_bin,
         "-m", str(GLIMMER_GGUF),
         "--host", "127.0.0.1",
         "--port", str(port),

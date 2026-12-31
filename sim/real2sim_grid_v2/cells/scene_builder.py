@@ -30,8 +30,9 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(os.environ.get("ZK0_GRID_V2_ROOT", Path(__file__).resolve().parents[1]))
-ASSETS_DIR = Path("${ZK0_ASSETS_REPO:-assets_repo}/assets")
-STABLE_POSES_JSON = Path("${ZK0_ASSETS_REPO:-assets_repo}/knowledge/wegiel_stable_poses_v1.json")
+ASSETS_REPO = Path(os.environ.get("ZK0_ASSETS_REPO", str(ROOT / "assets_repo")))
+ASSETS_DIR = ASSETS_REPO / "assets"
+STABLE_POSES_JSON = ASSETS_REPO / "knowledge" / "wegiel_stable_poses_v1.json"
 STOCK_ARM_XML = ROOT / "arm_fork" / "so101-realistic-wristcam" / "model" / "so101_realistic.xml"
 
 SQ_M = 0.03010
@@ -327,15 +328,15 @@ def emit_two_tier_mujoco_scene(
         # Dark burned outer border frame & interior groove bed
         f'    <geom name="board_grooves_bed" type="box" pos="0 0 -0.00018" size="{board_w*0.5 + 0.0018:.5f} {board_w*0.5 + 0.0018:.5f} 0.00018" contype="0" conaffinity="0" rgba="0.05 0.03 0.02 1" group="2" />',
     ]
-    # 64 realistic Wegiel squares (real physical parity: A1=(f=0,r=0) is LIGHT!)
+    # 64 realistic Wegiel squares (VERIFIED physical parity: A1=(f=0,r=0) is DARK walnut!)
     sq_half = sq_m * 0.464
     for f in range(8):
         for r in range(8):
             cx = (r - 3.5) * sq_m
             cy = (3.5 - f) * sq_m
-            is_light = ((f + r) % 2) == 0
-            # Realistic Wegiel Royal 30 colors matching live bench albedo (NOT washed-out white!)
-            rgba = "0.70 0.56 0.40 1" if is_light else "0.18 0.08 0.04 1"
+            is_light = ((f + r) % 2) == 1
+            # Calibrated Wegiel Royal 30 albedo matching real bench wood
+            rgba = "0.58 0.48 0.35 1" if is_light else "0.22 0.09 0.06 1"
             board_lines.append(
                 f'    <geom name="sq_{chr(ord("A")+f)}{r+1}" type="box" pos="{cx:.5f} {cy:.5f} -0.00005" '
                 f'size="{sq_half:.5f} {sq_half:.5f} 0.00010" contype="0" conaffinity="0" rgba="{rgba}" group="2" />'
@@ -386,7 +387,7 @@ def emit_two_tier_mujoco_scene(
             f'    <body name="{pid}" pos="{px:.6f} {py:.6f} {pz:.6f}" quat="{qw:.6f} {qx:.6f} {qy:.6f} {qz:.6f}">\n'
             f'      <freejoint name="fj_{pid}" />\n'
             f'      <geom name="vis_{pid}" type="mesh" mesh="wegiel_{pt}_vis" rgba="{rgba}" contype="0" conaffinity="0" group="2" mass="0" />\n'
-            f'      <geom name="felt_{pid}" type="cylinder" pos="0 0 0.0005" size="{rad:.4f} 0.0005" rgba="0.10 0.36 0.22 1" contype="0" conaffinity="0" group="2" mass="0" />\n'
+            f'      <geom name="felt_{pid}" type="cylinder" pos="0 0 -0.00025" size="{rad:.4f} 0.00035" rgba="0.08 0.38 0.20 1" contype="0" conaffinity="0" group="2" mass="0" />\n'
             f'      <geom name="col_{pid}_base" type="mesh" mesh="wegiel_{pt}_base" mass="{mass*0.55:.5f}" friction="0.38 0.005 0.0001" group="3" contype="1" conaffinity="1" />\n'
             f'      <geom name="col_{pid}_waist" type="mesh" mesh="wegiel_{pt}_waist" mass="{mass*0.25:.5f}" friction="0.38 0.005 0.0001" group="3" contype="1" conaffinity="1" />\n'
             f'      <geom name="col_{pid}_head" type="mesh" mesh="wegiel_{pt}_head" mass="{mass*0.20:.5f}" friction="0.38 0.005 0.0001" group="3" contype="1" conaffinity="1" />\n'

@@ -28,8 +28,9 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(os.environ.get("ZK0_GRID_V2_ROOT", Path(__file__).resolve().parents[1]))
-ASSETS_DIR = Path("${ZK0_ASSETS_REPO:-assets_repo}/assets")
-STABLE_POSES_JSON = Path("${ZK0_ASSETS_REPO:-assets_repo}/knowledge/wegiel_stable_poses_v1.json")
+ASSETS_REPO = Path(os.environ.get("ZK0_ASSETS_REPO", str(ROOT / "assets_repo")))
+ASSETS_DIR = ASSETS_REPO / "assets"
+STABLE_POSES_JSON = ASSETS_REPO / "knowledge" / "wegiel_stable_poses_v1.json"
 DATASET_DIR = ROOT / "synth_rfdetr_dataset"
 MODEL_OUT_DIR = ROOT / "models" / "rfdetr_seg_wegiel_synth"
 ART_DIR = Path(os.environ.get("ZK0_GRID_V2_ART_DIR", str(ROOT / "artifacts")))
@@ -72,7 +73,7 @@ def build_base_synth_xml(n_slots: int = 32) -> str:
         for r in range(8):
             cx = (r - 3.5) * SQ_M
             cy = (3.5 - f) * SQ_M
-            is_light = ((f + r) % 2) == 0  # matches real Wegiel A1=LIGHT
+            is_light = ((f + r) % 2) == 1  # verified real Wegiel A1=DARK
             mat_cls = "sq_light" if is_light else "sq_dark"
             rgba = "0.74 0.59 0.42 1" if is_light else "0.21 0.09 0.05 1"
             board_geoms.append(

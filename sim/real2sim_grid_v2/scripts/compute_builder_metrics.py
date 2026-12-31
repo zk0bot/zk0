@@ -64,7 +64,7 @@ def extract_real_board_fg_masks(bgr: np.ndarray, cam_dict: dict[str, Any]) -> tu
             uv = project_3d(c_w, T, K, dist)
             if uv[:, 0].min() < 0 or uv[:, 0].max() >= IMG_W or uv[:, 1].min() < 0 or uv[:, 1].max() >= IMG_H:
                 continue
-            is_l = ((f + r) % 2) == 0
+            is_l = ((f + r) % 2) == 1  # verified real Wegiel parity: A1=DARK
             polys.append((uv.astype(np.int32), is_l))
             cx, cy = int(uv[:, 0].mean()), int(uv[:, 1].mean())
             patch = lab[max(0, cy - 8) : min(IMG_H, cy + 9), max(0, cx - 8) : min(IMG_W, cx + 9)]
@@ -169,6 +169,8 @@ def evaluate_all():
             pm_top = cv2.imread(str(rdir / "mask_pieces_top.png"), cv2.IMREAD_GRAYSCALE)
             pm_side = cv2.imread(str(rdir / "mask_pieces_side.png"), cv2.IMREAD_GRAYSCALE)
             pm_low = cv2.imread(str(rdir / "mask_pieces_low_opp.png"), cv2.IMREAD_GRAYSCALE)
+            if pm_top is None:
+                continue
 
             # TOP overall + Light / Dark strata IoU & edge Chamfer
             iou_top, edge_top = mask_iou_and_edge_chamfer(pm_top, fg_top, roi_top)
