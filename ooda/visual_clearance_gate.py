@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Task-Agnostic Hybrid 2D-Fast-Path + Doubt-Threshold -> 3D Spatial Visual Clearance Gate.
 
+Scope: SO-101 only, TX-101 parity owed.
+
 Implements the unanimous 3-seat blind expert panel specification:
   1. Two-Scale 1:1 Native Cropping (`crop_native_workspace_roi` with adjusted `K_crop`,
      `crop_native_target_window` 560x560 native 1:1 — zero whole-room downscaling).
@@ -18,7 +20,7 @@ Implements the unanimous 3-seat blind expert panel specification:
 
 TOOL_SELECTION_WAIVER: Pure geometric FK-corridor projection, 4-law physics invariant verifier,
 and dual-camera pixel-change occlusion check (paired with Apache-2.0 SAM 2.1 + DA3/MapAnything-Apache
-in `tools/spatial_3d_worker.py` — never replaces SOTA segmentation/3D lifting).
+in `ooda/spatial_3d_worker.py` — never replaces SOTA segmentation/3D lifting).
 """
 
 from __future__ import annotations
@@ -148,6 +150,11 @@ def verify_detector_self_consistency(
     gap_px = float(det.get("gap_px", ru - lu))
     mid_u, mid_v = float(det["midpoint_uv"][0]), float(det["midpoint_uv"][1])
 
+    if not all(math.isfinite(x) for x in (lu, lv, ru, rv, gap_px, mid_u, mid_v, float(expected_gap_px))):
+        return {"ok": False, "reasons": ["LAW1_NON_FINITE_DETECTOR_OUTPUT"]}
+    if ru <= lu or gap_px <= 0.0:
+        return {"ok": False, "reasons": [f"LAW1_INVALID_JAW_ORDER_OR_GAP:lu={lu:.1f},ru={ru:.1f},gap={gap_px:.1f}"]}
+
     # Law 1: Known-Size Check (encoder + CAD expected gap vs observed pixel gap)
     if expected_gap_px <= 1.0:
         reasons.append(f"invalid_expected_gap_px:{expected_gap_px}")
@@ -206,8 +213,15 @@ def verify_multiview_consistency_and_progress(
     reasons: list[str] = []
     requires_recalibration = False
 
+    def _finite_xy(pt: tuple[float, float] | None) -> bool:
+        return pt is not None and math.isfinite(float(pt[0])) and math.isfinite(float(pt[1]))
+
+    for label, pt in (("p_top_xy_m", p_top_xy_m), ("p_side_xy_m", p_side_xy_m), ("p_fk_xy_m", p_fk_xy_m)):
+        if pt is not None and not _finite_xy(pt):
+            reasons.append(f"LAW3_NON_FINITE_COORD:{label}")
+
     mv_err_mm = None
-    if p_top_xy_m is not None and p_side_xy_m is not None:
+    if _finite_xy(p_top_xy_m) and _finite_xy(p_side_xy_m):
         mv_err_mm = math.hypot(
             float(p_top_xy_m[0]) - float(p_side_xy_m[0]),
             float(p_top_xy_m[1]) - float(p_side_xy_m[1]),
@@ -216,29 +230,37 @@ def verify_multiview_consistency_and_progress(
             reasons.append(f"LAW3_MULTIVIEW_DISAGREE:{mv_err_mm:.2f}mm>{max_multiview_err_mm:.1f}mm")
 
     fk_gap_mm = None
-    if p_fk_xy_m is not None and (p_top_xy_m is not None or p_side_xy_m is not None):
-        p_vis = p_top_xy_m if p_top_xy_m is not None else p_side_xy_m
-        fk_gap_mm = math.hypot(
-            float(p_vis[0]) - float(p_fk_xy_m[0]),
-            float(p_vis[1]) - float(p_fk_xy_m[1]),
-        ) * 1000.0
-        if fk_gap_mm > recalib_trigger_mm:
-            requires_recalibration = True
-            reasons.append(
-                f"LAW3_REALITY_GAP_RECALIB:||p_vis-p_fk||={fk_gap_mm:.2f}mm>{recalib_trigger_mm:.1f}mm"
-            )
+    if _finite_xy(p_fk_xy_m):
+        gaps: list[tuple[str, float]] = []
+        for cam_name, p_vis in (("top", p_top_xy_m), ("side", p_side_xy_m)):
+            if _finite_xy(p_vis):
+                g = math.hypot(
+                    float(p_vis[0]) - float(p_fk_xy_m[0]),
+                    float(p_vis[1]) - float(p_fk_xy_m[1]),
+                ) * 1000.0
+                gaps.append((cam_name, g))
+        if gaps:
+            worst_cam, fk_gap_mm = max(gaps, key=lambda x: x[1])
+            if fk_gap_mm > recalib_trigger_mm:
+                requires_recalibration = True
+                reasons.append(
+                    f"LAW3_REALITY_GAP_RECALIB({worst_cam}):||p_vis-p_fk||={fk_gap_mm:.2f}mm>{recalib_trigger_mm:.1f}mm"
+                )
 
     progress_ratio = None
-    if prev_err_mm is not None and cur_err_mm is not None and prev_err_mm > 1.0:
-        progress_ratio = float(cur_err_mm) / float(prev_err_mm)
-        if progress_ratio > max_progress_ratio:
-            reasons.append(
-                f"LAW4_STRICT_PROGRESS_STALL:e_k/e_{{k-1}}={progress_ratio:.2f}>{max_progress_ratio:.2f}"
-            )
+    if prev_err_mm is not None and cur_err_mm is not None:
+        if not (math.isfinite(float(prev_err_mm)) and math.isfinite(float(cur_err_mm))):
+            reasons.append("LAW4_NON_FINITE_PROGRESS_ERR")
+        elif float(prev_err_mm) > 1.0:
+            progress_ratio = float(cur_err_mm) / float(prev_err_mm)
+            if progress_ratio > max_progress_ratio:
+                reasons.append(
+                    f"LAW4_STRICT_PROGRESS_STALL:e_k/e_{{k-1}}={progress_ratio:.2f}>{max_progress_ratio:.2f}"
+                )
 
-    if cumulative_trim_mm > max_cumulative_trim_mm:
+    if not math.isfinite(float(cumulative_trim_mm)) or float(cumulative_trim_mm) > max_cumulative_trim_mm:
         reasons.append(
-            f"LAW4_CUMULATIVE_TRIM_EXCEEDED:{cumulative_trim_mm:.1f}mm>{max_cumulative_trim_mm:.1f}mm"
+            f"LAW4_CUMULATIVE_TRIM_EXCEEDED:{cumulative_trim_mm}mm>{max_cumulative_trim_mm:.1f}mm"
         )
 
     return {
@@ -259,6 +281,7 @@ def _corridor_non_target_intrusion(
     jaw_uv: tuple[float, float],
     target_uv: tuple[float, float],
     box_half_w: int = 16,
+    box_h_up: int = 10,
     box_h_down: int = 62,
     target_excl_r: int = 20,
     sat_or_edge_thresh: float = 0.22,
@@ -273,8 +296,8 @@ def _corridor_non_target_intrusion(
     tu, tv = float(target_uv[0]), float(target_uv[1])
     x0 = max(0, ju - box_half_w)
     x1 = min(w, ju + box_half_w + 1)
-    y0 = max(0, jv - 10)
-    y1 = min(h, jv + box_h_down)
+    y0 = max(0, jv - int(box_h_up))
+    y1 = min(h, jv + int(box_h_down))
     if x1 <= x0 or y1 <= y0:
         return 1.0
     patch = base_bgr[y0:y1, x0:x1]
@@ -363,10 +386,10 @@ def evaluate_dual_cam_non_target_clearance(
     if side_intr > max_corridor_intrusion:
         reasons.append(f"SIDE_NON_TARGET_INTRUSION:score={side_intr:.3f}>{max_corridor_intrusion:.2f}")
 
-    # Non-target corridor check on TOP ring around target
+    # Non-target corridor check on symmetric TOP ring around target
     top_intr = _corridor_non_target_intrusion(
         base_top_bgr, (float(ttu), float(ttv)), (float(ttu), float(ttv)),
-        box_half_w=46, box_h_down=46, target_excl_r=22,
+        box_half_w=46, box_h_up=46, box_h_down=46, target_excl_r=22,
     )
     if top_intr > max_corridor_intrusion:
         reasons.append(f"TOP_NON_TARGET_CLUTTER:score={top_intr:.3f}>{max_corridor_intrusion:.2f}")
@@ -485,7 +508,21 @@ def evaluate_hybrid_2d_3d_gate(
             requires_recalibration=False,
         )
 
-    v3 = evaluator_3d_fn()
+    try:
+        v3 = evaluator_3d_fn()
+    except Exception as exc:
+        doubt_reasons.append(f"3D_EVALUATOR_EXCEPTION_FAIL_CLOSED:{type(exc).__name__}:{exc}")
+        return HybridGateDecision(
+            ok=False,
+            route="HALT_FIRST_RESPONDER",
+            motion_policy="HOLD_0_DPS_HALT",
+            recommended_speed_deg_s=0.0,
+            doubt_triggered=True,
+            doubt_reasons=doubt_reasons,
+            verdict_2d=verdict_2d.to_dict(),
+            verdict_3d=None,
+            requires_recalibration=False,
+        )
 
     # Fail-closed if 3D worker failed, timed out, low-conf, or vetoed
     if not v3.ok:
@@ -502,10 +539,12 @@ def evaluate_hybrid_2d_3d_gate(
             requires_recalibration=False,
         )
 
-    # Seat 3 10 mm demotion enforcement: VETO_ONLY 3D can NEVER override a 2D failure or VLM veto!
+    # Seat 3 10 mm demotion enforcement: VETO_ONLY 3D can NEVER grant clearance on ANY
+    # mandatory 3D escalation (descent <= z_safe, unhashed scene, clutter, or Law 3-4 failure)!
     has_vlm_veto = any(r.startswith("VLM_VETO:") for r in doubt_reasons)
-    if has_vlm_veto or (v3.mode == "VETO_ONLY" and not verdict_2d.ok):
-        doubt_reasons.append("VETO_ONLY_CANNOT_OVERRIDE_2D_OR_VLM_ABORT")
+    multiview_failed = multiview_check is not None and not multiview_check.get("ok", True)
+    if has_vlm_veto or v3.mode != "METRIC_CERTIFIED":
+        doubt_reasons.append("VETO_ONLY_OR_VLM_VETO_CANNOT_GRANT_3D_CLEARANCE")
         return HybridGateDecision(
             ok=False,
             route="HALT_FIRST_RESPONDER",
@@ -518,9 +557,9 @@ def evaluate_hybrid_2d_3d_gate(
             requires_recalibration=False,
         )
 
-    # Even when METRIC_CERTIFIED, 2D hard failures (collision/occlusion/law fail) cannot be bypassed silently
-    if not verdict_2d.ok:
-        doubt_reasons.append("UNANIMOUS_AND_REQUIRED:2D_HARD_FAIL_BLOCKS_DESCENT")
+    # Even when METRIC_CERTIFIED, 2D hard failures or Law 3-4 multiview/progress failures cannot be bypassed
+    if (not verdict_2d.ok) or multiview_failed:
+        doubt_reasons.append("UNANIMOUS_AND_REQUIRED:2D_OR_MULTIVIEW_HARD_FAIL_BLOCKS_DESCENT")
         return HybridGateDecision(
             ok=False,
             route="HALT_FIRST_RESPONDER",
@@ -595,7 +634,7 @@ def parse_vlm_safety_veto(raw: str | dict[str, Any] | None) -> dict[str, Any]:
 
     if verdict != "NO_VETO":
         return {"allow": False, "verdict": "VETO", "reason": reason or f"vlm_verdict={verdict or 'MISSING'}"}
-    if not isinstance(conf, (int, float)) or not math.isfinite(float(conf)) or float(conf) < 0.80:
+    if isinstance(conf, bool) or not isinstance(conf, (int, float)) or not math.isfinite(float(conf)) or float(conf) < 0.80:
         return {"allow": False, "verdict": "VETO", "reason": f"vlm_low_confidence:{conf}"}
     if risk is not False:
         return {"allow": False, "verdict": "VETO", "reason": f"vlm_collision_risk:{risk}"}
@@ -635,6 +674,16 @@ def render_dual_cam_clearance_proof(
     s_crop, _, _ = crop_native_target_window(s_vis, (tu, tv), window_px=560)
     t_crop, _, _ = crop_native_target_window(t_vis, (ttu, ttv), window_px=560)
 
+    def _fit_560(im: np.ndarray) -> np.ndarray:
+        ch, cw = im.shape[:2]
+        if ch == 560 and cw == 560:
+            return im
+        slot = np.full((560, 560, 3), 16, dtype=np.uint8)
+        hh, ww = min(560, ch), min(560, cw)
+        y_off, x_off = (560 - hh) // 2, (560 - ww) // 2
+        slot[y_off : y_off + hh, x_off : x_off + ww] = im[:hh, :ww]
+        return slot
+
     canvas = np.full((640, 1140, 3), 16, dtype=np.uint8)
     cv2.rectangle(canvas, (0, 0), (1140, 74), (10, 14, 20), -1)
     route_txt = hybrid.route if hybrid is not None else verdict.verdict
@@ -645,8 +694,8 @@ def render_dual_cam_clearance_proof(
         f"2D margin={verdict.min_2d_margin_px}px | TOP occ={verdict.top_occ_frac:.2f} | {reason_txt or 'CLEAR'}",
         (14, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (220, 235, 255), 1, cv2.LINE_AA,
     )
-    canvas[76:636, 8:568] = s_crop
-    canvas[76:636, 572:1132] = t_crop
+    canvas[76:636, 8:568] = _fit_560(s_crop)
+    canvas[76:636, 572:1132] = _fit_560(t_crop)
     cv2.putText(canvas, "SIDE 1:1 (560px)", (18, 102), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 160), 2, cv2.LINE_AA)
     cv2.putText(canvas, "TOP 1:1 (560px)", (582, 102), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 160), 2, cv2.LINE_AA)
     out = pathlib.Path(out_path)

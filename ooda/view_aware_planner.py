@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Task-Agnostic View-Aware Occlusion & Re-Observation Module (Zero New Sensors).
 
+Scope: SO-101 only, TX-101 parity owed.
+
 Implements the founder's 2026-12-30 directive (no wrist camera, no extra hardware):
 solves final-50 mm self-occlusion generically across any manipulation task via:
 
@@ -40,7 +42,11 @@ class CameraViewStatus:
 
     @property
     def visibility_score(self) -> float:
-        return round(0.6 * max(0.0, min(1.0, self.target_visible_frac)) + 0.4 * max(0.0, min(1.0, self.corridor_visible_frac)), 4)
+        tv = float(self.target_visible_frac)
+        cv = float(self.corridor_visible_frac)
+        if not (math.isfinite(tv) and math.isfinite(cv)):
+            return 0.0
+        return round(0.6 * max(0.0, min(1.0, tv)) + 0.4 * max(0.0, min(1.0, cv)), 4)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -97,8 +103,12 @@ def score_approach_visibility(
 
     cam_scores: dict[str, float] = {}
     for cid, t_vis in candidate.per_cam_target_vis.items():
-        c_vis = float(candidate.per_cam_corridor_vis.get(cid, t_vis))
-        cam_scores[cid] = 0.6 * max(0.0, min(1.0, float(t_vis))) + 0.4 * max(0.0, min(1.0, c_vis))
+        tv = float(t_vis)
+        cv = float(candidate.per_cam_corridor_vis.get(cid, tv))
+        if not (math.isfinite(tv) and math.isfinite(cv)):
+            cam_scores[cid] = 0.0
+        else:
+            cam_scores[cid] = 0.6 * max(0.0, min(1.0, tv)) + 0.4 * max(0.0, min(1.0, cv))
 
     best_cam = max(cam_scores, key=lambda k: cam_scores[k])
     best_vis = float(cam_scores[best_cam])
@@ -180,14 +190,29 @@ def fuse_best_visible_view(
     ]
 
     if len(usable) >= 2:
-        # Check cross-camera agreement when both provide XY estimates
+        # Check cross-camera agreement across ALL camera pairs (and reject NaN/inf coordinates!)
         pts = [v for v in usable if v.estimated_xy_m is not None]
+        for v in pts:
+            if not (math.isfinite(float(v.estimated_xy_m[0])) and math.isfinite(float(v.estimated_xy_m[1]))):
+                return ViewFusionDecision(
+                    ok=False,
+                    action="RETRACT_AND_REOBSERVE" if reobserve_attempts_used < MAX_REOBSERVE_ATTEMPTS else "FAIL_CLOSED_OCCLUDED",
+                    active_cameras=[u.camera_id for u in usable],
+                    fused_xy_m=None,
+                    best_visibility=max(u.visibility_score for u in usable),
+                    reason=f"non_finite_xy_estimate_from_{v.camera_id}",
+                )
         if len(pts) >= 2:
-            d_mm = math.hypot(
-                pts[0].estimated_xy_m[0] - pts[1].estimated_xy_m[0],
-                pts[0].estimated_xy_m[1] - pts[1].estimated_xy_m[1],
-            ) * 1000.0
-            if d_mm > max_cam_disagreement_mm:
+            max_pair_d_mm = 0.0
+            for i in range(len(pts)):
+                for j in range(i + 1, len(pts)):
+                    d_ij = math.hypot(
+                        float(pts[i].estimated_xy_m[0]) - float(pts[j].estimated_xy_m[0]),
+                        float(pts[i].estimated_xy_m[1]) - float(pts[j].estimated_xy_m[1]),
+                    ) * 1000.0
+                    if not math.isfinite(d_ij) or d_ij > max_pair_d_mm:
+                        max_pair_d_mm = d_ij
+            if not math.isfinite(max_pair_d_mm) or max_pair_d_mm > max_cam_disagreement_mm:
                 if reobserve_attempts_used < MAX_REOBSERVE_ATTEMPTS:
                     return ViewFusionDecision(
                         ok=False,
@@ -195,7 +220,7 @@ def fuse_best_visible_view(
                         active_cameras=[v.camera_id for v in usable],
                         fused_xy_m=None,
                         best_visibility=max(v.visibility_score for v in usable),
-                        reason=f"multiview_disagree={d_mm:.1f}mm>{max_cam_disagreement_mm:.1f}mm->reobserve_clean",
+                        reason=f"multiview_disagree={max_pair_d_mm:.1f}mm>{max_cam_disagreement_mm:.1f}mm->reobserve_clean",
                     )
                 return ViewFusionDecision(
                     ok=False,
@@ -203,11 +228,11 @@ def fuse_best_visible_view(
                     active_cameras=[v.camera_id for v in usable],
                     fused_xy_m=None,
                     best_visibility=max(v.visibility_score for v in usable),
-                    reason=f"multiview_disagree_persisted={d_mm:.1f}mm",
+                    reason=f"multiview_disagree_persisted={max_pair_d_mm:.1f}mm",
                 )
             w_sum = sum(v.visibility_score for v in pts)
-            fx = sum(v.visibility_score * v.estimated_xy_m[0] for v in pts) / w_sum
-            fy = sum(v.visibility_score * v.estimated_xy_m[1] for v in pts) / w_sum
+            fx = sum(v.visibility_score * float(v.estimated_xy_m[0]) for v in pts) / w_sum
+            fy = sum(v.visibility_score * float(v.estimated_xy_m[1]) for v in pts) / w_sum
             fused = (round(fx, 5), round(fy, 5))
         else:
             fused = usable[0].estimated_xy_m

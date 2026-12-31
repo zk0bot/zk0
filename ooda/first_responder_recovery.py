@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Task-Agnostic 5-Stage First Responder Crash-Recovery Protocol & Safe Hover Formula.
 
+Scope: SO-101 only, TX-101 parity owed (TX-101 profile is SIM_SCREENING_ONLY).
+
 Implements the panel-approved, embodiment-agnostic crash-response protocol for SO-101
 and TX-101 (never naively retracting +Z, never blindly parking while stuck/snagged):
 
@@ -19,7 +21,9 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import json
+import math
 import pathlib
+import re
 from typing import Any, Callable
 
 import numpy as np
@@ -143,7 +147,10 @@ class ContactFrame:
 
     @property
     def max_temp_c(self) -> float:
-        return float(max(self.temperature_c)) if self.temperature_c else 0.0
+        """Fail-closed max servo temperature: missing or non-finite telemetry returns +inf."""
+        if not self.temperature_c or not all(math.isfinite(float(v)) for v in self.temperature_c):
+            return float("inf")
+        return float(max(self.temperature_c))
 
     @classmethod
     def from_telemetry(
@@ -152,11 +159,12 @@ class ContactFrame:
         tactile_pressure_kpa: list[float] | tuple[float, ...] | None = None,
         piezo_slip_mv: list[float] | tuple[float, ...] | None = None,
     ) -> "ContactFrame":
-        def _t(key: str) -> tuple[float, ...]:
+        def _t(key: str, fail_empty_if_missing: bool = False) -> tuple[float, ...]:
             arr = tm.get(key)
             if arr is None:
-                return tuple(0.0 for _ in range(6))
-            return tuple(round(float(v), 3) for v in np.asarray(arr, dtype=np.float64).reshape(-1))
+                return () if fail_empty_if_missing else tuple(0.0 for _ in range(6))
+            vals = [float(v) for v in np.asarray(arr, dtype=np.float64).reshape(-1)]
+            return tuple(round(v, 3) if math.isfinite(v) else float("nan") for v in vals)
 
         return cls(
             timestamp_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -164,7 +172,7 @@ class ContactFrame:
             current_ma=_t("current"),
             effort_pct=_t("effort"),
             tracking_error_deg=_t("tracking_error"),
-            temperature_c=_t("temperature"),
+            temperature_c=_t("temperature", fail_empty_if_missing=True),
             voltage_v=_t("voltage"),
             tactile_pressure_kpa=None if tactile_pressure_kpa is None else tuple(float(v) for v in tactile_pressure_kpa),
             piezo_slip_mv=None if piezo_slip_mv is None else tuple(float(v) for v in piezo_slip_mv),
@@ -182,10 +190,13 @@ def compute_safe_hover_z(
     """Scene-derived safe hover altitude `z_safe` above all nearby obstacles.
 
     z_safe = max_nearby_obstacle_z + jaw_drop + droop_p95 + pose_sigma + clear_margin
-    Never drops below `min_floor_z_m` (replaces hardcoded 0.036 m grazing altitudes).
+    Never drops below `min_floor_z_m`; raises ValueError on any NaN/inf or negative inputs.
     """
-    if max_nearby_obstacle_z_m < 0.0:
-        raise ValueError(f"max_nearby_obstacle_z_m must be >= 0, got {max_nearby_obstacle_z_m}")
+    params = (max_nearby_obstacle_z_m, jaw_drop_m, droop_p95_m, pose_sigma_m, clear_margin_m, min_floor_z_m)
+    if not all(not isinstance(v, bool) and math.isfinite(float(v)) for v in params):
+        raise ValueError(f"compute_safe_hover_z requires finite numeric inputs, got {params}")
+    if float(max_nearby_obstacle_z_m) < 0.0 or float(min_floor_z_m) < 0.0:
+        raise ValueError(f"max_nearby_obstacle_z_m and min_floor_z_m must be >= 0, got {max_nearby_obstacle_z_m}, {min_floor_z_m}")
     z_calc = (
         float(max_nearby_obstacle_z_m)
         + max(0.0, float(jaw_drop_m))
@@ -350,9 +361,21 @@ class FirstResponderRecovery:
             recovered = True
             abort_reason = ""
             for idx, step in enumerate(steps):
-                if float(step.get("delta_mm", 0.0)) > MAX_MICRO_STEP_MM or float(step.get("delta_deg", 0.0)) > MAX_MICRO_STEP_DEG:
+                raw_dm = step.get("delta_mm", 0.0)
+                raw_dd = step.get("delta_deg", 0.0)
+                try:
+                    dm = float("nan") if isinstance(raw_dm, bool) else float(raw_dm)
+                    dd = float("nan") if isinstance(raw_dd, bool) else float(raw_dd)
+                except Exception:
+                    dm, dd = float("nan"), float("nan")
+                if (
+                    not math.isfinite(dm)
+                    or not math.isfinite(dd)
+                    or abs(dm) > MAX_MICRO_STEP_MM
+                    or abs(dd) > MAX_MICRO_STEP_DEG
+                ):
                     recovered = False
-                    abort_reason = f"micro-step {idx} exceeded bounded cap ({MAX_MICRO_STEP_MM}mm/{MAX_MICRO_STEP_DEG}deg)"
+                    abort_reason = f"micro-step {idx} non-finite or exceeded bounded cap ({MAX_MICRO_STEP_MM}mm/{MAX_MICRO_STEP_DEG}deg): dm={dm}, dd={dd}"
                     break
                 res = self._micro_step_fn(step)
                 micro_steps_log.append({"step_idx": idx, "step": step, "result": res})
@@ -389,7 +412,8 @@ class FirstResponderRecovery:
         self.stage_history.append("STAGE_4_ESCALATE_HUMAN_SUPERVISOR")
         ts_tag = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
         self.incidents_dir.mkdir(parents=True, exist_ok=True)
-        card_path = self.incidents_dir / f"incident_{anomaly_type.lower()}_{ts_tag}.json"
+        safe_slug = re.sub(r"[^a-z0-9_-]+", "_", str(anomaly_type).lower()).strip("_")[:64] or "unknown"
+        card_path = self.incidents_dir / f"incident_{safe_slug}_{ts_tag}.json"
         incident_card: dict[str, Any] = {
             "schema": "zk0-first-responder-incident-card-v1",
             "created_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),

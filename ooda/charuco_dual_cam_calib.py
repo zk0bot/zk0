@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Zero-Contact Dual-Camera ChArUco Pinhole Calibration & 3D Stereo Triangulation Verifier.
 
-Prerequisite for unlocking `spatial_3d_worker.py` from `VETO_ONLY` to `METRIC_CERTIFIED`
-(requires pinhole RMS < 1.5 px and held-out 3D triangulation error <= 10.0 mm).
+Scope: SO-101 only, TX-101 parity owed.
 
-Operates strictly at `Torque_Enable = 0` (human moves printed ChArUco sheet across >= 8
+Prerequisite for unlocking `ooda/spatial_3d_worker.py` from `VETO_ONLY` to `METRIC_CERTIFIED`
+(requires pinhole RMS <= 1.5 px, stereo RMS <= 1.5 px, >= 4 train + >= 2 held-out stereo pairs,
+rigid-3D Kabsch/Procrustes RMS <= 10.0 mm, max corner error <= 15.0 mm, positive cheirality,
+and valid baseline).
+
+Operates strictly at `Torque_Enable = 0` (human moves printed ChArUco sheet across >= 12
 poses in front of TOP and SIDE cameras; zero robot motion).
 
 Usage:
-  python tools/charuco_dual_cam_calib.py --generate-board calib/charuco_7x5_a4.png
+  python ooda/charuco_dual_cam_calib.py --generate-board calib/charuco_7x5_a4.png
 """
 
 from __future__ import annotations
@@ -16,6 +20,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import pathlib
 from typing import Any
 
@@ -29,6 +34,11 @@ DEFAULT_MARKER_LEN_M = 0.022  # 22 mm ArUco markers
 DEFAULT_DICT_ID = cv2.aruco.DICT_4X4_50
 MAX_PINHOLE_RMS_PX = 1.5
 MAX_TRIANG_ERR_MM = 10.0
+MAX_TRIANG_MAX_ERR_MM = 15.0
+MIN_STEREO_BASELINE_M = 0.05
+MAX_STEREO_BASELINE_M = 5.0
+MIN_MULTIPOSE_TRAIN_PAIRS = 4
+MIN_MULTIPOSE_HOLDOUT_PAIRS = 2
 
 
 def build_charuco_board(
@@ -127,29 +137,54 @@ def calibrate_single_camera_charuco(
 
 
 def _triangulate_dlt(Pa: np.ndarray, Pb: np.ndarray, pts_a_2xn: np.ndarray, pts_b_2xn: np.ndarray) -> np.ndarray:
-    """Exact Hartley & Zisserman linear DLT triangulation (immune to OpenCV wrapper stride quirks).
+    """Exact Hartley & Zisserman linear DLT triangulation with singularity guard (`|X[3]| < eps`).
 
     Args:
         Pa, Pb: (3, 4) camera projection matrices.
         pts_a_2xn, pts_b_2xn: (2, N) undistorted pixel coordinates.
     Returns:
-        (N, 3) triangulated 3D points.
+        (N, 3) triangulated 3D points (NaN rows where homogeneous denominator is singular).
     """
     n = int(pts_a_2xn.shape[1])
-    out = np.zeros((n, 3), dtype=np.float64)
+    out = np.full((n, 3), np.nan, dtype=np.float64)
     for k in range(n):
         ua, va = float(pts_a_2xn[0, k]), float(pts_a_2xn[1, k])
         ub, vb = float(pts_b_2xn[0, k]), float(pts_b_2xn[1, k])
+        if not all(math.isfinite(v) for v in (ua, va, ub, vb)):
+            continue
         A = np.vstack([
             ua * Pa[2] - Pa[0],
             va * Pa[2] - Pa[1],
             ub * Pb[2] - Pb[0],
             vb * Pb[2] - Pb[1],
         ])
-        _, _, vt = np.linalg.svd(A)
+        _, s, vt = np.linalg.svd(A)
+        if len(s) < 3 or not math.isfinite(float(s[2])) or float(s[2]) < 1e-12:
+            continue
         X = vt[-1]
+        if not math.isfinite(float(X[3])) or abs(float(X[3])) < 1e-12:
+            continue
         out[k] = X[:3] / X[3]
     return out
+
+
+def _kabsch_rigid_errors_mm(X_src: np.ndarray, X_dst: np.ndarray) -> np.ndarray:
+    """Compute exact per-point rigid-3D SE(3) Kabsch/Procrustes alignment residuals (mm, det=+1)."""
+    A = np.asarray(X_src, dtype=np.float64).reshape(-1, 3)
+    B = np.asarray(X_dst, dtype=np.float64).reshape(-1, 3)
+    if len(A) < 3 or len(A) != len(B) or not (np.all(np.isfinite(A)) and np.all(np.isfinite(B))):
+        return np.full(max(1, len(A)), np.nan, dtype=np.float64)
+    cA = A.mean(axis=0)
+    cB = B.mean(axis=0)
+    H = (A - cA).T @ (B - cB)
+    U, _, Vt = np.linalg.svd(H)
+    R = Vt.T @ U.T
+    if np.linalg.det(R) < 0.0:
+        Vt[-1, :] *= -1.0
+        R = Vt.T @ U.T
+    t = cB - R @ cA
+    A_aligned = (R @ A.T).T + t
+    return np.linalg.norm(A_aligned - B, axis=1) * 1000.0
 
 
 def calibrate_stereo_extrinsics(
@@ -160,9 +195,14 @@ def calibrate_stereo_extrinsics(
     frame_a: np.ndarray,
     frame_b: np.ndarray,
     board: Any | None = None,
+    cam_a_rms_px: float | None = None,
+    cam_b_rms_px: float | None = None,
 ) -> dict[str, Any]:
-    """Solve exact camera-to-board `(R, t)` for BOTH views from one shared ChArUco pair
-    and verify 3D triangulation error on all co-visible board corners."""
+    """Solve single-pair camera-to-board `(R, t)` on 75% train corners and verify on 25% held-out corners.
+
+    NOTE: Single-pair PnP NEVER unlocks `METRIC_CERTIFIED` (`unlocks_metric_certified=False`);
+    use `calibrate_stereo_extrinsics_multipose` with >= 4 train + >= 2 held-out pairs for certification.
+    """
     if board is None:
         board, _ = build_charuco_board()
     board_corners_3d = np.asarray(board.getChessboardCorners(), dtype=np.float64)
@@ -172,45 +212,95 @@ def calibrate_stereo_extrinsics(
     if ca is None or ida is None or cb is None or idb is None:
         raise RuntimeError("Shared ChArUco pair missing corners in one or both cameras")
 
+    ca2 = ca.reshape(-1, 2)
+    cb2 = cb.reshape(-1, 2)
+    map_a = {int(i): ca2[k] for k, i in enumerate(ida.reshape(-1))}
+    map_b = {int(i): cb2[k] for k, i in enumerate(idb.reshape(-1))}
+    common = sorted(set(map_a) & set(map_b))
+    if len(common) < 10:
+        raise RuntimeError(f"Insufficient co-visible ChArUco corners for train/holdout split: {len(common)} < 10")
+
+    # Stratified 75% train / 25% strictly held-out corner split (eliminates eval-on-train leak!)
+    ho_ids = [cid for idx, cid in enumerate(common) if idx % 4 == 3]
+    tr_ids = [cid for cid in common if cid not in set(ho_ids)]
+    if len(tr_ids) < 6 or len(ho_ids) < 2:
+        raise RuntimeError(f"Invalid train/holdout corner split: train={len(tr_ids)}, holdout={len(ho_ids)}")
+
+    # Only train corners (and non-common non-holdout corners) may enter solvePnP
+    ho_set = set(ho_ids)
+    pnp_ids_a = [cid for cid in sorted(map_a) if cid not in ho_set]
+    pnp_ids_b = [cid for cid in sorted(map_b) if cid not in ho_set]
     ok_a, rvec_a, tvec_a = cv2.solvePnP(
-        board_corners_3d[ida.reshape(-1)], ca.reshape(-1, 2).astype(np.float64), K_a, dist_a
+        board_corners_3d[pnp_ids_a],
+        np.array([map_a[i] for i in pnp_ids_a], dtype=np.float64),
+        K_a, dist_a,
     )
     ok_b, rvec_b, tvec_b = cv2.solvePnP(
-        board_corners_3d[idb.reshape(-1)], cb.reshape(-1, 2).astype(np.float64), K_b, dist_b
+        board_corners_3d[pnp_ids_b],
+        np.array([map_b[i] for i in pnp_ids_b], dtype=np.float64),
+        K_b, dist_b,
     )
     if not (ok_a and ok_b):
         raise RuntimeError("solvePnP failed on shared ChArUco pair")
 
     Ra, _ = cv2.Rodrigues(rvec_a)
     Rb, _ = cv2.Rodrigues(rvec_b)
-    Pa = K_a @ np.hstack([Ra, tvec_a.reshape(3, 1)])
-    Pb = K_b @ np.hstack([Rb, tvec_b.reshape(3, 1)])
+    ta = tvec_a.reshape(3, 1)
+    tb = tvec_b.reshape(3, 1)
+    Pa = K_a @ np.hstack([Ra, ta])
+    Pb = K_b @ np.hstack([Rb, tb])
 
-    ca2 = ca.reshape(-1, 2)
-    cb2 = cb.reshape(-1, 2)
-    map_a = {int(i): ca2[k] for k, i in enumerate(ida.reshape(-1))}
-    map_b = {int(i): cb2[k] for k, i in enumerate(idb.reshape(-1))}
-    common = sorted(set(map_a) & set(map_b))
-    if len(common) < 6:
-        raise RuntimeError(f"Insufficient co-visible ChArUco corners: {len(common)} < 6")
+    # Baseline check in world coordinates
+    Ca_w = (-Ra.T @ ta).reshape(3)
+    Cb_w = (-Rb.T @ tb).reshape(3)
+    baseline_m = float(np.linalg.norm(Ca_w - Cb_w))
 
-    pts_a = np.array([map_a[i] for i in common], dtype=np.float64).T
-    pts_b = np.array([map_b[i] for i in common], dtype=np.float64).T
-    # Undistort before linear DLT triangulation (OpenCV-version-independent NumPy SVD DLT)
+    pts_a = np.array([map_a[i] for i in ho_ids], dtype=np.float64).T
+    pts_b = np.array([map_b[i] for i in ho_ids], dtype=np.float64).T
     ua = cv2.undistortPoints(pts_a.T.reshape(-1, 1, 2), K_a, dist_a, P=K_a).reshape(-1, 2).T
     ub = cv2.undistortPoints(pts_b.T.reshape(-1, 1, 2), K_b, dist_b, P=K_b).reshape(-1, 2).T
     X_3d = _triangulate_dlt(Pa, Pb, ua, ub)
-    gt_3d = board_corners_3d[common]
-    errs_mm = np.linalg.norm(X_3d - gt_3d, axis=1) * 1000.0
-    rms_mm = float(np.sqrt(np.mean(errs_mm ** 2)))
-    max_mm = float(np.max(errs_mm))
+    gt_3d = board_corners_3d[ho_ids]
+
+    finite_ok = bool(np.all(np.isfinite(X_3d)))
+    if finite_ok:
+        Za = (Ra @ X_3d.T + ta)[2, :]
+        Zb = (Rb @ X_3d.T + tb)[2, :]
+        cheirality_ok = bool(np.all(Za > 0.02) and np.all(Zb > 0.02))
+        errs_mm = np.linalg.norm(X_3d - gt_3d, axis=1) * 1000.0
+        rms_mm = float(np.sqrt(np.mean(errs_mm ** 2)))
+        max_mm = float(np.max(errs_mm))
+    else:
+        cheirality_ok = False
+        rms_mm = float("inf")
+        max_mm = float("inf")
+
+    intrinsics_rms_ok = (
+        (cam_a_rms_px is None or (math.isfinite(float(cam_a_rms_px)) and float(cam_a_rms_px) <= MAX_PINHOLE_RMS_PX))
+        and (cam_b_rms_px is None or (math.isfinite(float(cam_b_rms_px)) and float(cam_b_rms_px) <= MAX_PINHOLE_RMS_PX))
+    )
+    baseline_ok = MIN_STEREO_BASELINE_M <= baseline_m <= MAX_STEREO_BASELINE_M
+    ok = bool(
+        finite_ok
+        and cheirality_ok
+        and baseline_ok
+        and intrinsics_rms_ok
+        and rms_mm <= MAX_TRIANG_ERR_MM
+        and max_mm <= MAX_TRIANG_MAX_ERR_MM
+    )
 
     return {
-        "ok": bool(rms_mm <= MAX_TRIANG_ERR_MM),
+        "ok": ok,
         "common_corners": len(common),
-        "triangulation_rms_mm": round(rms_mm, 3),
-        "triangulation_max_mm": round(max_mm, 3),
-        "unlocks_metric_certified": bool(rms_mm <= MAX_TRIANG_ERR_MM),
+        "train_corners": len(tr_ids),
+        "heldout_corners": len(ho_ids),
+        "baseline_m": round(baseline_m, 4),
+        "cheirality_ok": cheirality_ok,
+        "triangulation_rms_mm": round(rms_mm, 3) if math.isfinite(rms_mm) else None,
+        "triangulation_max_mm": round(max_mm, 3) if math.isfinite(max_mm) else None,
+        # Single-pair PnP never unlocks METRIC_CERTIFIED; requires multi-pose holdout verification!
+        "unlocks_metric_certified": False,
+        "certification_note": "single_pair_diagnostic_only; use calibrate_stereo_extrinsics_multipose for METRIC_CERTIFIED",
         "cam_a": {"rvec": rvec_a.reshape(-1).tolist(), "tvec": tvec_a.reshape(-1).tolist()},
         "cam_b": {"rvec": rvec_b.reshape(-1).tolist(), "tvec": tvec_b.reshape(-1).tolist()},
         "calibrated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -251,9 +341,20 @@ def calibrate_stereo_extrinsics_multipose(
     dist_b: np.ndarray,
     shared_pairs: list[tuple[np.ndarray, np.ndarray]],
     board: Any | None = None,
-    holdout_count: int = 1,
+    holdout_count: int = MIN_MULTIPOSE_HOLDOUT_PAIRS,
+    min_train_pairs: int = MIN_MULTIPOSE_TRAIN_PAIRS,
+    cam_a_rms_px: float | None = None,
+    cam_b_rms_px: float | None = None,
 ) -> dict[str, Any]:
-    """Multi-pose `cv2.stereoCalibrate` with strict HELD-OUT 3D triangulation verification."""
+    """Multi-pose `cv2.stereoCalibrate` with strict HELD-OUT rigid-3D Kabsch/Procrustes verification.
+
+    Certification (`unlocks_metric_certified=True`) requires ALL of:
+      - `train_pairs >= min_train_pairs` (default 4) and `heldout_pairs >= 2`
+      - `stereo_reproj_rms_px <= 1.5 px` (and `cam_a_rms_px` / `cam_b_rms_px <= 1.5 px` when supplied)
+      - Positive cheirality in both cameras and physical baseline in `[0.05, 5.0] m`
+      - Rigid-3D Kabsch/Procrustes (`det=+1`) RMS `<= 10.0 mm` and `max_mm <= 15.0 mm` on held-out pairs
+      - Zero non-finite / singular triangulations and zero rejected outlier corners above tolerance.
+    """
     if board is None:
         board, _ = build_charuco_board()
     if len(shared_pairs) < 2:
@@ -288,30 +389,73 @@ def calibrate_stereo_extrinsics_multipose(
         tr_obj, tr_a, tr_b, K_a, dist_a, K_b, dist_b, (w, h),
         flags=cv2.CALIB_FIX_INTRINSIC,
     )
-    # Evaluate 3D triangulation strictly on HELD-OUT stereo pairs (cam A frame -> board local via rigid alignment)
+    baseline_m = float(np.linalg.norm(T_ab))
+
+    # Evaluate 3D triangulation strictly on HELD-OUT stereo pairs via rigid-3D SE(3) Kabsch RMS (det=+1)
     Pa = K_a @ np.hstack([np.eye(3), np.zeros((3, 1))])
     Pb = K_b @ np.hstack([R_ab, T_ab.reshape(3, 1)])
     errs_mm_all: list[float] = []
+    cheirality_ok = True
+    finite_ok = True
+    outlier_count = 0
+
     for o_pts, pa_pts, pb_pts in zip(ho_obj, ho_a, ho_b):
         ua = cv2.undistortPoints(pa_pts.astype(np.float64), K_a, dist_a, P=K_a).reshape(-1, 2).T
         ub = cv2.undistortPoints(pb_pts.astype(np.float64), K_b, dist_b, P=K_b).reshape(-1, 2).T
         X3 = _triangulate_dlt(Pa, Pb, ua, ub)
-        # Compare pairwise corner distances (metric scale-invariant, zero in-sample PnP leakage!)
-        d_tri = np.linalg.norm(X3[:, None, :] - X3[None, :, :], axis=-1)
-        d_gt = np.linalg.norm(o_pts.astype(np.float64)[:, None, :] - o_pts.astype(np.float64)[None, :, :], axis=-1)
-        tri_u = np.triu_indices(len(X3), k=1)
-        errs_mm_all.extend((np.abs(d_tri[tri_u] - d_gt[tri_u]) * 1000.0).tolist())
+        if not np.all(np.isfinite(X3)):
+            finite_ok = False
+            continue
+        Za = X3[:, 2]
+        Zb = (R_ab @ X3.T + T_ab.reshape(3, 1))[2, :]
+        if not (np.all(Za > 0.02) and np.all(Zb > 0.02)):
+            cheirality_ok = False
+        pair_errs = _kabsch_rigid_errors_mm(X3, o_pts.astype(np.float64))
+        if not np.all(np.isfinite(pair_errs)):
+            finite_ok = False
+            continue
+        outlier_count += int(np.sum(pair_errs > MAX_TRIANG_MAX_ERR_MM))
+        errs_mm_all.extend(pair_errs.tolist())
 
-    rms_mm = float(np.sqrt(np.mean(np.square(errs_mm_all))))
-    max_mm = float(np.max(errs_mm_all))
+    if errs_mm_all and finite_ok:
+        rms_mm = float(np.sqrt(np.mean(np.square(errs_mm_all))))
+        max_mm = float(np.max(errs_mm_all))
+    else:
+        rms_mm = float("inf")
+        max_mm = float("inf")
+
+    stereo_rms_ok = math.isfinite(float(rms_stereo)) and float(rms_stereo) <= MAX_PINHOLE_RMS_PX
+    intrinsics_rms_ok = (
+        (cam_a_rms_px is None or (math.isfinite(float(cam_a_rms_px)) and float(cam_a_rms_px) <= MAX_PINHOLE_RMS_PX))
+        and (cam_b_rms_px is None or (math.isfinite(float(cam_b_rms_px)) and float(cam_b_rms_px) <= MAX_PINHOLE_RMS_PX))
+    )
+    baseline_ok = MIN_STEREO_BASELINE_M <= baseline_m <= MAX_STEREO_BASELINE_M
+    sample_count_ok = (len(tr_obj) >= int(min_train_pairs)) and (len(ho_obj) >= MIN_MULTIPOSE_HOLDOUT_PAIRS)
+
+    ok = bool(
+        finite_ok
+        and cheirality_ok
+        and baseline_ok
+        and stereo_rms_ok
+        and intrinsics_rms_ok
+        and outlier_count == 0
+        and rms_mm <= MAX_TRIANG_ERR_MM
+        and max_mm <= MAX_TRIANG_MAX_ERR_MM
+    )
+    unlocks = bool(ok and sample_count_ok)
     return {
-        "ok": bool(rms_mm <= MAX_TRIANG_ERR_MM),
+        "ok": ok,
         "train_pairs": len(tr_obj),
         "heldout_pairs": len(ho_obj),
-        "stereo_reproj_rms_px": round(float(rms_stereo), 4),
-        "heldout_triangulation_rms_mm": round(rms_mm, 3),
-        "heldout_triangulation_max_mm": round(max_mm, 3),
-        "unlocks_metric_certified": bool(rms_mm <= MAX_TRIANG_ERR_MM),
+        "sample_count_ok": sample_count_ok,
+        "baseline_m": round(baseline_m, 4),
+        "cheirality_ok": cheirality_ok,
+        "outlier_corners": outlier_count,
+        "stereo_reproj_rms_px": round(float(rms_stereo), 4) if math.isfinite(float(rms_stereo)) else None,
+        "heldout_triangulation_rms_mm": round(rms_mm, 3) if math.isfinite(rms_mm) else None,
+        "heldout_triangulation_max_mm": round(max_mm, 3) if math.isfinite(max_mm) else None,
+        "metric_method": "rigid_se3_kabsch_procrustes_det_pos1",
+        "unlocks_metric_certified": unlocks,
         "R_a_to_b": R_ab.tolist(),
         "T_a_to_b": T_ab.reshape(-1).tolist(),
         "calibrated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -319,8 +463,8 @@ def calibrate_stereo_extrinsics_multipose(
 
 
 def run_zero_contact_capture_session(
-    side_dev: int = 2,
-    top_dev: int = 4,
+    side_dev: int = 0,
+    top_dev: int = 2,
     out_json: pathlib.Path = pathlib.Path("calib/dual_cam_pinhole_charuco_v1.json"),
     target_views: int = 12,
     min_views: int = 6,
@@ -329,8 +473,8 @@ def run_zero_contact_capture_session(
 ) -> dict[str, Any]:
     """Interactive zero-contact ChArUco capture session (strictly Torque_Enable=0, no motor bus).
 
-    Default V4L2 mapping verified on pop-os: SIDE=/dev/video2, TOP=/dev/video4.
-    Collects >= 12 varied poses including >= 4 co-visible stereo pairs (reserving >= 2 held-out).
+    Pass bench-specific V4L2 camera device indices via `--side-dev` / `--top-dev`.
+    Collects >= 12 varied poses including >= 6 co-visible stereo pairs (reserving >= 2 held-out).
     """
     board, _ = build_charuco_board()
     cap_side = cv2.VideoCapture(int(side_dev), cv2.CAP_V4L2)
@@ -389,7 +533,10 @@ def run_zero_contact_capture_session(
     Ks, ds = np.asarray(cal_side["K"], dtype=np.float64), np.asarray(cal_side["dist"], dtype=np.float64)
     Kt, dt_v = np.asarray(cal_top["K"], dtype=np.float64), np.asarray(cal_top["dist"], dtype=np.float64)
     stereo_mp = calibrate_stereo_extrinsics_multipose(
-        Ks, ds, Kt, dt_v, shared_pairs, board=board, holdout_count=min(2, max(1, len(shared_pairs) // 3))
+        Ks, ds, Kt, dt_v, shared_pairs, board=board,
+        holdout_count=max(MIN_MULTIPOSE_HOLDOUT_PAIRS, len(shared_pairs) // 3),
+        cam_a_rms_px=cal_side["rms_px"],
+        cam_b_rms_px=cal_top["rms_px"],
     )
     payload = {
         "schema": "zk0-dual-cam-charuco-pinhole-v2",
@@ -412,8 +559,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Zero-contact dual-camera ChArUco pinhole calibration.")
     ap.add_argument("--generate-board", type=pathlib.Path, default=None, help="Write printable ChArUco PNG.")
     ap.add_argument("--capture-session", action="store_true", help="Run interactive zero-contact capture (Torque_Enable=0).")
-    ap.add_argument("--side-dev", type=int, default=2, help="SIDE camera V4L2 index (default 2).")
-    ap.add_argument("--top-dev", type=int, default=4, help="TOP camera V4L2 index (default 4).")
+    ap.add_argument("--side-dev", type=int, default=0, help="SIDE camera V4L2 index (default 0).")
+    ap.add_argument("--top-dev", type=int, default=2, help="TOP camera V4L2 index (default 2).")
     ap.add_argument("--views", type=int, default=12, help="Target ChArUco poses (default 12).")
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("calib/dual_cam_pinhole_charuco_v1.json"))
     args = ap.parse_args()

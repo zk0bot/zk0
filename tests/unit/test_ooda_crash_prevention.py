@@ -20,9 +20,11 @@ from ooda.charuco_dual_cam_calib import (
     DEFAULT_SQUARES_X,
     DEFAULT_SQUARES_Y,
     DEFAULT_SQUARE_LEN_M,
+    _triangulate_dlt,
     build_charuco_board,
     calibrate_single_camera_charuco,
     calibrate_stereo_extrinsics,
+    calibrate_stereo_extrinsics_multipose,
 )
 from ooda.first_responder_recovery import (
     ContactFrame,
@@ -55,6 +57,7 @@ from ooda.visual_clearance_gate import (
     crop_native_workspace_roi,
     evaluate_hybrid_2d_3d_gate,
     parse_vlm_safety_veto,
+    render_dual_cam_clearance_proof,
     verify_detector_self_consistency,
     verify_multiview_consistency_and_progress,
 )
@@ -129,6 +132,30 @@ class TestOodaCrashPreventionStack(unittest.TestCase):
                 fr_force.handle_anomaly("DriverApproachContactError", "graze", cf)
             self.assertIn("STAGE_0_RE_FREEZE_IN_PLACE", fr_force.stage_history)
 
+            # P2-1 guards: negative/NaN micro-step cap, NaN hover z, missing thermal, sanitized filename
+            with self.assertRaises(ValueError):
+                compute_safe_hover_z(float("nan"))
+            cf_no_temp = ContactFrame.from_telemetry({"state": np.zeros(6)})
+            self.assertTrue(np.isinf(cf_no_temp.max_temp_c))
+            fr_neg_step = FirstResponderRecovery(
+                capabilities=ReflexCapabilities(),
+                incidents_dir=pathlib.Path(td),
+                visual_triage_fn=ok_v("visual_diagnostics"),
+                physics_triage_fn=ok_v("physics_and_load"),
+                sim_rehearsal_fn=ok_v("recovery_path_planner"),
+                micro_step_fn=lambda s: {"ok": True},
+            )
+            with self.assertRaises(FirstResponderHaltError) as ctx_neg:
+                fr_neg_step.handle_anomaly(
+                    "../../Evil/Path", "neg micro step", cf,
+                    context={"micro_recovery_steps": [{"primitive": "rev", "delta_mm": -5.0, "delta_deg": 0.0}]},
+                )
+            card_p = pathlib.Path(ctx_neg.exception.incident_card["incident_card_path"]).resolve()
+            self.assertEqual(card_p.parent, pathlib.Path(td).resolve())
+            self.assertNotIn("..", card_p.name)
+            with self.assertRaises(FirstResponderHaltError):
+                fr_neg_step.handle_anomaly("ThermalMissing", "no temp", cf_no_temp)
+
     def test_hybrid_2d_3d_routing_demotion_and_four_laws(self) -> None:
         v2_clean = ClearanceVerdict(
             ok=True, verdict="DUAL_CAM_CLEAR", reasons=[], top_occ_frac=0.02,
@@ -159,26 +186,73 @@ class TestOodaCrashPreventionStack(unittest.TestCase):
         self.assertEqual(d_halt.route, "HALT_FIRST_RESPONDER")
         self.assertEqual(d_halt.recommended_speed_deg_s, 0.0)
 
-        # VETO_ONLY demotion when uncalibrated cannot override 2D failure
+        # VETO_ONLY demotion when uncalibrated NEVER grants clearance (neither directly nor in hybrid gate!)
         v3_uncal = classify_3d_clearance_verdict(
             d_3d_min_mm=20.0, low_conf_frac=0.0, anchor_residual_mm=None,
             pinhole_calibrated=False, latency_ms=12.0, backend="dav2_small",
         )
         self.assertEqual(v3_uncal.mode, "VETO_ONLY")
+        self.assertFalse(v3_uncal.ok)
+        self.assertEqual(v3_uncal.decision, "VETO_ONLY_NO_CLEARANCE")
+        self.assertEqual(v3_uncal.recommended_speed_deg_s, 0.0)
+        # Even if a spoofed VETO_ONLY verdict had ok=True, evaluate_hybrid_2d_3d_gate MUST block on mandatory 3D descent!
+        spoofed_v3 = Spatial3DVerdict(
+            ok=True, decision="CLEAR_3D", mode="VETO_ONLY", d_3d_min_mm=25.0,
+            recommended_speed_deg_s=5.0, low_conf_frac=0.0, anchor_residual_mm=None,
+            latency_ms=5.0, backend="spoof", reasons=[],
+        )
+        d_uncal_descent = evaluate_hybrid_2d_3d_gate(
+            v2_clean, z_m=0.060, z_safe_m=0.088, scene_matches_sim_twin_hash=True,
+            evaluator_3d_fn=lambda: spoofed_v3,
+        )
+        self.assertFalse(d_uncal_descent.ok)
+        self.assertEqual(d_uncal_descent.route, "HALT_FIRST_RESPONDER")
+        # Multiview check failure MUST block even with METRIC_CERTIFIED 3D!
+        v3_cert = classify_3d_clearance_verdict(
+            d_3d_min_mm=20.0, low_conf_frac=0.01, anchor_residual_mm=2.0,
+            pinhole_calibrated=True, latency_ms=10.0, backend="dav2_small",
+        )
+        self.assertTrue(v3_cert.ok)
+        d_mv_fail = evaluate_hybrid_2d_3d_gate(
+            v2_clean, z_m=0.110, z_safe_m=0.088, scene_matches_sim_twin_hash=True,
+            multiview_check={"ok": False, "reasons": ["LAW4_STRICT_PROGRESS_STALL"], "requires_recalibration": False},
+            evaluator_3d_fn=lambda: v3_cert,
+        )
+        self.assertFalse(d_mv_fail.ok)
+        self.assertEqual(d_mv_fail.route, "HALT_FIRST_RESPONDER")
+        # evaluator_3d_fn raising exception MUST fail closed
+        d_exc = evaluate_hybrid_2d_3d_gate(
+            v2_clean, z_m=0.060, z_safe_m=0.088, scene_matches_sim_twin_hash=True,
+            evaluator_3d_fn=lambda: (_ for _ in ()).throw(RuntimeError("gpu boom")),
+        )
+        self.assertFalse(d_exc.ok)
+        self.assertEqual(d_exc.route, "HALT_FIRST_RESPONDER")
 
-        # Laws 1-4 + cropping + VLM fail-closed
+        # Laws 1-4 + cropping + VLM fail-closed + P2 edge cases (bool conf, ru<=lu, side FK gap, <560px render)
         sc = verify_detector_self_consistency(
             {"separated": True, "left_tip_uv": [855.0, 516.0], "right_tip_uv": [1010.0, 473.0],
              "gap_px": 155.0, "midpoint_uv": [932.5, 494.5]},
             expected_gap_px=96.0, roi_floor_y=517.0,
         )
         self.assertFalse(sc["ok"])
+        sc_swapped = verify_detector_self_consistency(
+            {"separated": True, "left_tip_uv": [1010.0, 450.0], "right_tip_uv": [910.0, 450.0],
+             "gap_px": 100.0, "midpoint_uv": [960.0, 450.0]},
+            expected_gap_px=100.0,
+        )
+        self.assertFalse(sc_swapped["ok"])
         mv = verify_multiview_consistency_and_progress(
             (0.200, -0.150), (0.212, -0.150), (0.185, -0.150), prev_err_mm=10.0, cur_err_mm=9.0
         )
         self.assertFalse(mv["ok"])
         self.assertTrue(mv["requires_recalibration"])
+        # Side differs > 10 mm from FK even when TOP matches FK exactly!
+        mv_side_gap = verify_multiview_consistency_and_progress(
+            (0.200, -0.150), (0.215, -0.150), (0.200, -0.150)
+        )
+        self.assertTrue(mv_side_gap["requires_recalibration"])
         self.assertFalse(parse_vlm_safety_veto(None)["allow"])
+        self.assertFalse(parse_vlm_safety_veto({"verdict": "NO_VETO", "confidence": True, "non_target_collision_risk": False})["allow"])
         self.assertTrue(parse_vlm_safety_veto('{"verdict":"NO_VETO","confidence":0.92,"non_target_collision_risk":false}')["allow"])
 
         img = np.full((1080, 1920, 3), 40, dtype=np.uint8)
@@ -189,12 +263,100 @@ class TestOodaCrashPreventionStack(unittest.TestCase):
         self.assertEqual(win.shape[:2], (560, 560))
         norm = normalize_low_light_linear(win)
         self.assertGreater(float(norm.mean()), 200.0)
+        # Small frame (<560x560) render must not crash
+        small = np.full((240, 320, 3), 80, dtype=np.uint8)
+        with tempfile.TemporaryDirectory(prefix="zk0_proof_") as td_p:
+            out_p = render_dual_cam_clearance_proof(small, small, v2_clean, d_fast, pathlib.Path(td_p) / "proof.jpg")
+            self.assertTrue(out_p.is_file())
 
     def test_af_unix_ipc_worker_and_view_aware_and_charuco(self) -> None:
-        # 1. Real AF_UNIX IPC worker & fail-closed guards
+        # 1. Fail-closed spatial_3d_worker edge cases (empty obstacles, negative/NaN residual, NaN low_conf, bad shapes, future ts)
+        self.assertLess(compute_scale_locked_clearance_mm(np.array([[0.2, 0.0, 0.1]]), np.empty((0, 3))), 0.0)
+        v_neg_res = classify_3d_clearance_verdict(
+            d_3d_min_mm=20.0, low_conf_frac=0.0, anchor_residual_mm=-1.0,
+            pinhole_calibrated=True, latency_ms=5.0, backend="test",
+        )
+        self.assertFalse(v_neg_res.ok)
+        self.assertEqual(v_neg_res.mode, "VETO_ONLY")
+        v_nan_lc = classify_3d_clearance_verdict(
+            d_3d_min_mm=20.0, low_conf_frac=float("nan"), anchor_residual_mm=1.0,
+            pinhole_calibrated=True, latency_ms=5.0, backend="test",
+        )
+        self.assertFalse(v_nan_lc.ok)
+
+        # Uncertified server MUST NOT trust caller-spoofed pinhole_calibrated=True!
+        backend_uncal = Spatial3DBackend(offline_only=True)
+        resp_spoof = backend_uncal.evaluate_request({
+            "jaw_points_xyz_m": [[0.2, -0.15, 0.08]],
+            "obstacle_points_xyz_m": [[0.2, -0.15, 0.05]],
+            "low_conf_frac": 0.01, "anchor_residual_mm": 1.5, "pinhole_calibrated": True,
+        })
+        self.assertFalse(resp_spoof["ok"])
+        self.assertEqual(resp_spoof["mode"], "VETO_ONLY")
+
+        # 2. Zero-contact dual-camera ChArUco pinhole, single-pair holdout, & multi-pose Kabsch certification
+        board, _ = build_charuco_board()
+        b_img = board.generateImage((1400, 1000), marginSize=0, borderBits=1)
+        K_gt = np.array([[1050.0, 0.0, 640.0], [0.0, 1050.0, 360.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+        poses = [
+            (np.array([0.15, -0.10, 0.05]), np.array([-0.10, -0.07, 0.45])),
+            (np.array([-0.25, 0.18, -0.12]), np.array([-0.08, -0.08, 0.50])),
+            (np.array([0.32, 0.22, 0.18]), np.array([-0.11, -0.06, 0.48])),
+            (np.array([-0.18, -0.28, 0.10]), np.array([-0.09, -0.09, 0.52])),
+            (np.array([0.28, -0.24, -0.16]), np.array([-0.12, -0.05, 0.46])),
+            (np.array([-0.30, 0.10, 0.22]), np.array([-0.07, -0.09, 0.55])),
+        ]
+        cal = calibrate_single_camera_charuco([_render_projected_charuco(b_img, K_gt, r, t) for r, t in poses], board=board)
+        self.assertTrue(cal["ok"])
+        self.assertLess(cal["rms_px"], 1.0)
+        K_e, d_e = np.asarray(cal["K"], dtype=np.float64), np.asarray(cal["dist"], dtype=np.float64)
+
+        # Single-pair uses 75/25 held-out split and NEVER unlocks METRIC_CERTIFIED
+        st = calibrate_stereo_extrinsics(
+            K_e, d_e, K_e, d_e,
+            _render_projected_charuco(b_img, K_gt, np.array([0.08, -0.05, 0.02]), np.array([-0.10, -0.07, 0.46])),
+            _render_projected_charuco(b_img, K_gt, np.array([0.52, -0.35, 0.12]), np.array([-0.11, -0.06, 0.52])),
+            board=board,
+        )
+        self.assertTrue(st["ok"])
+        self.assertFalse(st["unlocks_metric_certified"])
+        self.assertGreaterEqual(st["heldout_corners"], 4)
+        self.assertLess(st["triangulation_rms_mm"], 2.0)
+
+        # Multi-pose stereo with fixed rigid transform R_ab, T_ab (baseline ~0.22 m) across 6 poses (4 train + 2 holdout)
+        R_ab_gt, _ = cv2.Rodrigues(np.array([0.05, -0.35, 0.04]))
+        T_ab_gt = np.array([0.22, -0.03, 0.06], dtype=np.float64)
+        shared_pairs = []
+        for r_a, t_a in poses:
+            Ra, _ = cv2.Rodrigues(r_a)
+            Rb = R_ab_gt @ Ra
+            tb = R_ab_gt @ t_a + T_ab_gt
+            r_b, _ = cv2.Rodrigues(Rb)
+            fa = _render_projected_charuco(b_img, K_gt, r_a, t_a)
+            fb = _render_projected_charuco(b_img, K_gt, r_b.ravel(), tb)
+            shared_pairs.append((fa, fb))
+        mp_small = calibrate_stereo_extrinsics_multipose(
+            K_e, d_e, K_e, d_e, shared_pairs[:2], board=board, holdout_count=1
+        )
+        self.assertFalse(mp_small["unlocks_metric_certified"])  # 1 train + 1 holdout MUST NOT certify!
+        mp_full = calibrate_stereo_extrinsics_multipose(
+            K_e, d_e, K_e, d_e, shared_pairs, board=board, holdout_count=2,
+            cam_a_rms_px=cal["rms_px"], cam_b_rms_px=cal["rms_px"],
+        )
+        self.assertTrue(mp_full["ok"])
+        self.assertTrue(mp_full["unlocks_metric_certified"])
+        self.assertEqual(mp_full["metric_method"], "rigid_se3_kabsch_procrustes_det_pos1")
+        self.assertLess(mp_full["heldout_triangulation_rms_mm"], 2.0)
+
+        # Singular DLT guard returns NaN instead of dividing by zero
+        P_zero = np.zeros((3, 4), dtype=np.float64)
+        X_sing = _triangulate_dlt(P_zero, P_zero, np.array([[0.0], [0.0]]), np.array([[0.0], [0.0]]))
+        self.assertTrue(np.all(np.isnan(X_sing)))
+
+        # 3. Real AF_UNIX IPC worker backed by verified ChArUco manifest + client fail-closed guards
         with tempfile.TemporaryDirectory(prefix="zk0_ipc_") as td:
             sock_p = str(pathlib.Path(td) / "worker.sock")
-            backend = Spatial3DBackend(offline_only=True)
+            backend = Spatial3DBackend(offline_only=True, calib_manifest=mp_full)
             srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             srv.bind(sock_p)
             srv.listen(4)
@@ -217,11 +379,28 @@ class TestOodaCrashPreventionStack(unittest.TestCase):
                 self.assertTrue(cli.health()["ok"])
                 res = cli.evaluate_3d_clearance(
                     {"jaw_points_xyz_m": [[0.2, -0.15, 0.08]], "obstacle_points_xyz_m": [[0.2, -0.15, 0.05]],
-                     "low_conf_frac": 0.01, "anchor_residual_mm": 2.0, "pinhole_calibrated": True},
+                     "low_conf_frac": 0.01, "anchor_residual_mm": 2.0},
                     capture_monotonic_s=time.monotonic(), q_snap_deg=[0.0] * 6, q_now_deg=[0.0] * 6,
                 )
                 self.assertTrue(res.ok)
                 self.assertEqual(res.mode, "METRIC_CERTIFIED")
+
+                # Future/negative staleness and mismatched joint shapes fail closed cleanly
+                res_future = cli.evaluate_3d_clearance(
+                    {"jaw_points_xyz_m": [[0.2, -0.15, 0.08]], "obstacle_points_xyz_m": [[0.2, -0.15, 0.05]]},
+                    capture_monotonic_s=time.monotonic() + 2.0, q_snap_deg=[0.0] * 6, q_now_deg=[0.0] * 6,
+                )
+                self.assertFalse(res_future.ok)
+                res_mismatch = cli.evaluate_3d_clearance(
+                    {"jaw_points_xyz_m": [[0.2, -0.15, 0.08]], "obstacle_points_xyz_m": [[0.2, -0.15, 0.05]]},
+                    capture_monotonic_s=time.monotonic(), q_snap_deg=[0.0] * 6, q_now_deg=[0.0] * 4,
+                )
+                self.assertFalse(res_mismatch.ok)
+                res_nan_q = cli.evaluate_3d_clearance(
+                    {"jaw_points_xyz_m": [[0.2, -0.15, 0.08]], "obstacle_points_xyz_m": [[0.2, -0.15, 0.05]]},
+                    capture_monotonic_s=time.monotonic(), q_snap_deg=[0.0] * 6, q_now_deg=[float("nan")] * 6,
+                )
+                self.assertFalse(res_nan_q.ok)
             finally:
                 stop.set()
                 th.join(timeout=2.0)
@@ -234,7 +413,21 @@ class TestOodaCrashPreventionStack(unittest.TestCase):
             self.assertFalse(down.ok)
             self.assertEqual(down.decision, "WORKER_UNAVAILABLE")
 
-        # 2. View-aware occlusion planning (zero new sensors)
+        # 4. View-aware occlusion planning (zero new sensors) + NaN & 3-camera pair checks
+        self.assertEqual(CameraViewStatus("bad", float("nan"), 0.9, True).visibility_score, 0.0)
+        dec_3cam_disagree = fuse_best_visible_view([
+            CameraViewStatus("c1", 0.9, 0.9, True, estimated_xy_m=(0.100, 0.100)),
+            CameraViewStatus("c2", 0.9, 0.9, True, estimated_xy_m=(0.101, 0.100)),
+            CameraViewStatus("c3", 0.9, 0.9, True, estimated_xy_m=(0.125, 0.100)),
+        ])
+        self.assertFalse(dec_3cam_disagree.ok)
+        self.assertEqual(dec_3cam_disagree.action, "RETRACT_AND_REOBSERVE")
+        dec_nan_xy = fuse_best_visible_view([
+            CameraViewStatus("c1", 0.9, 0.9, True, estimated_xy_m=(0.100, 0.100)),
+            CameraViewStatus("c2", 0.9, 0.9, True, estimated_xy_m=(float("nan"), 0.100)),
+        ])
+        self.assertFalse(dec_nan_xy.ok)
+
         ranked = rank_approach_candidates([
             ApproachCandidate("occluded_wr0", 0.0, 0.0, 0.0, 18.0, {"top": 0.15, "side": 0.50}, {"top": 0.10, "side": 0.50}),
             ApproachCandidate("clear_wr90", 30.0, 90.0, -15.0, 16.0, {"top": 0.85, "side": 0.92}, {"top": 0.82, "side": 0.90}),
@@ -247,31 +440,6 @@ class TestOodaCrashPreventionStack(unittest.TestCase):
         ])
         self.assertTrue(dec_single.ok)
         self.assertEqual(dec_single.action, "PROCEED_SINGLE_VIEW")
-
-        # 3. Zero-contact dual-camera ChArUco pinhole & stereo triangulation
-        board, _ = build_charuco_board()
-        b_img = board.generateImage((1400, 1000), marginSize=0, borderBits=1)
-        K_gt = np.array([[1050.0, 0.0, 640.0], [0.0, 1050.0, 360.0], [0.0, 0.0, 1.0]], dtype=np.float64)
-        poses = [
-            (np.array([0.15, -0.10, 0.05]), np.array([-0.10, -0.07, 0.45])),
-            (np.array([-0.25, 0.18, -0.12]), np.array([-0.08, -0.08, 0.50])),
-            (np.array([0.32, 0.22, 0.18]), np.array([-0.11, -0.06, 0.48])),
-            (np.array([-0.18, -0.28, 0.10]), np.array([-0.09, -0.09, 0.52])),
-            (np.array([0.28, -0.24, -0.16]), np.array([-0.12, -0.05, 0.46])),
-            (np.array([-0.30, 0.10, 0.22]), np.array([-0.07, -0.09, 0.55])),
-        ]
-        cal = calibrate_single_camera_charuco([_render_projected_charuco(b_img, K_gt, r, t) for r, t in poses], board=board)
-        self.assertTrue(cal["ok"])
-        self.assertLess(cal["rms_px"], 1.0)
-        K_e, d_e = np.asarray(cal["K"], dtype=np.float64), np.asarray(cal["dist"], dtype=np.float64)
-        st = calibrate_stereo_extrinsics(
-            K_e, d_e, K_e, d_e,
-            _render_projected_charuco(b_img, K_gt, np.array([0.08, -0.05, 0.02]), np.array([-0.10, -0.07, 0.46])),
-            _render_projected_charuco(b_img, K_gt, np.array([0.52, -0.35, 0.12]), np.array([-0.11, -0.06, 0.52])),
-            board=board,
-        )
-        self.assertTrue(st["ok"])
-        self.assertLess(st["triangulation_rms_mm"], 2.0)
 
 
 if __name__ == "__main__":
