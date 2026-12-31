@@ -171,8 +171,8 @@ def generate_dataset(n_train: int = 240, n_val: int = 40, seed: int = 42):
         g_felt = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"g_{idx:02d}_felt")
         slots.append({"idx": idx, "type": pt, "color": col, "bid": bid, "mid": mid, "g_mesh": g_mesh, "g_felt": g_felt})
 
-    light_sq_gids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"sq_{f}_{r}") for f in range(8) for r in range(8) if (f + r) % 2 == 0]
-    dark_sq_gids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"sq_{f}_{r}") for f in range(8) for r in range(8) if (f + r) % 2 == 1]
+    light_sq_gids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"sq_{f}_{r}") for f in range(8) for r in range(8) if ((f + r) % 2) == 1]
+    dark_sq_gids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"sq_{f}_{r}") for f in range(8) for r in range(8) if ((f + r) % 2) == 0]
     table_gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "table")
     border_gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "board_border_top")
 

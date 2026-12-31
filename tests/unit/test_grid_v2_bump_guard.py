@@ -174,7 +174,61 @@ def test_bump_guard_no_nan_when_heldout_empty(monkeypatch, tmp_path):
         json.loads(line)
 
 
-def test_run_all_grid_v2_shell_syntax_and_parity_consistency():
+def test_bump_guard_fails_closed_on_nan_drift_and_singular_pose(monkeypatch, tmp_path):
+    bg, cv2_stub = _load_bump_guard_with_stubs(monkeypatch, tmp_path)
+    calib_p = _write_dummy_calib(tmp_path)
+    img = np.zeros((16, 16, 3), dtype=np.uint8)
+
+    # 1. NaN drift metrics MUST fail closed (never allow_real_motion=True!)
+    monkeypatch.setattr(
+        bg,
+        "_measure_camera_drift_and_saddles",
+        lambda *a, **kw: {
+            "ok": True, "n_loftr_inliers": 500, "loftr_disp_med_px": float("nan"),
+            "n_live_saddles": 12, "keys": [(i, 0) for i in range(12)],
+            "op": np.zeros((12, 3)), "ip": np.zeros((12, 2)),
+            "before_rms_px": float("nan"), "before_med_px": float("nan"),
+        },
+    )
+    rep_nan = bg.check_and_absorb_bumps({"top": img, "side": img, "low_opp": img}, calib_path=calib_p)
+    assert rep_nan["allow_real_motion"] is False
+    assert all(rep_nan["cameras"][k]["status"] == "STALE_NONFINITE_DRIFT_BLOCK" for k in ["top", "side", "low_opp"])
+
+    # 2. Non-finite rv/tv from solvePnP MUST fail closed
+    monkeypatch.setattr(
+        bg,
+        "_measure_camera_drift_and_saddles",
+        lambda *a, **kw: {
+            "ok": True, "n_loftr_inliers": 500, "loftr_disp_med_px": 10.0,
+            "n_live_saddles": 8, "keys": [(i, 0) for i in range(8)],
+            "op": np.zeros((8, 3)), "ip": np.zeros((8, 2)),
+            "before_rms_px": 10.0, "before_med_px": 10.0,
+        },
+    )
+    cv2_stub.solvePnP = lambda *a, **kw: (True, np.array([[float("nan")], [0.0], [0.0]]), np.zeros((3, 1)))
+    rep_bad_rv = bg.check_and_absorb_bumps({"top": img, "side": img, "low_opp": img}, calib_path=calib_p)
+    assert rep_bad_rv["allow_real_motion"] is False
+    assert all(rep_bad_rv["cameras"][k]["status"] == "STALE_PNP_REFINE_FAILED_BLOCK" for k in ["top", "side", "low_opp"])
+
+    # 3. Singular T_new (LinAlgError on inv) MUST fail closed cleanly instead of crashing
+    cv2_stub.solvePnP = lambda *a, **kw: (True, np.zeros((3, 1)), np.array([[0.0], [0.0], [0.5]]))
+    call_count = {"n": 0}
+    orig_pose_to_mat = bg.C1.pose_to_mat
+
+    def _pose_with_singular_on_refine(rv, tv):
+        call_count["n"] += 1
+        # IPPE calls pose_to_mat first, then solvePnP refinement calls it second per camera
+        if call_count["n"] % 2 == 0:
+            return np.zeros((4, 4), dtype=np.float64)
+        return orig_pose_to_mat(rv, tv)
+
+    monkeypatch.setattr(bg.C1, "pose_to_mat", _pose_with_singular_on_refine)
+    rep_sing = bg.check_and_absorb_bumps({"top": img, "side": img, "low_opp": img}, calib_path=calib_p)
+    assert rep_sing["allow_real_motion"] is False
+    assert all(rep_sing["cameras"][k]["status"] == "STALE_SINGULAR_POSE_BLOCK" for k in ["top", "side", "low_opp"])
+
+
+def test_run_all_grid_v2_shell_syntax_parity_and_so3_chirality():
     # Verify bash -n passes on run_all_grid_v2_cells.sh
     res = subprocess.run(["bash", "-n", str(GRID_DIR / "scripts" / "run_all_grid_v2_cells.sh")], capture_output=True, text=True)
     assert res.returncode == 0, f"bash -n failed: {res.stderr}"
@@ -188,4 +242,25 @@ def test_run_all_grid_v2_shell_syntax_and_parity_consistency():
     ]:
         txt = (GRID_DIR / rel).read_text(encoding="utf-8")
         assert "((f + r) % 2) == 1" in txt, f"Missing A1=DARK parity in {rel}"
-        assert "((f + r) % 2) == 0" not in txt, f"Stale inverted A1=LIGHT parity in {rel}"
+        assert "is_light = ((f + r) % 2) == 0" not in txt
+        assert "is_l = ((f + r) % 2) == 0" not in txt
+
+    # Specifically verify train_rfdetr_wegiel_synth.py light_sq_gids uses == 1 and dark_sq_gids uses == 0
+    synth_txt = (GRID_DIR / "scripts" / "train_rfdetr_wegiel_synth.py").read_text(encoding="utf-8")
+    assert "light_sq_gids" in synth_txt and "((f + r) % 2) == 1]" in synth_txt
+    assert "dark_sq_gids" in synth_txt and "((f + r) % 2) == 0]" in synth_txt
+
+    # Verify run_cell.py has NO Y-mirroring R_180x = np.diag([1.0, -1.0, -1.0]) and fails closed on inverted chirality
+    rc_txt = (GRID_DIR / "cells" / "run_cell.py").read_text(encoding="utf-8")
+    assert "R_180x" not in rc_txt or "refusing to apply Y-mirroring R_180x" in rc_txt
+    # Extract and test align_sim3_so3_strict directly without requiring heavy GPU imports
+    ns = {"np": np, "math": math}
+    start = rc_txt.index("def align_sim3_so3_strict(")
+    end = rc_txt.index("def load_bench_views(")
+    exec(rc_txt[start:end], ns)
+    align_fn = ns["align_sim3_so3_strict"]
+    pts_w = np.array([[0.0, 0.0, 0.0], [0.1, 0.0, 0.0], [0.0, 0.1, 0.0], [0.1, 0.1, 0.05]])
+    s, R, t = align_fn(pts_w * 0.5, pts_w, np.array([0.05, 0.05, 0.25]))
+    assert abs(s - 2.0) < 1e-6 and abs(np.linalg.det(R) - 1.0) < 1e-6
+    with pytest.raises(RuntimeError, match="Chirality/hemisphere check failed"):
+        align_fn(pts_w, pts_w, np.array([0.05, 0.05, -0.40]))

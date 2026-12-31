@@ -121,6 +121,49 @@ def compute_wrist_cam_pose_fk(calib: dict[str, Any], q_mj_rad: np.ndarray) -> np
     return T_g2w @ np.linalg.inv(T_base2grip) @ T_b2base
 
 
+def align_sim3_so3_strict(
+    src_ma: np.ndarray,
+    dst_w: np.ndarray,
+    top_cam_pos_ma: np.ndarray,
+) -> tuple[float, np.ndarray, np.ndarray]:
+    """Proper SO(3) Umeyama Sim(3) alignment (`det(R) == +1`) with fail-closed hemisphere guard.
+
+    Never applies a 180-deg X-axis flip (`diag(1, -1, -1)`) that would mirror board Y coordinates;
+    if the properly oriented SO(3) alignment places the TOP camera below the z=0 board plane,
+    fails closed by raising RuntimeError.
+    """
+    src = np.asarray(src_ma, dtype=np.float64).reshape(-1, 3)
+    dst = np.asarray(dst_w, dtype=np.float64).reshape(-1, 3)
+    if len(src) < 3 or len(src) != len(dst) or not (np.all(np.isfinite(src)) and np.all(np.isfinite(dst))):
+        raise RuntimeError("Invalid or non-finite correspondences for SO(3) Sim(3) alignment")
+    mu_s = src.mean(axis=0)
+    mu_d = dst.mean(axis=0)
+    X = src - mu_s
+    Y = dst - mu_d
+    cov = (Y.T @ X) / len(src)
+    U, S, Vt = np.linalg.svd(cov)
+    D = np.eye(3)
+    if np.linalg.det(U) * np.linalg.det(Vt) < 0:
+        D[2, 2] = -1.0
+    R_align = U @ D @ Vt
+    var_s = float(np.mean(np.sum(X ** 2, axis=1)))
+    if not math.isfinite(var_s) or var_s <= 1e-12:
+        raise RuntimeError(f"Degenerate zero-variance source correspondences: var_s={var_s}")
+    scale_align = float(np.sum(S * np.diag(D)) / var_s)
+    if not math.isfinite(scale_align) or scale_align <= 0.0:
+        raise RuntimeError(f"Degenerate non-positive Sim(3) scale: {scale_align}")
+    t_align = mu_d - scale_align * (R_align @ mu_s)
+    if float(np.linalg.det(R_align)) <= 0.99:
+        raise RuntimeError(f"Improper rotation det={np.linalg.det(R_align)}")
+    top_cam_w = scale_align * (R_align @ np.asarray(top_cam_pos_ma, dtype=np.float64).reshape(3)) + t_align
+    if not math.isfinite(float(top_cam_w[2])) or float(top_cam_w[2]) <= 0.02:
+        raise RuntimeError(
+            f"Chirality/hemisphere check failed (fail-closed): TOP camera mapped to z={top_cam_w[2]:.4f}m <= 0.02m "
+            f"(refusing to apply Y-mirroring R_180x flip)."
+        )
+    return scale_align, R_align, t_align
+
+
 def load_bench_views(calib: dict[str, Any]) -> tuple[dict[str, np.ndarray], dict[str, dict[str, Any]], list[dict[str, Any]], np.ndarray]:
     """
     Load the 3 synchronized static camera views (TOP, SIDE, LOW_OPP = opposing low oblique table cam)
@@ -233,30 +276,12 @@ def run_mapanything_3cam_pointcloud(
                         src_ma.append(p_ma)
                         dst_w.append(p_w)
 
-    src_ma = np.array(src_ma, dtype=np.float64)
-    dst_w = np.array(dst_w, dtype=np.float64)
-    # Exact proper SO(3) Umeyama Sim(3): dst_w ≈ s * R @ src_ma + t (det(R) == +1 strictly!)
-    mu_s = src_ma.mean(axis=0)
-    mu_d = dst_w.mean(axis=0)
-    X = src_ma - mu_s
-    Y = dst_w - mu_d
-    cov = (Y.T @ X) / len(src_ma)
-    U, S, Vt = np.linalg.svd(cov)
-    D = np.eye(3)
-    if np.linalg.det(U) * np.linalg.det(Vt) < 0:
-        D[2, 2] = -1.0
-    R_align = U @ D @ Vt
-    var_s = float(np.mean(np.sum(X ** 2, axis=1))) + 1e-9
-    scale_align = float(np.sum(S * np.diag(D)) / var_s)
-    t_align = mu_d - scale_align * (R_align @ mu_s)
+    scale_align, R_align, t_align = align_sim3_so3_strict(
+        np.array(src_ma, dtype=np.float64),
+        np.array(dst_w, dtype=np.float64),
+        cam_poses_ma["top"][:3, 3],
+    )
 
-    # Ensure TOP camera sits at +Z > 0 using a proper 180-deg SO(3) rotation (NEVER det=-1 reflection!)
-    top_cam_w = scale_align * (R_align @ cam_poses_ma["top"][:3, 3]) + t_align
-    if top_cam_w[2] < 0.0:
-        R_180x = np.diag([1.0, -1.0, -1.0])
-        R_align = R_180x @ R_align
-        t_align = mu_d - scale_align * (R_align @ mu_s)
-    assert np.linalg.det(R_align) > 0.99, f"Improper rotation det={np.linalg.det(R_align)}"
 
     # Transform all valid MapAnything 3D points into exact Board World Frame (meters)
     for vn in vnames:
