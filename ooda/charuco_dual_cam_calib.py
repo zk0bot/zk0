@@ -126,6 +126,32 @@ def calibrate_single_camera_charuco(
     }
 
 
+def _triangulate_dlt(Pa: np.ndarray, Pb: np.ndarray, pts_a_2xn: np.ndarray, pts_b_2xn: np.ndarray) -> np.ndarray:
+    """Exact Hartley & Zisserman linear DLT triangulation (immune to OpenCV wrapper stride quirks).
+
+    Args:
+        Pa, Pb: (3, 4) camera projection matrices.
+        pts_a_2xn, pts_b_2xn: (2, N) undistorted pixel coordinates.
+    Returns:
+        (N, 3) triangulated 3D points.
+    """
+    n = int(pts_a_2xn.shape[1])
+    out = np.zeros((n, 3), dtype=np.float64)
+    for k in range(n):
+        ua, va = float(pts_a_2xn[0, k]), float(pts_a_2xn[1, k])
+        ub, vb = float(pts_b_2xn[0, k]), float(pts_b_2xn[1, k])
+        A = np.vstack([
+            ua * Pa[2] - Pa[0],
+            va * Pa[2] - Pa[1],
+            ub * Pb[2] - Pb[0],
+            vb * Pb[2] - Pb[1],
+        ])
+        _, _, vt = np.linalg.svd(A)
+        X = vt[-1]
+        out[k] = X[:3] / X[3]
+    return out
+
+
 def calibrate_stereo_extrinsics(
     K_a: np.ndarray,
     dist_a: np.ndarray,
@@ -168,11 +194,10 @@ def calibrate_stereo_extrinsics(
 
     pts_a = np.array([map_a[i] for i in common], dtype=np.float64).T
     pts_b = np.array([map_b[i] for i in common], dtype=np.float64).T
-    # Undistort before linear DLT triangulation
+    # Undistort before linear DLT triangulation (OpenCV-version-independent NumPy SVD DLT)
     ua = cv2.undistortPoints(pts_a.T.reshape(-1, 1, 2), K_a, dist_a, P=K_a).reshape(-1, 2).T
     ub = cv2.undistortPoints(pts_b.T.reshape(-1, 1, 2), K_b, dist_b, P=K_b).reshape(-1, 2).T
-    X_h = cv2.triangulatePoints(Pa, Pb, ua, ub)
-    X_3d = (X_h[:3] / X_h[3:4]).T
+    X_3d = _triangulate_dlt(Pa, Pb, ua, ub)
     gt_3d = board_corners_3d[common]
     errs_mm = np.linalg.norm(X_3d - gt_3d, axis=1) * 1000.0
     rms_mm = float(np.sqrt(np.mean(errs_mm ** 2)))
@@ -190,14 +215,216 @@ def calibrate_stereo_extrinsics(
     }
 
 
+def export_mujoco_camera_attrs(
+    K: np.ndarray,
+    rvec_world_to_cam: np.ndarray,
+    tvec_world_to_cam: np.ndarray,
+    img_h: int = 1080,
+) -> dict[str, str]:
+    """Convert OpenCV pinhole `(K, rvec, tvec)` (world->cam, +X right, +Y down, +Z fwd)
+    into exact MuJoCo OpenGL `<camera pos="..." xyaxes="..." fovy="..."/>` attributes."""
+    R_wc, _ = cv2.Rodrigues(np.asarray(rvec_world_to_cam, dtype=np.float64).reshape(3, 1))
+    t_wc = np.asarray(tvec_world_to_cam, dtype=np.float64).reshape(3, 1)
+    # Camera center in world coords: C_w = -R^T * t
+    C_w = (-R_wc.T @ t_wc).reshape(3)
+    # Camera axes in world coords: OpenCV +X right -> MuJoCo +X; OpenCV -Y up -> MuJoCo +Y
+    x_axis = R_wc[0, :]
+    y_axis = -R_wc[1, :]
+    fy = float(K[1, 1])
+    fovy_deg = float(2.0 * np.degrees(np.arctan2(img_h / 2.0, fy)))
+    return {
+        "pos": f"{C_w[0]:.5f} {C_w[1]:.5f} {C_w[2]:.5f}",
+        "xyaxes": (
+            f"{x_axis[0]:.6f} {x_axis[1]:.6f} {x_axis[2]:.6f} "
+            f"{y_axis[0]:.6f} {y_axis[1]:.6f} {y_axis[2]:.6f}"
+        ),
+        "fovy": f"{fovy_deg:.3f}",
+    }
+
+
+def calibrate_stereo_extrinsics_multipose(
+    K_a: np.ndarray,
+    dist_a: np.ndarray,
+    K_b: np.ndarray,
+    dist_b: np.ndarray,
+    shared_pairs: list[tuple[np.ndarray, np.ndarray]],
+    board: Any | None = None,
+    holdout_count: int = 1,
+) -> dict[str, Any]:
+    """Multi-pose `cv2.stereoCalibrate` with strict HELD-OUT 3D triangulation verification."""
+    if board is None:
+        board, _ = build_charuco_board()
+    if len(shared_pairs) < 2:
+        raise RuntimeError(f"Multi-pose stereo requires >= 2 shared pairs (got {len(shared_pairs)})")
+    board_corners_3d = np.asarray(board.getChessboardCorners(), dtype=np.float32)
+    h, w = shared_pairs[0][0].shape[:2]
+
+    obj_list, img_a_list, img_b_list, common_ids_list = [], [], [], []
+    for fa, fb in shared_pairs:
+        ca, ida = detect_charuco_corners(fa, board)
+        cb, idb = detect_charuco_corners(fb, board)
+        if ca is None or ida is None or cb is None or idb is None:
+            continue
+        ma = {int(i): ca[k, 0] for k, i in enumerate(ida.reshape(-1))}
+        mb = {int(i): cb[k, 0] for k, i in enumerate(idb.reshape(-1))}
+        common = sorted(set(ma) & set(mb))
+        if len(common) < 6:
+            continue
+        obj_list.append(board_corners_3d[common])
+        img_a_list.append(np.array([ma[i] for i in common], dtype=np.float32).reshape(-1, 1, 2))
+        img_b_list.append(np.array([mb[i] for i in common], dtype=np.float32).reshape(-1, 1, 2))
+        common_ids_list.append(common)
+
+    if len(obj_list) < 2:
+        raise RuntimeError(f"Insufficient co-visible multi-pose ChArUco pairs: {len(obj_list)} < 2")
+
+    n_hold = min(max(1, int(holdout_count)), len(obj_list) - 1)
+    tr_obj, tr_a, tr_b = obj_list[:-n_hold], img_a_list[:-n_hold], img_b_list[:-n_hold]
+    ho_obj, ho_a, ho_b = obj_list[-n_hold:], img_a_list[-n_hold:], img_b_list[-n_hold:]
+
+    rms_stereo, _, _, _, _, R_ab, T_ab, _, _ = cv2.stereoCalibrate(
+        tr_obj, tr_a, tr_b, K_a, dist_a, K_b, dist_b, (w, h),
+        flags=cv2.CALIB_FIX_INTRINSIC,
+    )
+    # Evaluate 3D triangulation strictly on HELD-OUT stereo pairs (cam A frame -> board local via rigid alignment)
+    Pa = K_a @ np.hstack([np.eye(3), np.zeros((3, 1))])
+    Pb = K_b @ np.hstack([R_ab, T_ab.reshape(3, 1)])
+    errs_mm_all: list[float] = []
+    for o_pts, pa_pts, pb_pts in zip(ho_obj, ho_a, ho_b):
+        ua = cv2.undistortPoints(pa_pts.astype(np.float64), K_a, dist_a, P=K_a).reshape(-1, 2).T
+        ub = cv2.undistortPoints(pb_pts.astype(np.float64), K_b, dist_b, P=K_b).reshape(-1, 2).T
+        X3 = _triangulate_dlt(Pa, Pb, ua, ub)
+        # Compare pairwise corner distances (metric scale-invariant, zero in-sample PnP leakage!)
+        d_tri = np.linalg.norm(X3[:, None, :] - X3[None, :, :], axis=-1)
+        d_gt = np.linalg.norm(o_pts.astype(np.float64)[:, None, :] - o_pts.astype(np.float64)[None, :, :], axis=-1)
+        tri_u = np.triu_indices(len(X3), k=1)
+        errs_mm_all.extend((np.abs(d_tri[tri_u] - d_gt[tri_u]) * 1000.0).tolist())
+
+    rms_mm = float(np.sqrt(np.mean(np.square(errs_mm_all))))
+    max_mm = float(np.max(errs_mm_all))
+    return {
+        "ok": bool(rms_mm <= MAX_TRIANG_ERR_MM),
+        "train_pairs": len(tr_obj),
+        "heldout_pairs": len(ho_obj),
+        "stereo_reproj_rms_px": round(float(rms_stereo), 4),
+        "heldout_triangulation_rms_mm": round(rms_mm, 3),
+        "heldout_triangulation_max_mm": round(max_mm, 3),
+        "unlocks_metric_certified": bool(rms_mm <= MAX_TRIANG_ERR_MM),
+        "R_a_to_b": R_ab.tolist(),
+        "T_a_to_b": T_ab.reshape(-1).tolist(),
+        "calibrated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+    }
+
+
+def run_zero_contact_capture_session(
+    side_dev: int = 2,
+    top_dev: int = 4,
+    out_json: pathlib.Path = pathlib.Path("calib/dual_cam_pinhole_charuco_v1.json"),
+    target_views: int = 12,
+    min_views: int = 6,
+    width: int = 1920,
+    height: int = 1080,
+) -> dict[str, Any]:
+    """Interactive zero-contact ChArUco capture session (strictly Torque_Enable=0, no motor bus).
+
+    Default V4L2 mapping verified on pop-os: SIDE=/dev/video2, TOP=/dev/video4.
+    Collects >= 12 varied poses including >= 4 co-visible stereo pairs (reserving >= 2 held-out).
+    """
+    board, _ = build_charuco_board()
+    cap_side = cv2.VideoCapture(int(side_dev), cv2.CAP_V4L2)
+    cap_top = cv2.VideoCapture(int(top_dev), cv2.CAP_V4L2)
+    for cap in (cap_side, cap_top):
+        cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, int(width))
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, int(height))
+
+    side_frames: list[np.ndarray] = []
+    top_frames: list[np.ndarray] = []
+    shared_pairs: list[tuple[np.ndarray, np.ndarray]] = []
+    try:
+        if not (cap_side.isOpened() and cap_top.isOpened()):
+            raise RuntimeError(f"Failed to open cameras side=/dev/video{side_dev}, top=/dev/video{top_dev}")
+        print(
+            f"[ZERO-CONTACT CHARUCO CALIB] Torque_Enable=0 (no motor driver imported). "
+            f"SIDE=/dev/video{side_dev}, TOP=/dev/video{top_dev}. "
+            f"Collect {target_views} varied static poses of calib/charuco_7x5_a4.png (min {min_views}, >=4 co-visible)."
+        )
+        for idx in range(int(target_views)):
+            resp = input(f"Pose {idx + 1}/{target_views} — place ChArUco sheet & press Enter (or 'q' to finish): ").strip().lower()
+            if resp == "q":
+                break
+            for _ in range(5):
+                cap_side.grab()
+                cap_top.grab()
+            ok_s, fr_s = cap_side.read()
+            ok_t, fr_t = cap_top.read()
+            if not (ok_s and ok_t):
+                print("  WARN: camera frame read failed; retry pose.")
+                continue
+            cs, ids_s = detect_charuco_corners(fr_s, board)
+            ct, ids_t = detect_charuco_corners(fr_t, board)
+            n_s = 0 if ids_s is None else len(ids_s)
+            n_t = 0 if ids_t is None else len(ids_t)
+            print(f"  Detected corners -> SIDE={n_s}, TOP={n_t}")
+            if n_s >= 6:
+                side_frames.append(fr_s)
+            if n_t >= 6:
+                top_frames.append(fr_t)
+            if n_s >= 6 and n_t >= 6:
+                shared_pairs.append((fr_s, fr_t))
+    finally:
+        cap_side.release()
+        cap_top.release()
+
+    if len(side_frames) < min_views or len(top_frames) < min_views or len(shared_pairs) < 2:
+        raise RuntimeError(
+            f"Insufficient valid ChArUco captures: side={len(side_frames)}, top={len(top_frames)}, "
+            f"shared_pairs={len(shared_pairs)} (need >= {min_views} each + >= 2 shared)."
+        )
+
+    cal_side = calibrate_single_camera_charuco(side_frames, board=board, min_views=min_views)
+    cal_top = calibrate_single_camera_charuco(top_frames, board=board, min_views=min_views)
+    Ks, ds = np.asarray(cal_side["K"], dtype=np.float64), np.asarray(cal_side["dist"], dtype=np.float64)
+    Kt, dt_v = np.asarray(cal_top["K"], dtype=np.float64), np.asarray(cal_top["dist"], dtype=np.float64)
+    stereo_mp = calibrate_stereo_extrinsics_multipose(
+        Ks, ds, Kt, dt_v, shared_pairs, board=board, holdout_count=min(2, max(1, len(shared_pairs) // 3))
+    )
+    payload = {
+        "schema": "zk0-dual-cam-charuco-pinhole-v2",
+        "zero_contact": True,
+        "side_dev": int(side_dev),
+        "top_dev": int(top_dev),
+        "calibrated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "ok": bool(cal_side["ok"] and cal_top["ok"] and stereo_mp["ok"]),
+        "unlocks_metric_certified": bool(cal_side["ok"] and cal_top["ok"] and stereo_mp["unlocks_metric_certified"]),
+        "side": cal_side,
+        "top": cal_top,
+        "stereo_multipose": stereo_mp,
+    }
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return payload
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Zero-contact dual-camera ChArUco pinhole calibration.")
     ap.add_argument("--generate-board", type=pathlib.Path, default=None, help="Write printable ChArUco PNG.")
+    ap.add_argument("--capture-session", action="store_true", help="Run interactive zero-contact capture (Torque_Enable=0).")
+    ap.add_argument("--side-dev", type=int, default=2, help="SIDE camera V4L2 index (default 2).")
+    ap.add_argument("--top-dev", type=int, default=4, help="TOP camera V4L2 index (default 4).")
+    ap.add_argument("--views", type=int, default=12, help="Target ChArUco poses (default 12).")
+    ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("calib/dual_cam_pinhole_charuco_v1.json"))
     args = ap.parse_args()
     if args.generate_board is not None:
         out = generate_printable_board_png(args.generate_board)
         print(json.dumps({"ok": True, "board_png": str(out)}))
         return 0
+    if args.capture_session:
+        res = run_zero_contact_capture_session(
+            side_dev=args.side_dev, top_dev=args.top_dev, out_json=args.out, target_views=args.views
+        )
+        print(json.dumps({"ok": res["ok"], "out": str(args.out), "unlocks_metric_certified": res["unlocks_metric_certified"]}))
+        return 0 if res["ok"] else 1
     ap.print_help()
     return 0
 
