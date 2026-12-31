@@ -73,7 +73,7 @@ def detect_charuco_corners(
     corners, ids, _, _ = detector.detectBoard(gray)
     if corners is None or ids is None or len(ids) < 6:
         return None, None
-    return corners.astype(np.float32), ids.astype(np.int32)
+    return corners.reshape(-1, 1, 2).astype(np.float32), ids.reshape(-1, 1).astype(np.int32)
 
 
 def calibrate_single_camera_charuco(
@@ -186,8 +186,10 @@ def calibrate_stereo_extrinsics(
     Pa = K_a @ np.hstack([Ra, tvec_a.reshape(3, 1)])
     Pb = K_b @ np.hstack([Rb, tvec_b.reshape(3, 1)])
 
-    map_a = {int(i): ca[k, 0] for k, i in enumerate(ida.reshape(-1))}
-    map_b = {int(i): cb[k, 0] for k, i in enumerate(idb.reshape(-1))}
+    ca2 = ca.reshape(-1, 2)
+    cb2 = cb.reshape(-1, 2)
+    map_a = {int(i): ca2[k] for k, i in enumerate(ida.reshape(-1))}
+    map_b = {int(i): cb2[k] for k, i in enumerate(idb.reshape(-1))}
     common = sorted(set(map_a) & set(map_b))
     if len(common) < 6:
         raise RuntimeError(f"Insufficient co-visible ChArUco corners: {len(common)} < 6")
