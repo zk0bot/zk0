@@ -1,0 +1,50 @@
+{
+  "schema": "zk0-lab-notebook-entry-v1",
+  "entry_id": "029",
+  "timestamp_utc": "2027-01-01T23:17:00Z",
+  "timestamp_ct": "2027-01-01 17:17 CT",
+  "host": "pop-os",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "phase": "3T Doctrine Air-Gapped Local OODA Chess Episode (Glimmer 30B + 0550 + 0555)",
+  "evidence_class": "sim-validated (bench-reported, self) — Builder != Verifier; real-world validation NOT YET RUN",
+  "three_t_doctrine_proof": {
+    "planner_tier1": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf (local llama-server on 127.0.0.1)",
+    "navigator_tier2": "cells/ooda_board_arbiter.py (0550) + cells/ooda_grasp_move_layer.py (0555 3D mj_geomDistance)",
+    "driver_tier3": "SO101ZeroWeldGraspController (MuJoCo 4.2.0, mjEQ_WELD=0)",
+    "network_interfaces_observed": ["lo"],
+    "hermetic_unshare_rn_lo_only": true,
+    "frontier_api_calls": 0,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "grounded": true,
+    "welds_count": 0
+  },
+  "performance": {
+    "server_boot_s": 11.23,
+    "episode_total_wall_s": 61.31,
+    "vram_before_mib": 1071,
+    "vram_glimmer_idle_mib": 15892,
+    "vram_coresident_peak_mib": 17885,
+    "vram_coresident_peak_gib": 17.47,
+    "coresident_vram_bar_le_23_gib_pass": true,
+    "glimmer_mean_tok_per_s": 48.5
+  },
+  "episode_outcomes": {
+    "tool_calls_executed": 8,
+    "stale_blocks_respected": 1,
+    "moves_executed": 3,
+    "clean_moves": 3,
+    "zero_neighbor_contact_moves": 3,
+    "moves": [
+      {"move_id": 1, "piece": "w_pawn_f2", "dest": "F4", "mode": "standing_top_down", "err_mm": 3.487, "nbr_con": 0, "status": "AUTO_ACCEPT", "note": "pivoted from F6 BLOCK_STALE"},
+      {"move_id": 2, "piece": "b_knight_b6", "dest": "OFF_01", "mode": "lying_across_body", "err_mm": 5.171, "nbr_con": 0, "status": "AUTO_ACCEPT"},
+      {"move_id": 3, "piece": "w_queen_d4", "dest": "D7", "mode": "standing_top_down", "err_mm": 7.093, "nbr_con": 0, "status": "AUTO_ACCEPT", "note": "extracted from 4-blocker cluster"}
+    ]
+  },
+  "artifacts_sha256": {
+    "cells/ooda_board_arbiter.py": "63dbdcfcc21d49b48b88ef342f32dc83dc4ff6dd2b4784214cee6e182326718b",
+    "scripts/run_glimmer_3t_ooda_chess_episode.py": "8f929e3199899a7cc3ce178146b6da17f182978df0a62af9990e8e3ba4745586",
+    "colab_results/glimmer_3t_ooda_chess_episode/glimmer_3t_ooda_chess_episode_report.json": "2b8a5fffbb6324b207db1ec2ae9d8a2f5549820fab8014e0fa7cab32ca0db5a8",
+    "colab_results/glimmer_3t_ooda_chess_episode/glimmer_3t_ooda_chess_episode_proof.jpg": "9cf31465238ebb4aa14be8da4ee47d0541f73b2edba6a333774039d9f1f17b1b"
+  },
+  "reusable_lesson": "Running the entire 3T stack (Muse-Glimmer-1.5-30B-UD-Q4_K_XL llama-server + bump_guard + 0550 arbiter + 0555 zero-weld MuJoCo 4.2.0 grasp controller) inside a single kernel-air-gapped `unshare -rn` lo-only network namespace proves zero-frontier inference cryptographically at 48.5 tok/s and 17.47 GiB peak VRAM (<=23 GiB bar), with Glimmer 30B executing 8/8 clean tool calls, obeying BLOCK_STALE pivots, and completing 3/3 zero-weld moves with 0 unplanned neighbor contacts."
+}

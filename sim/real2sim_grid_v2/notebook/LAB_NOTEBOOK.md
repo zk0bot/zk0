@@ -539,3 +539,20 @@
   - **Overall:** **`49/50` (`98.00%`) clean** | **`50/50` (`100%`) zero unplanned neighbor contacts** (`0` contact steps total, `max_nbr_disp = 0.092 mm <= 5.0 mm`, `mean_pos_err = 6.24 mm`, `p95 = 12.35 mm`, `14` neighbor relocations cleanly executed, `mjEQ_WELD = 0`).
   - **Breakdown:** `standing` `27/28 (96.4%)`, `lying` `10/10 (100.0%)`, `straddling` `6/6 (100.0%)`, `crowded_reloc` `6/6 (100.0%)`. Single failure (`Move 07 H1 rook -> E1`, closest inner corner `r = 93.4 mm`) failed safely (`proprioceptive_held = False`, `0` neighbor contacts, `0.00 mm` neighbor disp, `0.0°` tilt).
 - **Reusable Lesson:** *Four real-physics kinematics upgrades lifted zero-weld MuJoCo `4.2.0` chess grasping from `56%` to `98%` (`49/50`) with `50/50` zero neighbor contacts: symmetric virtual pinch for the asymmetric moving jaw, surface-aware elbow-up IK with bottom-up branch seeding and `wrist_roll` stop avoidance, 3D `mj_geomDistance` corridor clearance with outside-in neighbor relocation, and level side-by-side jaws on tilted far-rank corners.*
+
+
+---
+
+## Entry 029 — 2027-01-01 17:17 CT (`2027-01-01T23:17Z`) — Air-Gapped (`unshare -rn`, `lo`-Only) Local **Glimmer 30B** 3T OODA Chess Episode: **`8/8` Tool Calls, `3/3` Clean Zero-Weld Moves (`0` Neighbor Contacts), Live `BLOCK_STALE` Pivot, `17.47 GiB <= 23 GiB` VRAM, `48.5 tok/s`**
+
+- **Record JSON:** [`notebook/entries/20270101T231700Z_glimmer_3t_airgapped_ooda_chess_episode.json`](file:///home/ivelin/zk0-r2s-grid-v2/notebook/entries/20270101T231700Z_glimmer_3t_airgapped_ooda_chess_episode.json) | **Report:** [`colab_results/glimmer_3t_ooda_chess_episode/glimmer_3t_ooda_chess_episode_report.json`](file:///home/ivelin/zk0-r2s-grid-v2/colab_results/glimmer_3t_ooda_chess_episode/glimmer_3t_ooda_chess_episode_report.json) | **Proof:** [`glimmer_3t_ooda_chess_episode_proof.jpg`](file:///home/ivelin/zk0-r2s-grid-v2/colab_results/glimmer_3t_ooda_chess_episode/glimmer_3t_ooda_chess_episode_proof.jpg)
+- **Evidence Class:** `sim-validated (bench-reported, self) — Builder != Verifier` (`Torque_Enable = [0]*6`, `grounded = true`, `mjEQ_WELD = 0`, `SO-101 only, TX-101 parity owed`). Real-world validation is `NOT YET RUN`.
+- **3T Doctrine Air-Gap Proof:** Executed `scripts/run_glimmer_3t_ooda_chess_episode.py` (`sha256=8f929e31...`) inside a single Linux kernel network namespace (`unshare -rn bash -c "ip link set lo up && ..."`) with `ifaces = ['lo']` (`hermetic_lo_only = True`, `0` outbound frontier calls possible!).
+  - **Tier-1 Planner:** `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf` served via local `llama-server` (`127.0.0.1:18093`, booted `11.23 s`, **`48.5 tok/s`** mean across 8 tool turns, co-resident peak VRAM **`17,885 MiB` = `17.47 GiB <= 23.0 GiB` PASS**).
+  - **Tier-2 Navigator + Tier-3 Driver:** `observe_and_sync_twin` (`bump_guard_ok = True`, `observe_wall_s = 5.30 s <= 15.0 s`, `pose_only_asset_reuse = True` on `wegiel_royal_30_*@2.1.0`) + `0550` `OODABoardArbiter` (`margin_m = 11 mm`) + `0555` `SO101ZeroWeldGraspController` (`MuJoCo 4.2.0`, `mjEQ_WELD = 0`).
+- **Live Autonomous Episode Outcomes (`61.31 s` total wall):**
+  1. `turn=00`: `observe_and_sync_twin()` -> `63 AUTO_ACCEPT / 1 STALE_GATE (F6 conf=0.65)`, `board_roi_clear = True`.
+  2. `turn=01 -> 03`: Tested `w_pawn_f2 -> F6` -> received `BLOCK_STALE`, refused execution, autonomously pivoted to `F4` (`ALLOW`) -> **`CLEAN` (`3.487 mm`, `held=True`, `0` neighbor contacts, `AUTO_ACCEPT`)**.
+  3. `turn=04 -> 05`: Recovered fallen `b_knight_b6 -> OFF_01` (`lying_across_body`) -> **`CLEAN` (`5.171 mm`, `held=True`, `0` neighbor contacts, `AUTO_ACCEPT`)**.
+  4. `turn=06 -> 07`: Extracted crowded `w_queen_d4 -> D7` from inside a 4-blocker pawn cluster -> **`CLEAN` (`7.093 mm`, `held=True`, `0` neighbor contacts, `AUTO_ACCEPT`)**.
+- **Reusable Lesson:** *The entire 3T local chess OODA stack runs end-to-end inside a single kernel-air-gapped `unshare -rn` namespace (`17.47 GiB` peak VRAM on RTX 3090, `48.5 tok/s`, `61.3 s` total) with `Muse-Glimmer-1.5-30B` reliably calling tools, obeying `0550` stale-gate blocks, and rehearsing `3/3` clean zero-weld MuJoCo `4.2.0` moves with zero frontier dependency.*

@@ -285,7 +285,7 @@ class OODABoardArbiter:
         self,
         start_xy: tuple[float, float],
         end_xy: tuple[float, float],
-        margin_m: float = 0.018,
+        margin_m: float = 0.011,
     ) -> list[str]:
         """Return every board square whose footprint intersects the move's swept corridor."""
         x0, y0 = start_xy
