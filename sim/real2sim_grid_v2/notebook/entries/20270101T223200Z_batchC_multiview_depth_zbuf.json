@@ -1,0 +1,82 @@
+{
+  "schema": "zk0-lab-notebook-entry-v1",
+  "entry_id": "027",
+  "timestamp_utc": "2027-01-01T22:32:00Z",
+  "timestamp_ct": "2027-01-01 16:32 CT",
+  "host": "pop-os",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "job_id": "batchC_c_multiview_depth_zbuf",
+  "cell_id": "C_MULTIVIEW_DEPTH_ZBUF",
+  "license_spdx": "Apache-2.0 + MIT",
+  "real_frames_in_train": 0,
+  "network_isolation": "unshare -rn (0 outbound calls)",
+  "hardware_safety": {
+    "grounded": true,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "mjEQ_WELD": 0
+  },
+  "evidence_class": "bench-reported (self) — Builder != Verifier",
+  "compounded_on_audited_base": {
+    "entry_025": "calib_static_3cam_v8_3dba_{dec31,jan01_1106}.json (SIDE f=750, k1=-0.12, k2=+0.14; 9/9 SHA-256 audited by antigravity-ios)",
+    "entry_026": "+0.15 mm positive-clearance linearized mj_forward contact barrier (w_col=7500, pen=0.323 mm)"
+  },
+  "verdict": "FALSIFIED (top_iou_drop=0.0300>0.005; marginal_side_or_low_gain=+0.0010<+0.010; uncached_depth_wall=17.19-17.98s>15.0s) — DROP Batch C Z-buffer depth; LOCK C0_audited_compound_base as new all-time multi-day record",
+  "c0_compound_base_metrics": {
+    "dec31": {
+      "top_iou": 0.721,
+      "side_iou": 0.661,
+      "low_opp_iou": 0.569,
+      "mean_3cam_iou": 0.6503,
+      "delta_vs_v7": {"dT": 0.014, "dS": 0.049, "dL": 0.020, "dM": 0.0276},
+      "raw_pen_mm": 0.323,
+      "settle_pen_mm": 0.323,
+      "runout_max_pen_mm": 0.094,
+      "depth_swap_errors": 0,
+      "arm_iou": {"top": 0.803, "side": 0.808, "low_opp": 0.868}
+    },
+    "jan01_1106": {
+      "top_iou": 0.723,
+      "side_iou": 0.615,
+      "low_opp_iou": 0.604,
+      "mean_3cam_iou": 0.6473,
+      "delta_vs_v7": {"dT": -0.001, "dS": 0.035, "dL": -0.010, "dM": 0.0080},
+      "raw_pen_mm": 0.323,
+      "settle_pen_mm": 0.323,
+      "runout_max_pen_mm": 0.0,
+      "depth_swap_errors": 0,
+      "arm_iou": {"top": 0.771, "side": 0.854, "low_opp": 0.848}
+    }
+  },
+  "batchC_depth_variants_vs_C0": {
+    "C1_depth_zbuf_steep": {
+      "dec31": {"T": 0.709, "S": 0.655, "L": 0.564, "mean": 0.6427, "dT": -0.012, "dS": -0.006, "dL": -0.005, "ro_mm": 0.0, "swaps": 0, "cached_wall_s": 12.111},
+      "jan01": {"T": 0.721, "S": 0.615, "L": 0.607, "mean": 0.6477, "dT": -0.002, "dS": 0.0, "dL": 0.003, "ro_mm": 0.0, "swaps": 0, "cached_wall_s": 12.865}
+    },
+    "C2_depth_zbuf_3cam_occ": {
+      "dec31": {"T": 0.719, "S": 0.664, "L": 0.563, "mean": 0.6487, "dT": -0.002, "dS": 0.003, "dL": -0.006, "ro_mm": 0.243, "swaps": 0, "cached_wall_s": 12.343},
+      "jan01": {"T": 0.693, "S": 0.614, "L": 0.609, "mean": 0.6387, "dT": -0.030, "dS": -0.001, "dL": 0.005, "ro_mm": 0.0, "phantom_rate": 0.031, "swaps": 0, "cached_wall_s": 13.101}
+    },
+    "uncached_depth_extraction_diag": {
+      "dec31_wall_s": 17.98,
+      "jan01_wall_s": 17.19,
+      "med_ma_moge_diff_mm": {
+        "top": [22.15, 21.90],
+        "side": [156.76, 175.68],
+        "low_opp": [47.03, 85.79]
+      },
+      "valid_depth_frac_after_45mm_gate": {
+        "top": [0.405, 0.384],
+        "side": [0.0, 0.0],
+        "low_opp": [0.087, 0.007]
+      }
+    }
+  },
+  "artifacts_sha256": {
+    "cells/opendiff_refiner_batchC_depth_zbuf.py": "1765520e40f299d81492d5a494d595bd066bf7f924796fa3f6deebcf0905cb1b",
+    "scripts/run_batchC_multiview_depth_zbuf.py": "b81513721fa40415de0df56c540dbcaca048d84bb57199ba899d6a46dfe4ddf3",
+    "colab_results/batchC_c_multiview_depth_zbuf/batchC_depth_zbuf_report.json": "09b5457a0f60e7a0d9ca8e9fca1587d492d6b9e90e00a69b2ab93e38a1bb94fb",
+    "colab_results/batchC_c_multiview_depth_zbuf/batchC_depth_zbuf_s8_overlay.jpg": "c2e9da171b502a6a02b543879e61ac2ef3f4b5435aa36ccafd0914a0f3dc9c56"
+  },
+  "reusable_lesson": "On calibrated multi-view tabletop scenes with <1 mm pinhole reprojection (v8_3dba) and a +0.15 mm mj_forward contact barrier, foundation depth (MapAnything-Apache + MoGe-1 r=9) has 22-176 mm cross-model disagreement across thin 19-24 mm pieces and adds 17.2-18.0 s uncached latency while degrading TOP IoU (-0.012..-0.030). Quick-fail cleanly drops Batch C Z-buffer depth and locks C0_audited_compound_base (0.6503/0.6473 mean3, 0.323 mm pen, 0 depth swaps) straight into Phase OODA-Sim-Chess (0550 + 0555)."
+}
