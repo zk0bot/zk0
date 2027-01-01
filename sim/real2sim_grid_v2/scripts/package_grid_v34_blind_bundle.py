@@ -54,6 +54,9 @@ PASS_BARS_V34 = ROOT / "PASS_BARS_v34_preregistered.md"
 DEFAULT_V34_CELLS = [
     "V34_C0_frozen_v33_ref",
     "V34_C1_elev_gated_flagship",
+    "V34_C1_elev_gated_ae",
+    "V34_C1_light_dr_ae",
+    "V34_C1_light_dr_1280_ae",
     "V34_C1_scene_adapter_full_replay",
     "V34_C1_textured_lora",
     "V34_C1H_sahi_clusterzoom_dedup",
@@ -96,7 +99,7 @@ def main() -> int:
     shared_dir.mkdir(parents=True, exist_ok=True)
 
     calib_raw = json.loads(calib_path.read_text())
-    calib_clean = P33.sanitize_calib_v6(calib_raw)
+    calib_clean = P33.sanitize_json_obj(P33.sanitize_calib_v6(calib_raw))
     calib_clean["schema"] = "zk0-grid-v34-static-3cam-calib"
     calib_out_p = shared_dir / "calib_static_3cam_v7.json"
     calib_out_p.write_text(json.dumps(calib_clean, indent=2), encoding="utf-8")
@@ -162,10 +165,23 @@ def main() -> int:
         "keyframe_name": "observed_pose",
         "joint_names": ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"],
         "lockstep_skew_s": man.get("lockstep_skew_s"),
+        "bracketed_max_tick_drift": man.get("bracketed_max_tick_drift"),
+        "lockstep_pass_bracketed_zero_drift": man.get("lockstep_pass_bracketed_zero_drift"),
         "raw_servo_telemetry": {
+            "ts_utc_before": man.get("servo_before", {}).get("utc"),
             "ts_utc": servo_raw.get("utc", servo_raw.get("ts_utc")),
             "torque_enable": servo_raw.get("torque_enable", [0, 0, 0, 0, 0, 0]),
+            "present_position_ticks": servo_raw.get("present_position_ticks"),
             "q_mj_deg": q_mj_deg,
+        },
+        "camera_capture_proof": {
+            ck: {
+                "utc": man.get("cameras", {}).get(ck, {}).get("utc"),
+                "sha256": man.get("cameras", {}).get(ck, {}).get("sha256"),
+                "mean_L": man.get("cameras", {}).get(ck, {}).get("mean_L"),
+            }
+            for ck in ["top", "side", "low_opp"]
+            if ck in man.get("cameras", {})
         },
         "expected_keyframe_qpos_deg": q_mj_deg,
         "expected_keyframe_qpos_rad": [round(math.radians(v), 6) for v in q_mj_deg],
@@ -277,7 +293,7 @@ def main() -> int:
     (shared_dir / "board_ocr_0deg_report.json").write_text(json.dumps(ocr_report, indent=2), encoding="utf-8")
 
     # Fail-closed leak + JSON path + STL header scan
-    extra_pats = P33.FORBIDDEN_LEAK_PATTERNS + [r"\bV34_C\d", r"\bV34_NEG_", r"\belev_gated\b", r"\btextured_lora\b"]
+    extra_pats = P33.FORBIDDEN_LEAK_PATTERNS + [r"\bV34_C\d", r"\bV34_NEG_", r"\belev_gated\b", r"\btextured_lora\b", r"\blight_dr\b"]
     leaks = []
     for fpath in sorted(stage_dir.rglob("*")):
         if not fpath.is_file():
