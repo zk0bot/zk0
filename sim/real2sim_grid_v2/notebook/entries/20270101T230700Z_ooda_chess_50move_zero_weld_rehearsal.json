@@ -1,0 +1,62 @@
+{
+  "schema": "zk0-lab-notebook-entry-v1",
+  "entry_id": "028",
+  "timestamp_utc": "2027-01-01T23:07:00Z",
+  "timestamp_ct": "2027-01-01 17:07 CT",
+  "host": "pop-os",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "phase": "Phase OODA-Sim-Chess (0550 + 0555)",
+  "evidence_class": "sim-validated (bench-reported, self) — Builder != Verifier; real-world validation NOT YET RUN; >=95% + 0 neighbor contacts bar is a PROPOSAL pending founder ratification",
+  "hardware_safety": {
+    "grounded": true,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "mjEQ_WELD_asserted": 0,
+    "real_frames_in_train": 0,
+    "network_isolation": "unshare -rn (0 frontier API calls)"
+  },
+  "compounded_base": {
+    "entry_025": "calib_static_3cam_v8_3dba_dec31.json + so101_realistic_bare_v2_3dba.xml (9/9 SHA-256 raw-audited)",
+    "entry_026": "+0.15 mm positive-clearance barrier layered onto 5.5 mm 3D mj_geomDistance corridor check",
+    "entry_027": "locked C0_audited_compound_base real2sim twin (0.6503/0.6473 mean3, 0 depth swaps)"
+  },
+  "arbiter_0550_suite": {
+    "passed": 7,
+    "total": 7,
+    "post_move_contacts_logged": 50,
+    "auto_accept_count": 43,
+    "provisional_version": 43,
+    "official_version": 0
+  },
+  "rehearsal_50move_results": {
+    "mujoco_version": "4.2.0",
+    "injected_noise_sigma_xy_mm": 1.6,
+    "injected_noise_sigma_yaw_deg": 3.0,
+    "total_moves": 50,
+    "clean_moves": 49,
+    "clean_move_rate_pct": 98.0,
+    "zero_neighbor_contact_moves": 50,
+    "total_unplanned_neighbor_contacts": 0,
+    "max_neighbor_disp_mm": 0.092,
+    "mean_moved_piece_pos_err_mm": 6.24,
+    "p95_moved_piece_pos_err_mm": 12.35,
+    "max_ik_err_mm": 6.002,
+    "neighbor_relocations_triggered": 14,
+    "welds_count_max": 0,
+    "proposed_sim_bar_95pct_zero_nbr_met": true,
+    "by_category": {
+      "standing": {"total": 28, "clean": 27, "clean_pct": 96.4, "zero_nbr": 28, "mean_err_mm": 7.31, "max_nbr_disp_mm": 0.092},
+      "lying": {"total": 10, "clean": 10, "clean_pct": 100.0, "zero_nbr": 10, "mean_err_mm": 6.87, "max_nbr_disp_mm": 0.0},
+      "straddling": {"total": 6, "clean": 6, "clean_pct": 100.0, "zero_nbr": 6, "mean_err_mm": 3.07, "max_nbr_disp_mm": 0.0},
+      "crowded_reloc": {"total": 6, "clean": 6, "clean_pct": 100.0, "zero_nbr": 6, "mean_err_mm": 3.38, "max_nbr_disp_mm": 0.0}
+    },
+    "single_failure_note": "Move 07 (H1 rook -> E1, closest inner corner r=93.4 mm from base): safely detected proprioceptive miss (held=False, 0 neighbor contacts, 0.00 mm neighbor disp, 0.0 deg tilt)."
+  },
+  "artifacts_sha256": {
+    "cells/ooda_board_arbiter.py": "d8c98dc0df0d4064bf3b9161c0c374505697452e2be758599c6cb0323ad63765",
+    "cells/ooda_grasp_move_layer.py": "607a4bb3d9f652cd2976bffe5f421e941cc32410e786d1fceb0e3b473e52164d",
+    "scripts/run_ooda_chess_50move_rehearsal.py": "752a4f4074bf1237972001871b7775afa96bd96e805006745fef82dffd6b9567",
+    "colab_results/ooda_chess_50move_rehearsal/ooda_50move_rehearsal_report.json": "566bf1eb4991ba37ba7c628ecee8edaeed4e18f7b9777da3dd9642bc0ffc1d08",
+    "colab_results/ooda_chess_50move_rehearsal/ooda_chess_50move_rehearsal_proof.jpg": "12e6fdc8963c26f94fa9ea30c81da6a8997431a1f674a00267fa4752c2e6c13e"
+  },
+  "reusable_lesson": "Four physical robotics fixes took zero-weld SO-101 MuJoCo 4.2.0 grasping from 56% to 98% (49/50) with 50/50 (100%) zero unplanned neighbor contacts: (1) symmetric virtual pinch tracking moving-jaw midpoint p_pinch(q_grip) across its -2.2 cm sweep, (2) surface-aware elbow-up branch enforcement (-0.25 rad over board, -0.55 rad on -26 mm off-board apron) + bottom-up grasp->pre->hover branch seeding + wrist_roll stop avoidance (|q4|<=2.05 rad), (3) true 3D mj_geomDistance corridor clearance (5.5 mm + 0.15 mm barrier) with outside-in neighbor-relocation fallback to verified OFF_01..OFF_16 slots, and (4) level side-by-side jaw orientation on tilted far-rank reaches (tip_dz<=5.5 mm)."
+}
