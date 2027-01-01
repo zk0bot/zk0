@@ -1,0 +1,422 @@
+{
+  "schema": "zk0-batchB-diff-photometric-edge-dino-v1",
+  "job_id": "batchB_c_diff_photometric_edge_dino",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "timestamp_utc": "2027-01-01T21:26:21Z",
+  "status": "bench-reported (self) \u2014 Builder != Verifier",
+  "verdict": "INCONCLUSIVE (PENDING INDEPENDENT AUDIT)",
+  "best_controlled_variant": "B2_v7_3cam_photo_edge_dino",
+  "positive_bar_checks": {
+    "side_or_low_opp_gain_ok": false,
+    "raw_and_settle_pen_ok": true,
+    "cold_wall_ok": true
+  },
+  "falsify_reasons": [],
+  "controlled_summary": {
+    "mean_2day_dS": -0.0035,
+    "mean_2day_dL": 0.013,
+    "max_2day_side_or_low_gain": 0.013,
+    "max_raw_or_settle_pen_mm": 0.323,
+    "max_cold_wall_s": 14.109
+  },
+  "wall_total_s": 122.46,
+  "artifacts_sha256": {
+    "refiner_py": "8517c022b87e09e7cb94c1c2bce45b4cea17111f210ed6643db86466de9cc3c9",
+    "runner_py": "7f63f0373d4e36d2071b439161c353419f3be5b2d316097e9c6d8d24f9b834d6",
+    "proof_s8_overlay_jpg": "e19d49dcc4b391deeb3e7659e4cf63a3cb1d92cb58a5fb87e3bf482d53345b24"
+  },
+  "baselines_v7": {
+    "dec31": {
+      "locked_score": 96.76,
+      "n_pieces": 30,
+      "cardV": 0,
+      "top_iou": 0.707,
+      "side_iou": 0.612,
+      "low_opp_iou": 0.549,
+      "mean_3cam_iou": 0.6227,
+      "dark_recall_top": 0.867,
+      "color_match_frac": 1.0,
+      "phantom_rate": 0.0,
+      "arm_iou_top": 0.808,
+      "arm_iou_side": 0.812,
+      "arm_iou_low_opp": 0.834,
+      "raw_pen_mm": 0.731,
+      "settle_pen_mm": 0.731,
+      "runout_max_pen_mm": 0.0,
+      "cold_wall_s": 14.12,
+      "peak_vram_mb": 642.3,
+      "canonical_bar_fails": [
+        "low_opp_iou=0.549<0.55",
+        "darkR=0.867<0.9"
+      ]
+    },
+    "jan01": {
+      "locked_score": 96.1,
+      "n_pieces": 32,
+      "cardV": 0,
+      "top_iou": 0.724,
+      "side_iou": 0.58,
+      "low_opp_iou": 0.614,
+      "mean_3cam_iou": 0.6393,
+      "dark_recall_top": 0.867,
+      "color_match_frac": 1.0,
+      "phantom_rate": 0.0,
+      "arm_iou_top": 0.771,
+      "arm_iou_side": 0.864,
+      "arm_iou_low_opp": 0.81,
+      "raw_pen_mm": 0.646,
+      "settle_pen_mm": 0.646,
+      "runout_max_pen_mm": 0.261,
+      "cold_wall_s": 14.36,
+      "peak_vram_mb": 682.3,
+      "canonical_bar_fails": [
+        "darkR=0.867<0.9"
+      ]
+    }
+  },
+  "variants": {
+    "B2_v7_steep_edge_dino": {
+      "dec31": {
+        "locked_score": 96.75,
+        "n_pieces": 30,
+        "cardV": 0,
+        "top_iou": 0.707,
+        "side_iou": 0.604,
+        "low_opp_iou": 0.551,
+        "mean_3cam_iou": 0.6207,
+        "dark_recall_top": 0.866,
+        "color_match_frac": 1.0,
+        "phantom_rate": 0.0,
+        "arm_iou_top": 0.807,
+        "arm_iou_side": 0.811,
+        "arm_iou_low_opp": 0.833,
+        "raw_pen_mm": 0.323,
+        "settle_pen_mm": 0.323,
+        "runout_max_pen_mm": 0.0,
+        "cold_wall_s": 14.257,
+        "peak_vram_mb": 642.3,
+        "canonical_bar_fails": [
+          "darkR=0.866<0.9"
+        ]
+      },
+      "jan01": {
+        "locked_score": 95.38,
+        "n_pieces": 32,
+        "cardV": 0,
+        "top_iou": 0.71,
+        "side_iou": 0.578,
+        "low_opp_iou": 0.611,
+        "mean_3cam_iou": 0.633,
+        "dark_recall_top": 0.861,
+        "color_match_frac": 1.0,
+        "phantom_rate": 0.031,
+        "arm_iou_top": 0.771,
+        "arm_iou_side": 0.865,
+        "arm_iou_low_opp": 0.809,
+        "raw_pen_mm": 0.323,
+        "settle_pen_mm": 0.323,
+        "runout_max_pen_mm": 0.0,
+        "cold_wall_s": 13.364,
+        "peak_vram_mb": 691.3,
+        "canonical_bar_fails": [
+          "side_iou=0.578<0.58",
+          "darkR=0.861<0.9"
+        ]
+      },
+      "delta_vs_v7_dec31": {
+        "dT": 0.0,
+        "dS": -0.008,
+        "dL": 0.002,
+        "dM": -0.002
+      },
+      "delta_vs_v7_jan01": {
+        "dT": -0.014,
+        "dS": -0.002,
+        "dL": -0.003,
+        "dM": -0.0063
+      },
+      "s5b_meta_dec31": {
+        "stage": "S5b_OpenDiffRast_BatchB_EdgeDino",
+        "n_in": 30,
+        "n_out": 30,
+        "n_pruned": 0,
+        "views": [
+          "top",
+          "side"
+        ],
+        "w_sobel_edge": 0.25,
+        "w_dinov2_patch_cos": 0.2,
+        "include_low_opp_photometric": false,
+        "dino_calls": 22,
+        "final_sobel_loss": 0.4365,
+        "final_dino_loss": 0.3501,
+        "det_soft_iou_before": {
+          "top": 0.6935,
+          "side": 0.5844
+        },
+        "det_soft_iou_after": {
+          "top": 0.7505,
+          "side": 0.6377
+        },
+        "max_col_pen_mm": 0.0,
+        "wall_s": 4.305
+      },
+      "s5b_meta_jan01": {
+        "stage": "S5b_OpenDiffRast_BatchB_EdgeDino",
+        "n_in": 32,
+        "n_out": 32,
+        "n_pruned": 0,
+        "views": [
+          "top",
+          "side"
+        ],
+        "w_sobel_edge": 0.25,
+        "w_dinov2_patch_cos": 0.2,
+        "include_low_opp_photometric": false,
+        "dino_calls": 22,
+        "final_sobel_loss": 0.4375,
+        "final_dino_loss": 0.3502,
+        "det_soft_iou_before": {
+          "top": 0.7175,
+          "side": 0.6092
+        },
+        "det_soft_iou_after": {
+          "top": 0.7575,
+          "side": 0.6503
+        },
+        "max_col_pen_mm": 0.0,
+        "wall_s": 3.784
+      }
+    },
+    "B2_v7_3cam_photo_edge_dino": {
+      "dec31": {
+        "locked_score": 96.75,
+        "n_pieces": 30,
+        "cardV": 0,
+        "top_iou": 0.697,
+        "side_iou": 0.605,
+        "low_opp_iou": 0.572,
+        "mean_3cam_iou": 0.6247,
+        "dark_recall_top": 0.866,
+        "color_match_frac": 1.0,
+        "phantom_rate": 0.0,
+        "arm_iou_top": 0.808,
+        "arm_iou_side": 0.81,
+        "arm_iou_low_opp": 0.832,
+        "raw_pen_mm": 0.323,
+        "settle_pen_mm": 0.323,
+        "runout_max_pen_mm": 0.0,
+        "cold_wall_s": 13.208,
+        "peak_vram_mb": 927.2,
+        "canonical_bar_fails": [
+          "darkR=0.866<0.9"
+        ]
+      },
+      "jan01": {
+        "locked_score": 96.09,
+        "n_pieces": 32,
+        "cardV": 0,
+        "top_iou": 0.716,
+        "side_iou": 0.58,
+        "low_opp_iou": 0.617,
+        "mean_3cam_iou": 0.6377,
+        "dark_recall_top": 0.867,
+        "color_match_frac": 1.0,
+        "phantom_rate": 0.0,
+        "arm_iou_top": 0.771,
+        "arm_iou_side": 0.867,
+        "arm_iou_low_opp": 0.809,
+        "raw_pen_mm": 0.323,
+        "settle_pen_mm": 0.323,
+        "runout_max_pen_mm": 0.0,
+        "cold_wall_s": 14.109,
+        "peak_vram_mb": 821.2,
+        "canonical_bar_fails": [
+          "darkR=0.867<0.9"
+        ]
+      },
+      "delta_vs_v7_dec31": {
+        "dT": -0.01,
+        "dS": -0.007,
+        "dL": 0.023,
+        "dM": 0.002
+      },
+      "delta_vs_v7_jan01": {
+        "dT": -0.008,
+        "dS": 0.0,
+        "dL": 0.003,
+        "dM": -0.0016
+      },
+      "s5b_meta_dec31": {
+        "stage": "S5b_OpenDiffRast_BatchB_EdgeDino",
+        "n_in": 30,
+        "n_out": 30,
+        "n_pruned": 0,
+        "views": [
+          "top",
+          "side",
+          "low_opp"
+        ],
+        "w_sobel_edge": 0.25,
+        "w_dinov2_patch_cos": 0.2,
+        "include_low_opp_photometric": true,
+        "dino_calls": 22,
+        "final_sobel_loss": 0.4732,
+        "final_dino_loss": 0.3788,
+        "det_soft_iou_before": {
+          "top": 0.6935,
+          "side": 0.5844,
+          "low_opp": 0.0
+        },
+        "det_soft_iou_after": {
+          "top": 0.7435,
+          "side": 0.6388,
+          "low_opp": 0.0
+        },
+        "max_col_pen_mm": 0.157,
+        "wall_s": 4.447
+      },
+      "s5b_meta_jan01": {
+        "stage": "S5b_OpenDiffRast_BatchB_EdgeDino",
+        "n_in": 32,
+        "n_out": 32,
+        "n_pruned": 0,
+        "views": [
+          "top",
+          "side",
+          "low_opp"
+        ],
+        "w_sobel_edge": 0.25,
+        "w_dinov2_patch_cos": 0.2,
+        "include_low_opp_photometric": true,
+        "dino_calls": 22,
+        "final_sobel_loss": 0.4733,
+        "final_dino_loss": 0.3747,
+        "det_soft_iou_before": {
+          "top": 0.7175,
+          "side": 0.6092,
+          "low_opp": 0.0
+        },
+        "det_soft_iou_after": {
+          "top": 0.7628,
+          "side": 0.6518,
+          "low_opp": 0.0
+        },
+        "max_col_pen_mm": 0.0,
+        "wall_s": 4.548
+      }
+    },
+    "B2_v8_3dba_steep_edge_dino": {
+      "dec31": {
+        "locked_score": 96.97,
+        "n_pieces": 30,
+        "cardV": 0,
+        "top_iou": 0.721,
+        "side_iou": 0.66,
+        "low_opp_iou": 0.568,
+        "mean_3cam_iou": 0.6497,
+        "dark_recall_top": 0.88,
+        "color_match_frac": 1.0,
+        "phantom_rate": 0.0,
+        "arm_iou_top": 0.803,
+        "arm_iou_side": 0.808,
+        "arm_iou_low_opp": 0.871,
+        "raw_pen_mm": 0.323,
+        "settle_pen_mm": 0.323,
+        "runout_max_pen_mm": 0.053,
+        "cold_wall_s": 13.079,
+        "peak_vram_mb": 756.1,
+        "canonical_bar_fails": [
+          "darkR=0.880<0.9"
+        ]
+      },
+      "jan01": {
+        "locked_score": 95.97,
+        "n_pieces": 32,
+        "cardV": 0,
+        "top_iou": 0.699,
+        "side_iou": 0.605,
+        "low_opp_iou": 0.604,
+        "mean_3cam_iou": 0.636,
+        "dark_recall_top": 0.872,
+        "color_match_frac": 1.0,
+        "phantom_rate": 0.0,
+        "arm_iou_top": 0.771,
+        "arm_iou_side": 0.849,
+        "arm_iou_low_opp": 0.848,
+        "raw_pen_mm": 0.323,
+        "settle_pen_mm": 0.323,
+        "runout_max_pen_mm": 0.0,
+        "cold_wall_s": 13.429,
+        "peak_vram_mb": 688.8,
+        "canonical_bar_fails": [
+          "darkR=0.872<0.9"
+        ]
+      },
+      "delta_vs_v7_dec31": {
+        "dT": 0.014,
+        "dS": 0.048,
+        "dL": 0.019,
+        "dM": 0.027
+      },
+      "delta_vs_v7_jan01": {
+        "dT": -0.025,
+        "dS": 0.025,
+        "dL": -0.01,
+        "dM": -0.0033
+      },
+      "s5b_meta_dec31": {
+        "stage": "S5b_OpenDiffRast_BatchB_EdgeDino",
+        "n_in": 30,
+        "n_out": 30,
+        "n_pruned": 0,
+        "views": [
+          "top",
+          "side"
+        ],
+        "w_sobel_edge": 0.25,
+        "w_dinov2_patch_cos": 0.2,
+        "include_low_opp_photometric": false,
+        "dino_calls": 22,
+        "final_sobel_loss": 0.4332,
+        "final_dino_loss": 0.3206,
+        "det_soft_iou_before": {
+          "top": 0.6989,
+          "side": 0.6261
+        },
+        "det_soft_iou_after": {
+          "top": 0.7588,
+          "side": 0.7111
+        },
+        "max_col_pen_mm": 0.0,
+        "wall_s": 4.028
+      },
+      "s5b_meta_jan01": {
+        "stage": "S5b_OpenDiffRast_BatchB_EdgeDino",
+        "n_in": 32,
+        "n_out": 32,
+        "n_pruned": 0,
+        "views": [
+          "top",
+          "side"
+        ],
+        "w_sobel_edge": 0.25,
+        "w_dinov2_patch_cos": 0.2,
+        "include_low_opp_photometric": false,
+        "dino_calls": 22,
+        "final_sobel_loss": 0.427,
+        "final_dino_loss": 0.3302,
+        "det_soft_iou_before": {
+          "top": 0.7129,
+          "side": 0.6636
+        },
+        "det_soft_iou_after": {
+          "top": 0.7421,
+          "side": 0.7123
+        },
+        "max_col_pen_mm": 0.0,
+        "wall_s": 3.745
+      }
+    }
+  }
+}

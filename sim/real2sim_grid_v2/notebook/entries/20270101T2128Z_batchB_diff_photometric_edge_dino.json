@@ -1,0 +1,72 @@
+{
+  "entry_id": 26,
+  "timestamp_utc": "2027-01-01T21:28:00Z",
+  "timestamp_ct": "2027-01-01 15:28 CT",
+  "title": "Batch B Cell #2 (batchB_c_diff_photometric_edge_dino): Sobel Interior Edge + Frozen DINOv2-Small Patch-Cosine Inside OpenDiffRast — INCONCLUSIVE (+0.013 2-Day LOW_OPP, Tight Contact Barrier Cuts Pen 0.73->0.32mm / 0.000mm Runout, <=14.26s) + Official Robotics/CAD/Blender/zk0-operator Plugin Sync",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "job_id": "batchB_c_diff_photometric_edge_dino",
+  "cell_id": "C_DIFF_PHOTOMETRIC_EDGE_DINO",
+  "decision_traces_cited": [
+    "DT-2026-12-31-002",
+    "DT-2026-12-31-003",
+    "DT-2026-12-31-009",
+    "DT-2026-12-31-011"
+  ],
+  "hardware_safety": {
+    "grounded": true,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "physical_arm_motion": false,
+    "parity_label": "SO-101 only, TX-101 parity owed"
+  },
+  "inference_fences": {
+    "os_unshare_rn": true,
+    "real_frames_in_train": 0,
+    "frontier_api_calls": 0,
+    "license_spdx": "Apache-2.0"
+  },
+  "status": "bench-reported (self) — Builder != Verifier",
+  "charter_verdict": "INCONCLUSIVE (PENDING INDEPENDENT AUDIT)",
+  "best_controlled_variant": "B2_v7_3cam_photo_edge_dino",
+  "falsify_reasons": [],
+  "positive_bar_checks": {
+    "side_or_low_opp_iou_gain_min_0.020": {
+      "passed": false,
+      "b2_v7_steep_2day_dS": -0.005,
+      "b2_v7_steep_2day_dL": -0.0005,
+      "b2_v7_3cam_photo_2day_dS": -0.0035,
+      "b2_v7_3cam_photo_2day_dL": 0.013,
+      "b2_v7_3cam_photo_dec31_dL": 0.023,
+      "b2_v7_3cam_photo_jan01_dL": 0.003
+    },
+    "raw_and_settle_pen_mm_max_0.55": {
+      "passed": true,
+      "measured_max_mm": 0.323,
+      "runout_exact_tri_pen_mm_5of6": 0.0,
+      "baseline_v7_mm": [0.731, 0.646]
+    },
+    "cold_wall_s_max_15.0": {
+      "passed": true,
+      "measured_range_s": [13.079, 14.257]
+    }
+  },
+  "exploratory_v8_3dba_composition": {
+    "dec31": {"T": 0.721, "S": 0.66, "L": 0.568, "dS_vs_v7": 0.048, "dM_vs_v7": 0.027, "pen_mm": 0.323, "runout_mm": 0.053, "wall_s": 13.079},
+    "jan01": {"T": 0.699, "S": 0.605, "L": 0.604, "dS_vs_v7": 0.025, "dM_vs_v7": -0.0033, "pen_mm": 0.323, "runout_mm": 0.0, "wall_s": 13.429}
+  },
+  "plugins_synced_pop_os": [
+    "blender 1.0.0",
+    "cad 0.6.20",
+    "robotics-simulation 0.2.0",
+    "robotics-planning-and-control 0.2.0",
+    "robotics-hardware-design 0.2.0",
+    "robotics-overview 0.2.0",
+    "human-robot-interaction 0.2.0",
+    "zk0-operator 0.1.0 (6 skills)"
+  ],
+  "artifacts_sha256": {
+    "cells/opendiff_refiner_batchB_edge_dino.py": "8517c022b87e09e7cb94c1c2bce45b4cea17111f210ed6643db86466de9cc3c9",
+    "scripts/run_batchB_diff_photometric_edge_dino.py": "7f63f0373d4e36d2071b439161c353419f3be5b2d316097e9c6d8d24f9b834d6",
+    "colab_results/batchB_c_diff_photometric_edge_dino/batchB_edge_dino_s8_overlay.jpg": "e19d49dcc4b391deeb3e7659e4cf63a3cb1d92cb58a5fb87e3bf482d53345b24"
+  },
+  "reusable_lesson": "Tightening the in-loop linearized mj_forward contact barrier to +0.15 mm positive clearance cleanly halves penetration (0.73->0.32 mm, 0.000 mm exact runout overlap) at 0 ms overhead (KEEP!). In contrast, flat Lambertian clay-shaded Sobel + DINOv2 (224px) inside OpenDiffRast yields only +0.013 2-day LOW_OPP gain (INCONCLUSIVE < +0.020 bar) with a -0.008..-0.010 TOP trade-off because clay shading lacks wood grain and felt bases; hold photometric losses until photorealistic textures/gsplat close the appearance gap."
+}
