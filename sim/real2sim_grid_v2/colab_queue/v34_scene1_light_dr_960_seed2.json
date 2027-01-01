@@ -1,0 +1,15 @@
+{
+  "job_id": "v34_scene1_light_dr_960_seed2",
+  "priority": 3,
+  "script": "scripts/train_libreyolo26_colab_worker.py",
+  "init_ckpt": "/home/ivelin/.cache/huggingface/hub/models--LibreYOLO--LibreYOLO26m-seg/snapshots/ec7536494e2ba6c50623b97331bbf9b7cc9f7782/LibreYOLO26m-seg.pt",
+  "dataset_dir": "cache_v34/synth_wegiel_v34_scene1_light_dr",
+  "imgsz": 960,
+  "epochs": 28,
+  "batch": 8,
+  "lr0": 0.001,
+  "seed": 20270104,
+  "eval_interval": 4,
+  "real_frames_in_train": 0,
+  "why": "Priority 3: Second independent seed of Scene 1 Light-DR @ 960px on Colab L4 for direct L4-vs-RTX-3090 training parity check and multi-seed variance measurement on local RTX 3090 real-bench eval (Dec 31 + Jan 1 lockstep)."
+}

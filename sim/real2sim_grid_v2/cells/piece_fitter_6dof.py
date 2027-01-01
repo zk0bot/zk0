@@ -28,10 +28,9 @@ import numpy as np
 import torch
 from scipy.spatial.transform import Rotation
 
-ROOT = Path(os.environ.get("ZK0_GRID_V2_ROOT", Path(__file__).resolve().parents[1]))
-ASSETS_REPO = Path(os.environ.get("ZK0_ASSETS_REPO", str(ROOT / "assets_repo")))
-ASSETS_DIR = ASSETS_REPO / "assets"
-STABLE_POSES_JSON = ASSETS_REPO / "knowledge" / "wegiel_stable_poses_v1.json"
+ROOT = Path("/home/ivelin/zk0-r2s-grid-v2")
+ASSETS_DIR = Path("/home/ivelin/.gemini/antigravity/scratch/zk0-so101-chess-ooda/assets")
+STABLE_POSES_JSON = Path("/home/ivelin/.gemini/antigravity/scratch/zk0-so101-chess-ooda/knowledge/wegiel_stable_poses_v1.json")
 
 SQ_M = 0.03010
 PIECE_TYPES = ["pawn", "rook", "knight", "bishop", "queen", "king"]
@@ -185,13 +184,13 @@ def fuse_multiview_detections(
             p_w = backproject_pixel_to_plane(u_c, v_c, K, dist, T, z_plane=z_est)
             if p_w is None:
                 continue
-            # Keep only workspace around board + 75 mm apron (exclude background clutter/arm base)
-            if abs(p_w[0]) > 0.205 or abs(p_w[1]) > 0.205:
+            # Keep only workspace around board + 30 mm apron (exclude distant desk clamp / arm base!)
+            if abs(p_w[0]) > 0.174 or abs(p_w[1]) > 0.174:
                 continue
-            # If off-board (beyond 4*SQ_M + 24mm border = 144.4mm), piece sits on table at z = -0.015 m!
+            # If off-board (beyond 4*SQ_M + 24mm border = 144.4mm), piece sits on table at z = -0.039 m!
             on_board = (abs(p_w[0]) <= 4.0 * SQ_M + 0.024) and (abs(p_w[1]) <= 4.0 * SQ_M + 0.024)
             if not on_board:
-                p_w2 = backproject_pixel_to_plane(u_c, v_c, K, dist, T, z_plane=-0.015 + (0.015 if d["pose_class"] == "upright" else 0.009))
+                p_w2 = backproject_pixel_to_plane(u_c, v_c, K, dist, T, z_plane=-0.039 + (0.015 if d["pose_class"] == "upright" else 0.009))
                 if p_w2 is not None:
                     p_w = p_w2
 
@@ -268,7 +267,7 @@ def fuse_multiview_detections(
         z_height_3d = None
         xy = cl["xy_mean"]
         on_board = (abs(xy[0]) <= 4.0 * SQ_M + 0.022) and (abs(xy[1]) <= 4.0 * SQ_M + 0.022)
-        z_surf = 0.0 if on_board else -0.015
+        z_surf = 0.0 if on_board else -0.039
         if pts3d_world is not None and len(pts3d_world) > 0:
             dxy = np.hypot(pts3d_world[:, 0] - xy[0], pts3d_world[:, 1] - xy[1])
             near = pts3d_world[(dxy < 0.018) & (pts3d_world[:, 2] > z_surf + 0.006) & (pts3d_world[:, 2] < z_surf + 0.085)]
@@ -352,9 +351,13 @@ class MultiViewPieceFitter:
         }
         self._cam_remap_cache: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float]] = {}
 
-        # Optional DINOv2-small hook reserved (lazy/no-op so GPU VRAM is not allocated unused)
+        # Optional DINOv2-small (Apache-2.0, local HF cache!) for fine piece-type visual verification
         self.dino_model = None
         self.dino_proc = None
+        if self.use_dinov2:
+            from transformers import AutoImageProcessor, AutoModel
+            self.dino_proc = AutoImageProcessor.from_pretrained("facebook/dinov2-small", local_files_only=True)
+            self.dino_model = AutoModel.from_pretrained("facebook/dinov2-small", local_files_only=True).to(self.device).eval()
 
     def _prepare_cam(self, vname: str, cam_dict: dict[str, Any]):
         if vname in self._cam_remap_cache:
@@ -449,9 +452,21 @@ class MultiViewPieceFitter:
             yaw0 = float(hyp["yaw0"])
             z_h3d = hyp["z_height_3d"]
 
+            # Compute optional S4 learned type-hint prior from observing views (e.g. 24-class RF-DETR-Seg-Medium)
+            # Oblique views (SIDE, LOW_OPP) carry stronger vertical profile discrimination (rook vs bishop vs queen vs king).
+            type_votes: dict[str, float] = {}
+            total_tw = 0.0
+            for o in hyp["obs"]:
+                th = o.get("piece_type_hint")
+                if th in PIECE_TYPES:
+                    w_t = float(o["score"]) * (1.35 if o["is_side"] else 1.0)
+                    type_votes[th] = type_votes.get(th, 0.0) + w_t
+                    total_tw += w_t
+
             # Also test if opposite pose_class scores much better in multi-view silhouette!
             pt_best = {}
             for pt in PIECE_TYPES:
+                type_prior = (0.38 * type_votes.get(pt, 0.0) / total_tw) if total_tw > 0.0 else 0.0
                 # Coarse 2-step search: yaw candidates (for fallen: yaw0, yaw0+pi, +-15 deg; for upright: 0)
                 yaw_cands = [yaw0, yaw0 + math.pi, yaw0 + 0.25, yaw0 - 0.25] if pose_class == "fallen" else [0.0]
                 best_sc = -1e9
@@ -475,7 +490,7 @@ class MultiViewPieceFitter:
                     if z_h3d is not None and pose_class == "upright":
                         h_err = abs(PIECE_HEIGHT_M[pt] - z_h3d)
                         h_bonus = -1.5 * h_err  # -0.015 per 10 mm height mismatch
-                    tot_sc = mean_iou + h_bonus
+                    tot_sc = mean_iou + h_bonus + type_prior
                     if tot_sc > best_sc:
                         best_sc = tot_sc
                         best_cfg = (x0, y0, yw)
@@ -494,8 +509,8 @@ class MultiViewPieceFitter:
                         weights.append((1.4 if (is_side and pose_class == "upright") else 1.0) * sc_det)
                     mean_iou = float(np.average(ious, weights=weights)) if ious else 0.0
                     h_bonus = -1.5 * abs(PIECE_HEIGHT_M[pt] - z_h3d) if (z_h3d is not None and pose_class == "upright") else 0.0
-                    if mean_iou + h_bonus > best_sc:
-                        best_sc = mean_iou + h_bonus
+                    if mean_iou + h_bonus + type_prior > best_sc:
+                        best_sc = mean_iou + h_bonus + type_prior
                         bx, by = x0 + dx, y0 + dy
                 pt_best[pt] = (best_sc, bx, by, byaw)
             per_hyp_scores.append(pt_best)

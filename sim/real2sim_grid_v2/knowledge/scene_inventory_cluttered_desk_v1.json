@@ -1,0 +1,2342 @@
+{
+  "schema": "zk0-scene-inventory-v1",
+  "scene_id": "so101-cluttered-desk-scene2",
+  "inventory_revision": 1,
+  "updated_utc": "2027-01-01T07:36:00Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "description": "Grid v3.5 Scene 2 non-chess cluttered tabletop dry-run (4 Tier A, 8 Tier B, 8 Tier C) validating DT-2026-12-31-011.",
+  "camera_rig_ref": {
+    "calib_path": "calib/calib_static_3cam_v7.json",
+    "calib_sha256": "72a82e89ed07eeb2f55006b23a6800ad8b94c4a5c2af3bc9d19e24180b209c19",
+    "camera_ids": [
+      "top",
+      "side",
+      "low_opp"
+    ],
+    "non_grazing_elevation_deg_min": 20.0
+  },
+  "workspace_bounds_m": {
+    "x_min": -0.35,
+    "x_max": 0.35,
+    "y_min": -0.35,
+    "y_max": 0.35,
+    "z_min": -0.04,
+    "z_max": 0.4
+  },
+  "reach_envelope_guard": {
+    "robot_mjcf_sha256": "0b764330ecb5686ce9ca461bfdcf02f7a6804891b713c966402de8d008a3d9cd",
+    "joint_limits_source": "verified_hw_stops",
+    "joint_margin_deg": 2.0,
+    "max_payload_radius_m": 0.045,
+    "base_anchored": true,
+    "base_slip_margin_m": 0.01,
+    "calib_pos_margin_m": 0.015,
+    "flex_overshoot_margin_m": 0.015,
+    "tier_c_floor_margin_m": 0.05,
+    "tier_c_hysteresis_m": 0.03,
+    "envelope_spec_kind": "all_link_swept_capsule_grid"
+  },
+  "frame_split_lock": {
+    "onboarding_frame_sha256s": [
+      "370d2a4c07c5105e28b8b2d35bffc45e5b27fcaffd68d7a1a83f225d5cc792c6"
+    ],
+    "prior_derivation_frame_sha256s": [
+      "370d2a4c07c5105e28b8b2d35bffc45e5b27fcaffd68d7a1a83f225d5cc792c6"
+    ],
+    "sealed_eval_frame_sha256s": [
+      "a27a32b827ede3dee9c43c6c5860a9c63563b778b03a5b5acab9f25c42ab6a78"
+    ],
+    "eval_frames_read_blocked_in_train": true
+  },
+  "knowledge_cache_policy": {
+    "allow_live_network_in_ooda": false,
+    "tier1_mirror_id": "robokb-local-mirror-v1",
+    "tier1_mirror_sha256": "d1d5e2d613620492fd91265ba576bbd92f4182519a152f416be71399e4300d81",
+    "default_ttl_seconds": 2592000,
+    "max_tier3_lookups_per_batch": 10,
+    "max_tier3_cost_usd_per_batch": 1.0
+  },
+  "prior_policy": {
+    "priors_mode": "ON_BOUNDED",
+    "max_hop_depth": 1,
+    "min_anchor_conf_calibrated": 0.95,
+    "min_non_grazing_views": 2,
+    "min_view_llr_nats": 1.5,
+    "min_sum_llr_nats": 4.6,
+    "min_local_delta_iou": 0.05,
+    "max_log_odds_boost_nats": 1.5,
+    "ood_escape_enabled": true,
+    "apply_train_prior_debias": true
+  },
+  "co_occurrence_priors": [
+    {
+      "edge_id": "desk_mug_to_coaster_v1",
+      "anchor_object_id": "coffee_mug_white",
+      "expected_object_id": "ceramic_coaster_slate",
+      "p_given_anchor": 0.78,
+      "p_basis": "oss_kb_frequency",
+      "scope": "catalog_portable",
+      "spatial_relation": {
+        "kind": "on_top_of",
+        "frame": "anchor_local",
+        "radius_m": 0.06,
+        "offset_xyz_m": [
+          0.0,
+          0.0,
+          -0.05
+        ],
+        "z_band_m": [
+          0.0,
+          0.02
+        ]
+      },
+      "cardinality_hint": {
+        "min_legal": 0,
+        "mode_full_set": 1,
+        "max_legal": 1,
+        "partial_set_allowed": true,
+        "hard_upper_bound": false
+      },
+      "evidence_required": true,
+      "provenance": [
+        {
+          "source_type": "co_occurrence_prior",
+          "source_tier": 1,
+          "ref": "robokb://priors/mug_coaster_v1",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ]
+    },
+    {
+      "edge_id": "desk_driver_to_bolts_v1",
+      "anchor_object_id": "hex_driver_handle",
+      "expected_object_id": "brass_bolt_m8",
+      "p_given_anchor": 0.72,
+      "p_basis": "oss_kb_frequency",
+      "scope": "catalog_portable",
+      "spatial_relation": {
+        "kind": "within_workspace_radius",
+        "frame": "anchor_local",
+        "radius_m": 0.18,
+        "offset_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "z_band_m": [
+          0.0,
+          0.06
+        ]
+      },
+      "cardinality_hint": {
+        "min_legal": 0,
+        "mode_full_set": 2,
+        "max_legal": 6,
+        "partial_set_allowed": true,
+        "hard_upper_bound": false
+      },
+      "evidence_required": true,
+      "provenance": [
+        {
+          "source_type": "co_occurrence_prior",
+          "source_tier": 1,
+          "ref": "robokb://priors/driver_bolts_v1",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ]
+    }
+  ],
+  "adapter_binding": {
+    "adapter_id": "so101-cluttered-desk-scene2-adapter-v0",
+    "base_backbone": "LibreYOLO26m-seg+DINOv2-small-frozen",
+    "backbone_family": "libreyolo26+dinov2",
+    "s8_ref_family": "grounding_dino+sam2.1",
+    "backbone_license_spdx": "Apache-2.0",
+    "adapter_kind": "full_ft_scene_specialist",
+    "trained_on_inventory_revision": 1,
+    "n_real_frames_in_train": 0,
+    "merge_mode": "full_weights",
+    "scene_switch_ms": 240.0,
+    "warm_inference_overhead_ms": 0.0,
+    "peak_vram_mb": 680.0,
+    "status": "trained_self_check"
+  },
+  "retrain_policy": {
+    "min_geom_tier_for_train": "G2_VERIFIED",
+    "min_rc_iou_for_train": 0.65,
+    "scale_agreement_max_pct": 5.0,
+    "scale_agreement_floor_mm": 3.0,
+    "bulk_density_min_g_cm3": 0.05,
+    "bulk_density_max_g_cm3": 22.0,
+    "rebuild_from_frozen_base": true,
+    "replay_full_inventory_on_update": true,
+    "include_unlabeled_distractors": true,
+    "unknown_rigid_hull_inflation_mm": 5.0,
+    "tier_b_allowed_in_positive_train": false,
+    "tier_c_excluded_from_contact_and_train": true,
+    "tier_b_default_margin_mm": 8.0,
+    "residual_stop_scope": "tier_a_only",
+    "plateau_cycles_max": 2,
+    "residual_stop_delta_iou": 0.01,
+    "residual_stop_max_unmodeled_area_frac": 0.02
+  },
+  "objects": [
+    {
+      "object_id": "ceramic_coaster_slate",
+      "semantic_class": "coaster",
+      "role": "static_fixture",
+      "status": "confirmed",
+      "task_fidelity_policy": {
+        "default_tier": "F_A_INTERACTION",
+        "tier_floor": "F_A_INTERACTION",
+        "tier_role_tag": "support_surface",
+        "no_contact_authorized": false,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "none",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:ceramic_coaster_slate",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "cae8198378a5a0d7f13f29c6a62319de5bb4b2cf99b4d7d6bd4df883048aeee3",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": "ceramic_coaster_slate@1.0.0",
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.096,
+          0.096,
+          0.008
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.82,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.115,
+        "mass_interval_kg": [
+          0.0978,
+          0.1323
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "slate",
+        "bulk_density_g_cm3": 1.986,
+        "physics_verified_by_replay": true
+      },
+      "confidence": {
+        "identity": 0.97,
+        "geometry": 0.96,
+        "physics": 0.9,
+        "overall": 0.94,
+        "geom_tier": "G2_VERIFIED",
+        "physics_tier": "P2_OBSERVED",
+        "certification_tier": "T2_VERIFIED",
+        "eligible_for_adapter_train": true
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://ceramic_coaster_slate@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://ceramic_coaster_slate",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "coffee_mug_white",
+      "semantic_class": "mug",
+      "role": "manipulable_rigid",
+      "status": "confirmed",
+      "task_fidelity_policy": {
+        "default_tier": "F_A_INTERACTION",
+        "tier_floor": "F_A_INTERACTION",
+        "tier_role_tag": "manipulated_target",
+        "no_contact_authorized": false,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "none",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:coffee_mug_white",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "c7cd111874155b3e3611278c6c9edf7c6902c0ed854c331bb55b4b613bedd5ca",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": "coffee_mug_white@1.0.0",
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.082,
+          0.082,
+          0.095
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.82,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.31,
+        "mass_interval_kg": [
+          0.2635,
+          0.3565
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "ceramic",
+        "bulk_density_g_cm3": 0.618,
+        "physics_verified_by_replay": true
+      },
+      "confidence": {
+        "identity": 0.97,
+        "geometry": 0.96,
+        "physics": 0.9,
+        "overall": 0.94,
+        "geom_tier": "G2_VERIFIED",
+        "physics_tier": "P2_OBSERVED",
+        "certification_tier": "T2_VERIFIED",
+        "eligible_for_adapter_train": true
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://coffee_mug_white@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://coffee_mug_white",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "brass_bolt_m8",
+      "semantic_class": "fastener",
+      "role": "manipulable_rigid",
+      "status": "confirmed",
+      "task_fidelity_policy": {
+        "default_tier": "F_A_INTERACTION",
+        "tier_floor": "F_A_INTERACTION",
+        "tier_role_tag": "manipulated_target",
+        "no_contact_authorized": false,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "none",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:brass_bolt_m8",
+        "source_tier": 3,
+        "cache_hit": false,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "63fe02af3e19fad438e8d5f45f2207d66919f700989a6dbc71e87a133edce1a9",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.06,
+        "lookup_latency_ms": 0.0
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": "brass_bolt_m8@1.0.0",
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.018,
+          0.018,
+          0.042
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.82,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.038,
+        "mass_interval_kg": [
+          0.0323,
+          0.0437
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "brass",
+        "bulk_density_g_cm3": 3.555,
+        "physics_verified_by_replay": true
+      },
+      "confidence": {
+        "identity": 0.97,
+        "geometry": 0.96,
+        "physics": 0.9,
+        "overall": 0.94,
+        "geom_tier": "G2_VERIFIED",
+        "physics_tier": "P2_OBSERVED",
+        "certification_tier": "T2_VERIFIED",
+        "eligible_for_adapter_train": true
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://brass_bolt_m8",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "hex_driver_handle",
+      "semantic_class": "hand_tool",
+      "role": "manipulable_rigid",
+      "status": "confirmed",
+      "task_fidelity_policy": {
+        "default_tier": "F_A_INTERACTION",
+        "tier_floor": "F_A_INTERACTION",
+        "tier_role_tag": "manipulated_target",
+        "no_contact_authorized": false,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "none",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:hex_driver_handle",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "76488d66bba68303c3d0739dd056fede8853e81fada4041fe3a5d862c092527f",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": "hex_driver_handle@1.0.0",
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.11,
+          0.026,
+          0.026
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.82,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.092,
+        "mass_interval_kg": [
+          0.0782,
+          0.1058
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "polymer_steel",
+        "bulk_density_g_cm3": 1.237,
+        "physics_verified_by_replay": true
+      },
+      "confidence": {
+        "identity": 0.97,
+        "geometry": 0.96,
+        "physics": 0.9,
+        "overall": 0.94,
+        "geom_tier": "G2_VERIFIED",
+        "physics_tier": "P2_OBSERVED",
+        "certification_tier": "T2_VERIFIED",
+        "eligible_for_adapter_train": true
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://hex_driver_handle@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://hex_driver_handle",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "usb_power_brick",
+      "semantic_class": "electronics_brick",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_B_COLLISION_ONLY",
+        "tier_floor": "F_B_COLLISION_ONLY",
+        "tier_role_tag": "collision_only_static",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "multi_view_visual_hull",
+          "margin_mm_anisotropic": {
+            "xy_near": 8.0,
+            "ray_occluded": 12.0,
+            "z_up": 8.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 2.5,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:usb_power_brick",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "1d9b7961ca124efc998db12fc7ca6b4275579904a69b999408117d67b561869c",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.072,
+          0.052,
+          0.032
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 8.0
+      },
+      "physics": {
+        "mass_kg": 0.165,
+        "mass_interval_kg": [
+          0.1403,
+          0.1898
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "abs_copper",
+        "bulk_density_g_cm3": 1.377,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://usb_power_brick@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://usb_power_brick",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "tape_dispenser",
+      "semantic_class": "desk_tool",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_B_COLLISION_ONLY",
+        "tier_floor": "F_B_COLLISION_ONLY",
+        "tier_role_tag": "collision_only_movable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "multi_view_visual_hull",
+          "margin_mm_anisotropic": {
+            "xy_near": 10.0,
+            "ray_occluded": 14.0,
+            "z_up": 10.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 2.5,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:tape_dispenser",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "ed8a89819a4b59c079406d2a1d0273c11444599b73aae74c2569a245fbc3df3e",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.095,
+          0.044,
+          0.058
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 10.0
+      },
+      "physics": {
+        "mass_kg": 0.28,
+        "mass_interval_kg": [
+          0.238,
+          0.322
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "weighted_plastic",
+        "bulk_density_g_cm3": 1.155,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://tape_dispenser@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://tape_dispenser",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "steel_caliper_box",
+      "semantic_class": "tool_case",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_B_COLLISION_ONLY",
+        "tier_floor": "F_B_COLLISION_ONLY",
+        "tier_role_tag": "collision_only_static",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "multi_view_visual_hull",
+          "margin_mm_anisotropic": {
+            "xy_near": 8.0,
+            "ray_occluded": 12.0,
+            "z_up": 8.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 2.5,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:steel_caliper_box",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "e9e7e9ea9596384d13d4b1fc7b9b819c14dad76b7883a66239c2074a2f75da27",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.165,
+          0.068,
+          0.024
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 8.0
+      },
+      "physics": {
+        "mass_kg": 0.34,
+        "mass_interval_kg": [
+          0.289,
+          0.391
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "hdpe_steel",
+        "bulk_density_g_cm3": 1.263,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://steel_caliper_box@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://steel_caliper_box",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "cable_coil_black",
+      "semantic_class": "cable_coil",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_B_COLLISION_ONLY",
+        "tier_floor": "F_B_COLLISION_ONLY",
+        "tier_role_tag": "collision_only_movable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "dark_low_contrast",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "multi_view_visual_hull",
+          "margin_mm_anisotropic": {
+            "xy_near": 25.0,
+            "ray_occluded": 25.0,
+            "z_up": 15.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 2.5,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:cable_coil_black",
+        "source_tier": 3,
+        "cache_hit": false,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "a2d2cbab824c30ed849cc077c657131ab2e321c2f41001c336db804549c4b067",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.06,
+        "lookup_latency_ms": 0.0
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.092,
+          0.092,
+          0.026
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 25.0
+      },
+      "physics": {
+        "mass_kg": 0.12,
+        "mass_interval_kg": [
+          0.102,
+          0.138
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "pvc_copper",
+        "bulk_density_g_cm3": 0.694,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://cable_coil_black",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "tall_marker_cup",
+      "semantic_class": "container",
+      "role": "container",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_B_COLLISION_ONLY",
+        "tier_floor": "F_B_COLLISION_ONLY",
+        "tier_role_tag": "collision_only_movable",
+        "no_contact_authorized": true,
+        "topple_risk": true,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "multi_view_visual_hull",
+          "margin_mm_anisotropic": {
+            "xy_near": 25.0,
+            "ray_occluded": 25.0,
+            "z_up": 15.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 2.5,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:tall_marker_cup",
+        "source_tier": 3,
+        "cache_hit": false,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "a5eb436af5161fed74ec2f4cceab0a4eee961b27a0e9d4122208882f5002c107",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.06,
+        "lookup_latency_ms": 0.0
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.068,
+          0.068,
+          0.115
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 25.0
+      },
+      "physics": {
+        "mass_kg": 0.21,
+        "mass_interval_kg": [
+          0.1785,
+          0.2415
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "aluminum",
+        "bulk_density_g_cm3": 0.503,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://tall_marker_cup",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "glossy_acrylic_block",
+      "semantic_class": "calibration_block",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_B_COLLISION_ONLY",
+        "tier_floor": "F_B_COLLISION_ONLY",
+        "tier_role_tag": "collision_only_static",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "specular",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "multi_view_visual_hull",
+          "margin_mm_anisotropic": {
+            "xy_near": 25.0,
+            "ray_occluded": 25.0,
+            "z_up": 12.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 2.5,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:glossy_acrylic_block",
+        "source_tier": 3,
+        "cache_hit": false,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "4c3d3912169af55246255ea8d95a03b19e518534f31c10c88c12596c103440d6",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.06,
+        "lookup_latency_ms": 0.0
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.06,
+          0.06,
+          0.036
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 25.0
+      },
+      "physics": {
+        "mass_kg": 0.15,
+        "mass_interval_kg": [
+          0.1275,
+          0.1725
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "acrylic",
+        "bulk_density_g_cm3": 1.157,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://glossy_acrylic_block",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "notebook_stack",
+      "semantic_class": "book",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_B_COLLISION_ONLY",
+        "tier_floor": "F_B_COLLISION_ONLY",
+        "tier_role_tag": "collision_only_static",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "multi_view_visual_hull",
+          "margin_mm_anisotropic": {
+            "xy_near": 8.0,
+            "ray_occluded": 12.0,
+            "z_up": 8.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 2.5,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:notebook_stack",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "ab260436de482233a611d53145ca68274b340ba7c747cefc2d0668b839fe60ba",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.14,
+          0.105,
+          0.028
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 8.0
+      },
+      "physics": {
+        "mass_kg": 0.36,
+        "mass_interval_kg": [
+          0.306,
+          0.414
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "paper",
+        "bulk_density_g_cm3": 0.875,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://notebook_stack@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://notebook_stack",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "solder_spool",
+      "semantic_class": "spool",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_B_COLLISION_ONLY",
+        "tier_floor": "F_B_COLLISION_ONLY",
+        "tier_role_tag": "collision_only_movable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "multi_view_visual_hull",
+          "margin_mm_anisotropic": {
+            "xy_near": 12.0,
+            "ray_occluded": 16.0,
+            "z_up": 10.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 2.5,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:solder_spool",
+        "source_tier": 3,
+        "cache_hit": false,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "c79034d6836e2beefc92acd06524bfdc4d30af02ad5da0d3c7270c9394b2653a",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.06,
+        "lookup_latency_ms": 0.0
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.056,
+          0.056,
+          0.054
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 12.0
+      },
+      "physics": {
+        "mass_kg": 0.25,
+        "mass_interval_kg": [
+          0.2125,
+          0.2875
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "tin_plastic",
+        "bulk_density_g_cm3": 1.88,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://solder_spool",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "desk_lamp_base",
+      "semantic_class": "lamp",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_C_BACKGROUND",
+        "tier_floor": "F_C_BACKGROUND",
+        "tier_role_tag": "background_unreachable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": false,
+        "collision_proxy": {
+          "proxy_kind": "coarse_voxel_occupancy",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:desk_lamp_base",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "21f06fccf1afc53ef1e3b22d8c3a318b9fbbf35d9cc03683a4c35d0ef6de173a",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.14,
+          0.14,
+          0.12
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.9,
+        "mass_interval_kg": [
+          0.765,
+          1.035
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "composite",
+        "bulk_density_g_cm3": 0.487,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://desk_lamp_base@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://desk_lamp_base",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "monitor_stand_rear",
+      "semantic_class": "monitor_stand",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_C_BACKGROUND",
+        "tier_floor": "F_C_BACKGROUND",
+        "tier_role_tag": "background_unreachable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": false,
+        "collision_proxy": {
+          "proxy_kind": "coarse_voxel_occupancy",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:monitor_stand_rear",
+        "source_tier": 3,
+        "cache_hit": false,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "de43209120ab6d7cf74d912ca82011222c22ac43ccb6d9a674b7d8ef997d1caa",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.06,
+        "lookup_latency_ms": 0.0
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.24,
+          0.16,
+          0.08
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 1.25,
+        "mass_interval_kg": [
+          1.0625,
+          1.4375
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "composite",
+        "bulk_density_g_cm3": 0.407,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://monitor_stand_rear",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "speaker_left",
+      "semantic_class": "speaker",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_C_BACKGROUND",
+        "tier_floor": "F_C_BACKGROUND",
+        "tier_role_tag": "background_unreachable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": false,
+        "collision_proxy": {
+          "proxy_kind": "coarse_voxel_occupancy",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:speaker_left",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "366fa96efaaf89c0350bc6fa11da19dd74a20dcab32121cfc33e78a8b93a6a2a",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.12,
+          0.12,
+          0.18
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.85,
+        "mass_interval_kg": [
+          0.7225,
+          0.9775
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "composite",
+        "bulk_density_g_cm3": 0.328,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://speaker_left@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://speaker_left",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "speaker_right",
+      "semantic_class": "speaker",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_C_BACKGROUND",
+        "tier_floor": "F_C_BACKGROUND",
+        "tier_role_tag": "background_unreachable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": false,
+        "collision_proxy": {
+          "proxy_kind": "coarse_voxel_occupancy",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:speaker_right",
+        "source_tier": 3,
+        "cache_hit": false,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "2d052a107e7ae71ce6ee7bd4a6695579880010d080cb10dd803b04bf31538c30",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.06,
+        "lookup_latency_ms": 0.0
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.12,
+          0.12,
+          0.18
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.85,
+        "mass_interval_kg": [
+          0.7225,
+          0.9775
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "composite",
+        "bulk_density_g_cm3": 0.328,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://speaker_right",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "router_box",
+      "semantic_class": "network_router",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_C_BACKGROUND",
+        "tier_floor": "F_C_BACKGROUND",
+        "tier_role_tag": "background_unreachable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": false,
+        "collision_proxy": {
+          "proxy_kind": "coarse_voxel_occupancy",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:router_box",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "2546f1b6ec6c55c1936b1866f626ffde7afbeb9136a05af23eb885f78fd2fc3b",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.18,
+          0.12,
+          0.045
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.42,
+        "mass_interval_kg": [
+          0.357,
+          0.483
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "composite",
+        "bulk_density_g_cm3": 0.432,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://router_box@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://router_box",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "pen_tray_far",
+      "semantic_class": "tray",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_C_BACKGROUND",
+        "tier_floor": "F_C_BACKGROUND",
+        "tier_role_tag": "background_unreachable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": false,
+        "collision_proxy": {
+          "proxy_kind": "coarse_voxel_occupancy",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:pen_tray_far",
+        "source_tier": 3,
+        "cache_hit": false,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "c0e5b991ba78a3a96164ac8b6d38e2e35f0aaec6b08f10e09a02dddbf8c14a21",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.06,
+        "lookup_latency_ms": 0.0
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.16,
+          0.08,
+          0.03
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.18,
+        "mass_interval_kg": [
+          0.153,
+          0.207
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "composite",
+        "bulk_density_g_cm3": 0.469,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://pen_tray_far",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "bookend_heavy",
+      "semantic_class": "bookend",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_C_BACKGROUND",
+        "tier_floor": "F_C_BACKGROUND",
+        "tier_role_tag": "background_unreachable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": false,
+        "collision_proxy": {
+          "proxy_kind": "coarse_voxel_occupancy",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:bookend_heavy",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "2fab51aa599e16b5363393ec2dd1cd21094d8774339d5e0d12bd6ec3e4c50e25",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.4
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.1,
+          0.12,
+          0.14
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.95,
+        "mass_interval_kg": [
+          0.8075,
+          1.0925
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "composite",
+        "bulk_density_g_cm3": 0.565,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "oss_kb",
+          "source_tier": 1,
+          "ref": "robokb://bookend_heavy@1.0.0",
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        },
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://bookend_heavy",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    },
+    {
+      "object_id": "plant_pot_corner",
+      "semantic_class": "planter",
+      "role": "static_fixture",
+      "status": "provisional",
+      "task_fidelity_policy": {
+        "default_tier": "F_C_BACKGROUND",
+        "tier_floor": "F_C_BACKGROUND",
+        "tier_role_tag": "background_unreachable",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": false,
+        "collision_proxy": {
+          "proxy_kind": "coarse_voxel_occupancy",
+          "margin_mm_anisotropic": {
+            "xy_near": 0.0,
+            "ray_occluded": 0.0,
+            "z_up": 0.0,
+            "z_down": 0
+          },
+          "max_volume_inflation_ratio": 1.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "sku:plant_pot_corner",
+        "source_tier": 3,
+        "cache_hit": false,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "2925517e710bdfc5c18867ca08b6999fb74488e626ac96855beec8dbe811a19f",
+        "ttl_seconds": 2592000,
+        "cost_usd": 0.06,
+        "lookup_latency_ms": 0.0
+      },
+      "instance_bounds": {
+        "min": 0,
+        "max": 4,
+        "observed_last": 1
+      },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [
+          0.12,
+          0.12,
+          0.13
+        ],
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 2.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.72,
+        "mass_interval_kg": [
+          0.612,
+          0.828
+        ],
+        "friction_slide_spin_roll": [
+          0.6,
+          0.01,
+          0.001
+        ],
+        "mu_interval": [
+          0.45,
+          0.75
+        ],
+        "restitution": 0.1,
+        "material_class": "composite",
+        "bulk_density_g_cm3": 0.49,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.85,
+        "geometry": 0.82,
+        "physics": 0.65,
+        "overall": 0.77,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T1_PROVISIONAL",
+        "eligible_for_adapter_train": false
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "scene2_onboard_evgate://plant_pot_corner",
+          "retrieved_utc": "2027-01-01T07:36:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T07:36:00Z"
+    }
+  ]
+}

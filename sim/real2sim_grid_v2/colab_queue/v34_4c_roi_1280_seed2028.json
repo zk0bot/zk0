@@ -1,0 +1,15 @@
+{
+  "job_id": "v34_4c_roi_1280_seed2028",
+  "priority": 4,
+  "script": "scripts/train_libreyolo26_colab_worker.py",
+  "init_ckpt": "/home/ivelin/.cache/huggingface/hub/models--LibreYOLO--LibreYOLO26m-seg/snapshots/ec7536494e2ba6c50623b97331bbf9b7cc9f7782/LibreYOLO26m-seg.pt",
+  "dataset_dir": "cache_v33/synth_wegiel_v33_4c_roi",
+  "imgsz": 1280,
+  "epochs": 35,
+  "batch": 4,
+  "lr0": 0.001,
+  "seed": 2028,
+  "eval_interval": 5,
+  "real_frames_in_train": 0,
+  "why": "Priority 4: Multi-seed stability check (seed=2028) for the 4-class flagship specialist @ 1280px from frozen base on synth_wegiel_v33_4c_roi (already packaged on NUC)."
+}

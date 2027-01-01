@@ -1,0 +1,15 @@
+{
+  "job_id": "v34_hires_iter1_lowlr_1280",
+  "priority": 2,
+  "script": "scripts/train_libreyolo26_colab_worker.py",
+  "init_ckpt": "models/libreyolo26m_seg_wegiel_v33_4c_roi/best_wegiel_v33_4c.pt",
+  "dataset_dir": "cache_v33/synth_wegiel_v33_hires_iter1",
+  "imgsz": 1280,
+  "epochs": 18,
+  "batch": 4,
+  "lr0": 0.0003,
+  "seed": 20270103,
+  "eval_interval": 3,
+  "real_frames_in_train": 0,
+  "why": "Priority 2: Conservative-LR (3e-4) high-res 1280px cluster-zoom tile specialist initialized from flagship 4c checkpoint. Tests whether conservative LR + 1280px fixes V34_C1H's N=33 over-splitting on dense fallen clusters while sharpening TOP/SIDE IoU."
+}

@@ -1,0 +1,15 @@
+{
+  "job_id": "v34_scene1_light_dr_1280",
+  "priority": 1,
+  "script": "scripts/train_libreyolo26_colab_worker.py",
+  "init_ckpt": "/home/ivelin/.cache/huggingface/hub/models--LibreYOLO--LibreYOLO26m-seg/snapshots/ec7536494e2ba6c50623b97331bbf9b7cc9f7782/LibreYOLO26m-seg.pt",
+  "dataset_dir": "cache_v34/synth_wegiel_v34_scene1_light_dr",
+  "imgsz": 1280,
+  "epochs": 28,
+  "batch": 4,
+  "lr0": 0.001,
+  "seed": 20270102,
+  "eval_interval": 4,
+  "real_frames_in_train": 0,
+  "why": "Priority 1: High-res 1280px Scene 1 ambient-lighting-DR specialist (2376 orig + 900 dim-morning/backlit-glare/dim-AE synthetic renders, 0 real frames, 100% Scene 1 matched background per Entry 018). Targets dim-morning TOP>=0.68 & backlit SIDE>=0.58 on Jan 1 lockstep capture while preserving Dec 31 TOP>=0.71. Complements 960px Light-DR currently training on RTX 3090."
+}

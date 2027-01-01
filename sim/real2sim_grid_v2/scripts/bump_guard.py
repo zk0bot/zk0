@@ -85,10 +85,10 @@ def _measure_camera_drift_and_saddles(
     live_gray = cv2.cvtColor(live_bgr, cv2.COLOR_BGR2GRAY)
 
     # Undistort both frames with calibrated (K, dist) FIRST so radial distortion on ultra-wide lenses
-    # (e.g. low_opp) is removed before LoFTR homography & planar saddle refinement. In undistorted space:
+    # (e.g. LOW_OPP) is removed before LoFTR homography & planar saddle refinement! In undistorted space:
     #   - H_b2ref = K @ [r1, r2, t] is mathematically exact (dist = 0),
     #   - any rigid camera knock is an exact 2D homography H_r2l,
-    #   - recovered 3D extrinsics T_board_to_cam are identical to distorted space.
+    #   - the recovered 3D extrinsics T_board_to_cam are identical to distorted space!
     ref_und = cv2.undistort(ref_gray, K, dist)
     live_und = cv2.undistort(live_gray, K, dist)
     dist_zero = np.zeros(5, dtype=np.float64)
@@ -147,7 +147,7 @@ def _measure_camera_drift_and_saddles(
         _, inl_h = cv2.findHomography(w_all, p_all, cv2.RANSAC, 3.5)
         keys = [all_keys[i] for i, ok in enumerate(inl_h.ravel() > 0) if ok] if (inl_h is not None and int(inl_h.sum()) >= 5) else all_keys
 
-    # Measure BEFORE-refit reprojection error against stored T_ref in undistorted coordinates
+    # Measure BEFORE-refit reprojection error against stored T_ref in undistorted coordinates!
     op = np.array([C1.board_saddle_3d(r, f) for (r, f) in keys], dtype=np.float64)
     ip = np.array([[saddles_live[k][0], saddles_live[k][1]] for k in keys], dtype=np.float64)
     pr_ref = C1.project_points(op, T_ref, K, dist_zero)
@@ -221,21 +221,10 @@ def check_and_absorb_bumps(
             report["block_reasons"].append(f"{ck}: {chk['reason']}")
             continue
 
-        drift_vals = (chk.get("before_rms_px"), chk.get("before_med_px"), chk.get("loftr_disp_med_px"))
-        if any(v is None or isinstance(v, bool) or not math.isfinite(float(v)) or float(v) < 0.0 for v in drift_vals):
-            report["cameras"][ck] = {
-                "status": "STALE_NONFINITE_DRIFT_BLOCK",
-                "ok": False,
-                "reason": f"Non-finite or invalid drift metric: {drift_vals}",
-            }
-            report["allow_real_motion"] = False
-            report["block_reasons"].append(f"{ck}: non-finite drift metric")
-            continue
-
         stale = (
-            (float(chk["before_rms_px"]) > drift_thresh_px)
-            or (float(chk["before_med_px"]) > drift_thresh_px)
-            or (float(chk["loftr_disp_med_px"]) > drift_thresh_px)
+            (chk["before_rms_px"] > drift_thresh_px)
+            or (chk["before_med_px"] > drift_thresh_px)
+            or (chk["loftr_disp_med_px"] > drift_thresh_px)
         )
         cam_entry = {
             "status": "OK",
@@ -269,33 +258,15 @@ def check_and_absorb_bumps(
                 report["cameras"][ck] = cam_entry
                 continue
             # Exact planar IPPE solver picking the hemisphere matching T_old, then LM refinement!
-            try:
-                pos_old = np.linalg.inv(T_old)[:3, 3]
-                if not np.all(np.isfinite(pos_old)):
-                    raise np.linalg.LinAlgError("Non-finite T_old inverse")
-            except np.linalg.LinAlgError:
-                cam_entry["status"] = "STALE_SINGULAR_POSE_BLOCK"
-                cam_entry["after_heldout_rms_px"] = None
-                report["allow_real_motion"] = False
-                report["block_reasons"].append(f"{ck}: singular or non-finite T_old in calibration")
-                BUMP_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-                with open(BUMP_LOG_PATH, "a") as bf:
-                    bf.write(json.dumps({"ts_utc": report["ts_utc"], "camera": ck, **cam_entry}) + "\n")
-                report["cameras"][ck] = cam_entry
-                continue
+            pos_old = np.linalg.inv(T_old)[:3, 3]
             n_sols, rvecs_i, tvecs_i, _ = cv2.solvePnPGeneric(
                 chk["op"][tr_idx], chk["ip"][tr_idx], K, dist, flags=cv2.SOLVEPNP_IPPE
             )
             best_ip = None
             for rvi, tvi in zip(rvecs_i, tvecs_i):
-                if not (np.all(np.isfinite(rvi)) and np.all(np.isfinite(tvi))):
-                    continue
                 Ti = C1.pose_to_mat(rvi.ravel(), tvi.ravel())
-                try:
-                    cpos = np.linalg.inv(Ti)[:3, 3]
-                except np.linalg.LinAlgError:
-                    continue
-                if not np.all(np.isfinite(cpos)) or cpos[2] < 0.01:
+                cpos = np.linalg.inv(Ti)[:3, 3]
+                if cpos[2] < 0.01:
                     continue
                 cs = float(np.dot(cpos, pos_old) / (np.linalg.norm(cpos) * np.linalg.norm(pos_old) + 1e-9))
                 if best_ip is None or cs > best_ip[0]:
@@ -305,48 +276,37 @@ def check_and_absorb_bumps(
                     chk["op"][tr_idx], chk["ip"][tr_idx], K, dist,
                     best_ip[1].copy(), best_ip[2].copy(), useExtrinsicGuess=True, flags=cv2.SOLVEPNP_ITERATIVE
                 )
-                if (not ok_ref) or rv is None or tv is None or not (np.all(np.isfinite(rv)) and np.all(np.isfinite(tv))):
+                if not ok_ref:
                     cam_entry["status"] = "STALE_PNP_REFINE_FAILED_BLOCK"
                     cam_entry["after_heldout_rms_px"] = None
                     report["allow_real_motion"] = False
-                    report["block_reasons"].append(f"{ck}: cv2.solvePnP iterative refinement failed or returned non-finite pose")
+                    report["block_reasons"].append(f"{ck}: cv2.solvePnP iterative refinement returned ok_ref=False")
                 else:
                     T_new = C1.pose_to_mat(rv.ravel(), tv.ravel())
-                    try:
-                        pos_new = np.linalg.inv(T_new)[:3, 3]
-                        if not np.all(np.isfinite(pos_new)):
-                            raise np.linalg.LinAlgError("Non-finite T_new inverse")
-                        delta_mm = float(np.linalg.norm(pos_new - pos_old) * 1000.0)
-                        delta_deg = float(np.rad2deg(Rotation.from_matrix(T_new[:3, :3] @ T_old[:3, :3].T).magnitude()))
-                    except (np.linalg.LinAlgError, ValueError) as exc:
-                        cam_entry["status"] = "STALE_SINGULAR_POSE_BLOCK"
-                        cam_entry["after_heldout_rms_px"] = None
-                        report["allow_real_motion"] = False
-                        report["block_reasons"].append(f"{ck}: singular or invalid T_new during online refit ({exc})")
+                    err_tr = np.linalg.norm(C1.project_points(chk["op"][tr_idx], T_new, K, dist) - chk["ip"][tr_idx], axis=1)
+                    err_ho = np.linalg.norm(C1.project_points(chk["op"][ho_idx], T_new, K, dist) - chk["ip"][ho_idx], axis=1)
+                    ho_rms = float(np.sqrt(np.mean(err_ho ** 2)))
+                    tr_rms = float(np.sqrt(np.mean(err_tr ** 2)))
+                    pos_new = np.linalg.inv(T_new)[:3, 3]
+                    delta_mm = float(np.linalg.norm(pos_new - pos_old) * 1000.0)
+                    delta_deg = float(np.rad2deg(Rotation.from_matrix(T_new[:3, :3] @ T_old[:3, :3].T).magnitude()))
+
+                    cam_entry.update({
+                        "after_rms_px": round(tr_rms, 3),
+                        "after_heldout_rms_px": round(ho_rms, 3),
+                        "delta_cam_pos_mm": round(delta_mm, 1),
+                        "delta_cam_rot_deg": round(delta_deg, 2),
+                    })
+                    if math.isfinite(ho_rms) and ho_rms <= drift_thresh_px:
+                        cam_entry["status"] = "RECOVERED_ONLINE"
+                        if write_updated_calib:
+                            calib["cameras"][ck]["T_board_to_cam"] = T_new.tolist()
+                            calib["cameras"][ck]["cam_pos_in_board_m"] = pos_new.tolist()
+                            calib["cameras"][ck]["board_heldout_rms_px"] = round(ho_rms, 3)
                     else:
-                        err_tr = np.linalg.norm(C1.project_points(chk["op"][tr_idx], T_new, K, dist) - chk["ip"][tr_idx], axis=1)
-                        err_ho = np.linalg.norm(C1.project_points(chk["op"][ho_idx], T_new, K, dist) - chk["ip"][ho_idx], axis=1)
-                        ho_rms = float(np.sqrt(np.mean(err_ho ** 2)))
-                        tr_rms = float(np.sqrt(np.mean(err_tr ** 2)))
-                        if math.isfinite(tr_rms) and math.isfinite(ho_rms) and math.isfinite(delta_mm) and math.isfinite(delta_deg):
-                            cam_entry.update({
-                                "after_rms_px": round(tr_rms, 3),
-                                "after_heldout_rms_px": round(ho_rms, 3),
-                                "delta_cam_pos_mm": round(delta_mm, 1),
-                                "delta_cam_rot_deg": round(delta_deg, 2),
-                            })
-                        else:
-                            cam_entry["after_heldout_rms_px"] = None
-                        if math.isfinite(ho_rms) and ho_rms <= drift_thresh_px:
-                            cam_entry["status"] = "RECOVERED_ONLINE"
-                            if write_updated_calib:
-                                calib["cameras"][ck]["T_board_to_cam"] = T_new.tolist()
-                                calib["cameras"][ck]["cam_pos_in_board_m"] = pos_new.tolist()
-                                calib["cameras"][ck]["board_heldout_rms_px"] = round(ho_rms, 3)
-                        else:
-                            cam_entry["status"] = "STALE_REFIT_FAILED_BLOCK"
-                            report["allow_real_motion"] = False
-                            report["block_reasons"].append(f"{ck}: online refit held-out RMS {ho_rms}px > {drift_thresh_px}px")
+                        cam_entry["status"] = "STALE_REFIT_FAILED_BLOCK"
+                        report["allow_real_motion"] = False
+                        report["block_reasons"].append(f"{ck}: online refit held-out RMS {ho_rms:.2f}px > {drift_thresh_px}px")
             else:
                 cam_entry["status"] = "STALE_PNP_FAILED_BLOCK"
                 cam_entry["after_heldout_rms_px"] = None

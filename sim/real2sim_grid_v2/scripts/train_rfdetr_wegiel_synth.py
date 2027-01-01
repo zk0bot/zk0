@@ -27,13 +27,12 @@ import mujoco
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-ROOT = Path(os.environ.get("ZK0_GRID_V2_ROOT", Path(__file__).resolve().parents[1]))
-ASSETS_REPO = Path(os.environ.get("ZK0_ASSETS_REPO", str(ROOT / "assets_repo")))
-ASSETS_DIR = ASSETS_REPO / "assets"
-STABLE_POSES_JSON = ASSETS_REPO / "knowledge" / "wegiel_stable_poses_v1.json"
+ROOT = Path("/home/ivelin/zk0-r2s-grid-v2")
+ASSETS_DIR = Path("/home/ivelin/.gemini/antigravity/scratch/zk0-so101-chess-ooda/assets")
+STABLE_POSES_JSON = Path("/home/ivelin/.gemini/antigravity/scratch/zk0-so101-chess-ooda/knowledge/wegiel_stable_poses_v1.json")
 DATASET_DIR = ROOT / "synth_rfdetr_dataset"
 MODEL_OUT_DIR = ROOT / "models" / "rfdetr_seg_wegiel_synth"
-ART_DIR = Path(os.environ.get("ZK0_GRID_V2_ART_DIR", str(ROOT / "artifacts")))
+ART_DIR = Path("/home/ivelin/.gemini/antigravity-cli/brain/c1e93ba3-fcab-4dd5-9c2d-81df52f10654/grid_v2")
 
 SQ_M = 0.03010
 PIECE_TYPES = ["pawn", "rook", "knight", "bishop", "queen", "king"]
@@ -73,7 +72,7 @@ def build_base_synth_xml(n_slots: int = 32) -> str:
         for r in range(8):
             cx = (r - 3.5) * SQ_M
             cy = (3.5 - f) * SQ_M
-            is_light = ((f + r) % 2) == 1  # verified real Wegiel A1=DARK
+            is_light = ((f + r) % 2) == 0  # matches real Wegiel A1=LIGHT
             mat_cls = "sq_light" if is_light else "sq_dark"
             rgba = "0.74 0.59 0.42 1" if is_light else "0.21 0.09 0.05 1"
             board_geoms.append(
@@ -171,8 +170,8 @@ def generate_dataset(n_train: int = 240, n_val: int = 40, seed: int = 42):
         g_felt = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"g_{idx:02d}_felt")
         slots.append({"idx": idx, "type": pt, "color": col, "bid": bid, "mid": mid, "g_mesh": g_mesh, "g_felt": g_felt})
 
-    light_sq_gids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"sq_{f}_{r}") for f in range(8) for r in range(8) if ((f + r) % 2) == 1]
-    dark_sq_gids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"sq_{f}_{r}") for f in range(8) for r in range(8) if ((f + r) % 2) == 0]
+    light_sq_gids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"sq_{f}_{r}") for f in range(8) for r in range(8) if (f + r) % 2 == 0]
+    dark_sq_gids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"sq_{f}_{r}") for f in range(8) for r in range(8) if (f + r) % 2 == 1]
     table_gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "table")
     border_gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "board_border_top")
 

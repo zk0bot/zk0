@@ -1,0 +1,651 @@
+{
+  "schema": "zk0-scene-inventory-v1",
+  "scene_id": "so101-chess-wegiel30-desk",
+  "inventory_revision": 5,
+  "updated_utc": "2027-01-01T05:46:00Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "description": "Familiar desk workcell containing bare SO-101 follower arm, Wegiel Royal 30 wooden folding chessboard & 32 pieces, black desk surface, overhead gooseneck clamp, and unlabeled desk clutter distractors.",
+  "camera_rig_ref": {
+    "calib_path": "calib/calib_static_3cam_v7.json",
+    "calib_sha256": "72a82e89ed07eeb2f55006b23a6800ad8b94c4a5c2af3bc9d19e24180b209c19",
+    "camera_ids": ["top", "side", "low_opp"],
+    "non_grazing_elevation_deg_min": 20.0
+  },
+  "workspace_bounds_m": {
+    "x_min": -0.28, "x_max": 0.28,
+    "y_min": -0.28, "y_max": 0.28,
+    "z_min": -0.04, "z_max": 0.35
+  },
+  "reach_envelope_guard": {
+    "robot_mjcf_sha256": "0b764330ecb5686ce9ca461bfdcf02f7a6804891b713c966402de8d008a3d9cd",
+    "joint_limits_source": "verified_hw_stops",
+    "joint_margin_deg": 2.0,
+    "max_payload_radius_m": 0.035,
+    "base_anchored": true,
+    "base_slip_margin_m": 0.005,
+    "calib_pos_margin_m": 0.010,
+    "flex_overshoot_margin_m": 0.010,
+    "tier_c_floor_margin_m": 0.050,
+    "tier_c_hysteresis_m": 0.030,
+    "workspace_roll_basin_bounds_m": {
+      "x_min": -0.22, "x_max": 0.22,
+      "y_min": -0.22, "y_max": 0.22,
+      "z_min": -0.03, "z_max": 0.15
+    },
+    "envelope_spec_kind": "all_link_swept_capsule_grid"
+  },
+  "frame_split_lock": {
+    "onboarding_frame_sha256s": [
+      "455a41f72032b33208a445505bee2838a64be6554581af14a43a9a870a11fbc8",
+      "2a848607c8c575f70819c3de6547584dec95a0ad6b9c676b69b69b55427b0f96"
+    ],
+    "prior_derivation_frame_sha256s": [
+      "455a41f72032b33208a445505bee2838a64be6554581af14a43a9a870a11fbc8"
+    ],
+    "sealed_eval_frame_sha256s": [
+      "c662fde64f997c98f0e0b9f89dc758e48112233f35382cb431b59d4e20b0300f",
+      "13cfd5f97b51e2904b56949ef9c42af0ee85e7e12dc8d28898afc712a4311960",
+      "0f7523080ed5ac27a310ea9fe3cc9b84341bb55ffb6db10a6b0a1c28b95eff18"
+    ],
+    "eval_frames_read_blocked_in_train": true
+  },
+  "knowledge_cache_policy": {
+    "allow_live_network_in_ooda": false,
+    "tier1_mirror_id": "robokb-local-mirror-v1",
+    "tier1_mirror_sha256": null,
+    "default_ttl_seconds": 2592000,
+    "max_tier3_lookups_per_batch": 10,
+    "max_tier3_cost_usd_per_batch": 1.0
+  },
+  "prior_policy": {
+    "priors_mode": "OFF",
+    "max_hop_depth": 1,
+    "min_anchor_conf_calibrated": 0.95,
+    "min_non_grazing_views": 2,
+    "min_view_llr_nats": 1.5,
+    "min_sum_llr_nats": 4.6,
+    "min_local_delta_iou": 0.05,
+    "max_log_odds_boost_nats": 1.5,
+    "ood_escape_enabled": true,
+    "apply_train_prior_debias": true
+  },
+  "co_occurrence_priors": [
+    {
+      "edge_id": "wegiel30_board_to_pawns_v1",
+      "anchor_object_id": "wegiel_royal_30_board@2.1.0",
+      "expected_object_id": "wegiel_royal_30_pawn@2.1.0",
+      "set_group_id": "wegiel_royal_30_set",
+      "p_given_anchor": 0.85,
+      "p_basis": "catalog_retail_spec",
+      "scope": "catalog_portable",
+      "spatial_relation": {
+        "kind": "on_top_of",
+        "frame": "anchor_local",
+        "radius_m": 0.22,
+        "offset_xyz_m": [0.0, 0.0, 0.03],
+        "z_band_m": [0.0, 0.12]
+      },
+      "cardinality_hint": {
+        "min_legal": 0,
+        "mode_full_set": 16,
+        "max_legal": 16,
+        "partial_set_allowed": true,
+        "hard_upper_bound": false
+      },
+      "evidence_required": true,
+      "provenance": [
+        {
+          "source_type": "vendor_spec",
+          "source_tier": 1,
+          "ref": "Wegiel Handmade Chess Royal 30 official 32-piece set BOM (16 pawns)",
+          "license_spdx": "CC-BY-4.0",
+          "retrieved_utc": "2026-12-30T08:27:00Z"
+        }
+      ]
+    },
+    {
+      "edge_id": "wegiel30_board_to_majors_v1",
+      "anchor_object_id": "wegiel_royal_30_board@2.1.0",
+      "expected_object_id": "wegiel_royal_30_royals_and_majors@2.1.0",
+      "set_group_id": "wegiel_royal_30_set",
+      "p_given_anchor": 0.85,
+      "p_basis": "catalog_retail_spec",
+      "scope": "catalog_portable",
+      "spatial_relation": {
+        "kind": "on_top_of",
+        "frame": "anchor_local",
+        "radius_m": 0.22,
+        "offset_xyz_m": [0.0, 0.0, 0.04],
+        "z_band_m": [0.0, 0.12]
+      },
+      "cardinality_hint": {
+        "min_legal": 0,
+        "mode_full_set": 16,
+        "max_legal": 16,
+        "partial_set_allowed": true,
+        "hard_upper_bound": false
+      },
+      "evidence_required": true,
+      "provenance": [
+        {
+          "source_type": "vendor_spec",
+          "source_tier": 1,
+          "ref": "Wegiel Handmade Chess Royal 30 official 32-piece set BOM (16 royals & major pieces)",
+          "license_spdx": "CC-BY-4.0",
+          "retrieved_utc": "2026-12-30T08:27:00Z"
+        }
+      ]
+    }
+  ],
+  "adapter_binding": {
+    "adapter_id": "so101-chess-wegiel30-desk-v33-iter1",
+    "base_backbone": "LibreYOLO/LibreYOLO26m-seg",
+    "backbone_family": "libreyolo26+dinov2",
+    "s8_ref_family": "grounding_dino+sam2.1",
+    "backbone_license_spdx": "Apache-2.0",
+    "companion_adapters": [
+      {
+        "backbone": "facebook/dinov2-small",
+        "backbone_family": "dinov2",
+        "license_spdx": "Apache-2.0",
+        "adapter_kind": "none_yet",
+        "lora_rank": 16,
+        "lora_alpha": 32,
+        "merge_mode": "none",
+        "checkpoint_path": null,
+        "checkpoint_sha256": null
+      }
+    ],
+    "adapter_kind": "full_ft_scene_specialist",
+    "lora_rank": null,
+    "lora_alpha": null,
+    "checkpoint_path": "models/libreyolo26m_seg_wegiel_v33_hires_iter1/best_wegiel_v33_hires_iter1.pt",
+    "checkpoint_sha256": "2616e66268d97dc8eba8c9eac6d2f354d5fa964a1802fdab54c9c07b6804fcb8",
+    "trained_on_inventory_revision": 5,
+    "synth_dataset_manifest": "cache_v33/synth_wegiel_v33_hires_iter1/dataset_manifest.json",
+    "n_real_frames_in_train": 0,
+    "merge_mode": "full_weights",
+    "scene_switch_ms": 220.0,
+    "warm_inference_overhead_ms": 8.8,
+    "peak_vram_mb": 706.2,
+    "status": "trained_self_check"
+  },
+  "retrain_policy": {
+    "min_overall_conf_for_train": 0.75,
+    "min_geom_tier_for_train": "G2_VERIFIED",
+    "min_certification_tier_for_train": "T2_VERIFIED",
+    "min_rc_iou_for_train": 0.65,
+    "scale_agreement_max_pct": 5.0,
+    "scale_agreement_floor_mm": 3.0,
+    "bulk_density_min_g_cm3": 0.05,
+    "bulk_density_max_g_cm3": 22.0,
+    "rebuild_from_frozen_base": true,
+    "replay_full_inventory_on_update": true,
+    "replay_new_vs_old_ratio": 0.5,
+    "include_unlabeled_distractors": true,
+    "unknown_rigid_hull_inflation_mm": 8.0,
+    "tier_b_allowed_in_positive_train": false,
+    "tier_c_excluded_from_contact_and_train": true,
+    "tier_b_default_margin_mm": 8.0,
+    "residual_stop_scope": "tier_a_only",
+    "plateau_cycles_max": 2,
+    "residual_stop_delta_iou": 0.01,
+    "residual_stop_max_unmodeled_area_frac": 0.02
+  },
+  "objects": [
+    {
+      "object_id": "so101_follower_bare@v1",
+      "display_name": "SO-101 6-DoF Follower Arm (Bare, No Wrist Payload)",
+      "semantic_class": "robot_arm",
+      "colorways": ["white_pla"],
+      "role": "articulated_robot",
+      "status": "confirmed",
+      "task_fidelity_policy": {
+        "default_tier": "F_A_INTERACTION",
+        "tier_floor": "F_A_INTERACTION",
+        "tier_role_tag": "manipulated_target",
+        "no_contact_authorized": false,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "none",
+          "occlusion_mesh_path": null,
+          "margin_mm_anisotropic": { "xy_near": 0.0, "ray_occluded": 0.0, "z_up": 0.0, "z_down": 0 },
+          "max_volume_inflation_ratio": 1.0
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "zk0bot/so101-realistic-bare@1.0.0",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "Apache-2.0",
+        "payload_sha256": "0b764330ecb5686ce9ca461bfdcf02f7a6804891b713c966402de8d008a3d9cd",
+        "ttl_seconds": 0,
+        "expires_utc": null,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.8
+      },
+      "instance_bounds": { "min": 1, "max": 1, "observed_last": 1 },
+      "asset": {
+        "asset_index_id": "zk0bot/so101-realistic-bare@1.0.0",
+        "mesh_source": "urdf_mjcf_fork",
+        "visual_mesh_path": "arm_fork/so101-realistic-bare/so101_realistic_bare_v1.xml",
+        "visual_mesh_sha256": "0b764330ecb5686ce9ca461bfdcf02f7a6804891b713c966402de8d008a3d9cd",
+        "collision_mesh_paths": [],
+        "stl_headers_scrubbed": true,
+        "license_spdx": "Apache-2.0"
+      },
+      "geometry": {
+        "bbox_m": [0.22, 0.14, 0.24],
+        "scale_xyz": [1.0, 1.0, 1.0],
+        "origin_convention": "urdf_root_frame",
+        "com_local_m": null,
+        "mesh_com_xy_by_pose_m": null,
+        "stable_poses_ref": null,
+        "scale_uncertainty_pct": 0.5,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.818,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.65,
+        "mass_interval_kg": [0.60, 0.72],
+        "inertia_diag_kgm2": null,
+        "friction_slide_spin_roll": [0.85, 0.005, 0.0001],
+        "mu_interval": [0.75, 0.95],
+        "restitution": 0.05,
+        "material_class": "pla_plus_black_grip_tape",
+        "bulk_density_g_cm3": 1.24,
+        "physics_verified_by_replay": true
+      },
+      "confidence": {
+        "identity": 1.0, "geometry": 0.96, "physics": 0.90, "overall": 0.95,
+        "geom_tier": "G2_VERIFIED",
+        "physics_tier": "P3_PROBED",
+        "certification_tier": "T3_CERTIFIED",
+        "eligible_for_adapter_train": true
+      },
+      "provenance": [
+        {
+          "source_type": "community_asset",
+          "source_tier": 1,
+          "ref": "zk0bot/so101-realistic (Apache-2.0)",
+          "fields_supported": ["visual_mesh_path", "kinematics"],
+          "license_spdx": "Apache-2.0",
+          "retrieved_utc": "2026-12-30T18:00:00Z"
+        },
+        {
+          "source_type": "physical_measurement",
+          "source_tier": 0,
+          "ref": "calib/calib_static_3cam_v7.json (3-cam arm IoU 0.810/0.812/0.844, 0.000 deg baked <joint ref>)",
+          "ref_sha256": "72a82e89ed07eeb2f55006b23a6800ad8b94c4a5c2af3bc9d19e24180b209c19",
+          "fields_supported": ["geometry", "joint_zero_offsets"],
+          "retrieved_utc": "2027-01-01T03:06:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T05:18:00Z"
+    },
+    {
+      "object_id": "wegiel_royal_30_board@2.1.0",
+      "display_name": "Wegiel Royal 30 Wooden Folding Chessboard (30x30 cm)",
+      "semantic_class": "chessboard",
+      "colorways": ["maple_cherry_walnut"],
+      "role": "static_fixture",
+      "status": "confirmed",
+      "task_fidelity_policy": {
+        "default_tier": "F_A_INTERACTION",
+        "tier_floor": "F_A_INTERACTION",
+        "tier_role_tag": "support_surface",
+        "no_contact_authorized": false,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "none",
+          "occlusion_mesh_path": null,
+          "margin_mm_anisotropic": { "xy_near": 0.0, "ray_occluded": 0.0, "z_up": 0.0, "z_down": 0 },
+          "max_volume_inflation_ratio": 1.0
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "wegiel_royal_30_board@2.1.0",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "CC-BY-4.0",
+        "payload_sha256": "72a82e89ed07eeb2f55006b23a6800ad8b94c4a5c2af3bc9d19e24180b209c19",
+        "ttl_seconds": 0,
+        "expires_utc": null,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.5
+      },
+      "instance_bounds": { "min": 1, "max": 1, "observed_last": 1 },
+      "asset": {
+        "asset_index_id": "wegiel_royal_30_board@2.1.0",
+        "mesh_source": "mjcf_primitive",
+        "visual_mesh_path": "assets/wegiel_board_tex_v3.png",
+        "visual_mesh_sha256": null,
+        "collision_mesh_paths": [],
+        "stl_headers_scrubbed": true,
+        "license_spdx": "CC-BY-4.0"
+      },
+      "geometry": {
+        "bbox_m": [0.2888, 0.2888, 0.0260],
+        "scale_xyz": [1.0, 1.0, 1.0],
+        "origin_convention": "geometric_centroid",
+        "com_local_m": [0.0, 0.0, -0.013],
+        "mesh_com_xy_by_pose_m": { "upright": [0.0, 0.0] },
+        "stable_poses_ref": null,
+        "scale_uncertainty_pct": 0.3,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.96,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.58,
+        "mass_interval_kg": [0.52, 0.65],
+        "friction_slide_spin_roll": [0.45, 0.005, 0.0001],
+        "mu_interval": [0.35, 0.55],
+        "restitution": 0.10,
+        "material_class": "lacquered_beech_birch_wood",
+        "bulk_density_g_cm3": 0.68,
+        "physics_verified_by_replay": true
+      },
+      "confidence": {
+        "identity": 1.0, "geometry": 0.99, "physics": 0.88, "overall": 0.96,
+        "geom_tier": "G2_VERIFIED",
+        "physics_tier": "P3_PROBED",
+        "certification_tier": "T3_CERTIFIED",
+        "eligible_for_adapter_train": true
+      },
+      "provenance": [
+        {
+          "source_type": "vendor_spec",
+          "source_tier": 3,
+          "ref": "Wegiel Handmade Chess Royal 30 (30.10 mm square pitch, 26.0 mm open board height)",
+          "fields_supported": ["bbox_m", "material_class"],
+          "retrieved_utc": "2026-12-29T16:00:00Z"
+        },
+        {
+          "source_type": "physical_measurement",
+          "source_tier": 0,
+          "ref": "calib/calib_static_3cam_v7.json (held-out board RMS 1.67/1.65/0.43 px, RapidOCR 0-deg A1=DARK 1.000)",
+          "ref_sha256": "72a82e89ed07eeb2f55006b23a6800ad8b94c4a5c2af3bc9d19e24180b209c19",
+          "fields_supported": ["bbox_m", "parity"],
+          "retrieved_utc": "2027-01-01T03:06:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T05:18:00Z"
+    },
+    {
+      "object_id": "wegiel_royal_30_pawn@2.1.0",
+      "display_name": "Wegiel Royal 30 Pawn (Hornbeam / Stained Walnut, Green Felt Base)",
+      "semantic_class": "chess_pawn",
+      "colorways": ["white", "black"],
+      "role": "manipulable_rigid",
+      "status": "confirmed",
+      "task_fidelity_policy": {
+        "default_tier": "F_A_INTERACTION",
+        "tier_floor": "F_A_INTERACTION",
+        "tier_role_tag": "manipulated_target",
+        "no_contact_authorized": false,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "none",
+          "occlusion_mesh_path": null,
+          "margin_mm_anisotropic": { "xy_near": 0.0, "ray_occluded": 0.0, "z_up": 0.0, "z_down": 0 },
+          "max_volume_inflation_ratio": 1.0
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "wegiel_royal_30_pawn@2.1.0",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "CC-BY-4.0",
+        "payload_sha256": "fe6e6ac34ddfea22d8bf1c291389c69640c8022ce92a2a34064ff5aa66e4fbf0",
+        "ttl_seconds": 0,
+        "expires_utc": null,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.6
+      },
+      "instance_bounds": { "min": 0, "max": 16, "observed_last": 16 },
+      "asset": {
+        "asset_index_id": "wegiel_royal_30_pawn@2.1.0",
+        "mesh_source": "asset_index_stl",
+        "visual_mesh_path": "wegiel_royal_30_pawn@2.1.0/meshes/visual/pawn.stl",
+        "visual_mesh_sha256": "fe6e6ac34ddfea22d8bf1c291389c69640c8022ce92a2a34064ff5aa66e4fbf0",
+        "collision_mesh_paths": [
+          "wegiel_royal_30_pawn@2.1.0/meshes/collision/pawn_base.stl",
+          "wegiel_royal_30_pawn@2.1.0/meshes/collision/pawn_waist.stl",
+          "wegiel_royal_30_pawn@2.1.0/meshes/collision/pawn_head.stl"
+        ],
+        "stl_headers_scrubbed": true,
+        "license_spdx": "CC-BY-4.0"
+      },
+      "geometry": {
+        "bbox_m": [0.021, 0.021, 0.032],
+        "scale_xyz": [1.0, 1.0, 1.0],
+        "origin_convention": "base_center_z0",
+        "com_local_m": [0.0, 0.0, 0.0135],
+        "mesh_com_xy_by_pose_m": {
+          "upright": [0.0, 0.0],
+          "fallen": [0.0135, 0.0]
+        },
+        "stable_poses_ref": "knowledge/wegiel_stable_poses_v1.json",
+        "scale_uncertainty_pct": 1.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.72,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.008,
+        "mass_interval_kg": [0.006, 0.011],
+        "inertia_diag_kgm2": [1.2e-6, 1.2e-6, 0.8e-6],
+        "friction_slide_spin_roll": [0.45, 0.005, 0.0001],
+        "mu_interval": [0.35, 0.55],
+        "restitution": 0.08,
+        "material_class": "turned_wood_green_felt_base",
+        "bulk_density_g_cm3": 0.78,
+        "physics_verified_by_replay": true
+      },
+      "confidence": {
+        "identity": 0.98, "geometry": 0.95, "physics": 0.85, "overall": 0.93,
+        "geom_tier": "G2_VERIFIED",
+        "physics_tier": "P3_PROBED",
+        "certification_tier": "T3_CERTIFIED",
+        "eligible_for_adapter_train": true
+      },
+      "provenance": [
+        {
+          "source_type": "community_asset",
+          "source_tier": 1,
+          "ref": "RoboKB Asset Index wegiel_royal_30_pawn@2.1.0 (3-part convex-hull collision)",
+          "fields_supported": ["visual_mesh_path", "collision_mesh_paths", "bbox_m"],
+          "license_spdx": "CC-BY-4.0",
+          "retrieved_utc": "2026-12-30T08:27:00Z"
+        },
+        {
+          "source_type": "real2sim_contact_replay",
+          "source_tier": 0,
+          "ref": "Grid v3.3 V33_C1/C3/C6 multi-view R&C + 500-step MuJoCo settle (raw=set=0.32-0.55 mm)",
+          "fields_supported": ["stable_poses_ref", "friction_slide_spin_roll"],
+          "retrieved_utc": "2027-01-01T05:18:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T05:18:00Z"
+    },
+    {
+      "object_id": "wegiel_royal_30_royals_and_majors@2.1.0",
+      "display_name": "Wegiel Royal 30 Rook/Knight/Bishop/Queen/King Set (Heights 36/43/47/53/64 mm)",
+      "semantic_class": "chess_major_piece",
+      "colorways": ["white", "black"],
+      "role": "manipulable_rigid",
+      "status": "confirmed",
+      "task_fidelity_policy": {
+        "default_tier": "F_A_INTERACTION",
+        "tier_floor": "F_A_INTERACTION",
+        "tier_role_tag": "manipulated_target",
+        "no_contact_authorized": false,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "none",
+          "occlusion_mesh_path": null,
+          "margin_mm_anisotropic": { "xy_near": 0.0, "ray_occluded": 0.0, "z_up": 0.0, "z_down": 0 },
+          "max_volume_inflation_ratio": 1.0
+        }
+      },
+      "knowledge_lookup_cache": {
+        "cache_key": "wegiel_royal_30_royals_and_majors@2.1.0",
+        "source_tier": 1,
+        "cache_hit": true,
+        "spdx": "CC-BY-4.0",
+        "payload_sha256": null,
+        "ttl_seconds": 0,
+        "expires_utc": null,
+        "cost_usd": 0.0,
+        "lookup_latency_ms": 0.7
+      },
+      "instance_bounds": { "min": 0, "max": 16, "observed_last": 16 },
+      "asset": {
+        "asset_index_id": "wegiel_royal_30_{rook,knight,bishop,queen,king}@2.1.0",
+        "mesh_source": "asset_index_stl",
+        "visual_mesh_path": "wegiel_royal_30_king@2.1.0/meshes/visual/king.stl",
+        "visual_mesh_sha256": null,
+        "collision_mesh_paths": [],
+        "stl_headers_scrubbed": true,
+        "license_spdx": "CC-BY-4.0"
+      },
+      "geometry": {
+        "bbox_m": [0.025, 0.025, 0.064],
+        "scale_xyz": [1.0, 1.0, 1.0],
+        "origin_convention": "base_center_z0",
+        "com_local_m": [0.0, 0.0, 0.024],
+        "mesh_com_xy_by_pose_m": {
+          "upright": [0.0, 0.0],
+          "fallen": [0.024, 0.0]
+        },
+        "stable_poses_ref": "knowledge/wegiel_stable_poses_v1.json",
+        "scale_uncertainty_pct": 1.0,
+        "scale_check_2source_passed": true,
+        "rc_iou_unoccluded": 0.71,
+        "hull_inflation_mm": 0.0
+      },
+      "physics": {
+        "mass_kg": 0.018,
+        "mass_interval_kg": [0.012, 0.028],
+        "friction_slide_spin_roll": [0.45, 0.005, 0.0001],
+        "mu_interval": [0.35, 0.55],
+        "restitution": 0.08,
+        "material_class": "turned_wood_green_felt_base",
+        "bulk_density_g_cm3": 0.78,
+        "physics_verified_by_replay": true
+      },
+      "confidence": {
+        "identity": 0.96, "geometry": 0.95, "physics": 0.85, "overall": 0.92,
+        "geom_tier": "G2_VERIFIED",
+        "physics_tier": "P2_OBSERVED",
+        "certification_tier": "T3_CERTIFIED",
+        "eligible_for_adapter_train": true
+      },
+      "provenance": [
+        {
+          "source_type": "community_asset",
+          "source_tier": 1,
+          "ref": "RoboKB Asset Index wegiel_royal_30_{rook,knight,bishop,queen,king}@2.1.0",
+          "fields_supported": ["visual_mesh_path", "collision_mesh_paths", "bbox_m"],
+          "license_spdx": "CC-BY-4.0",
+          "retrieved_utc": "2026-12-30T08:27:00Z"
+        },
+        {
+          "source_type": "real2sim_contact_replay",
+          "source_tier": 0,
+          "ref": "Grid v3.3 V33_C1/C3/C6 multi-view R&C + 500-step MuJoCo settle (raw=set=0.32-0.55 mm)",
+          "fields_supported": ["bbox_m", "stable_poses_ref"],
+          "retrieved_utc": "2027-01-01T05:18:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T05:18:00Z"
+    },
+    {
+      "object_id": "desk_paperclip_and_sticker_distractors@v1",
+      "display_name": "Desk Perimeter Clutter (Silver Paperclip, QR Operator Sticker, White Die, Gooseneck Clamp)",
+      "semantic_class": "desk_distractor",
+      "colorways": ["silver_metal", "white_matte", "black_matte"],
+      "role": "distractor_unlabeled",
+      "status": "confirmed",
+      "task_fidelity_policy": {
+        "default_tier": "F_B_COLLISION_ONLY",
+        "tier_floor": "F_B_COLLISION_ONLY",
+        "tier_role_tag": "collision_only_static",
+        "no_contact_authorized": true,
+        "topple_risk": false,
+        "optical_hazard": "none",
+        "inside_reach_envelope": true,
+        "collision_proxy": {
+          "proxy_kind": "swept_aabb",
+          "occlusion_mesh_path": null,
+          "margin_mm_anisotropic": { "xy_near": 8.0, "ray_occluded": 12.0, "z_up": 8.0, "z_down": 0 },
+          "max_volume_inflation_ratio": 2.0,
+          "s8_containment_min": 0.995,
+          "s8_max_contiguous_protrusion_px": 3
+        },
+        "promotion_rules": {
+          "corridor_block_promotes_to_A": true,
+          "contact_residual_mm_trigger": 3.0,
+          "demotion_hysteresis_mm": 30.0
+        }
+      },
+      "instance_bounds": { "min": 0, "max": 10, "observed_last": 4 },
+      "asset": {
+        "asset_index_id": null,
+        "mesh_source": "mjcf_primitive",
+        "visual_mesh_path": null,
+        "visual_mesh_sha256": null,
+        "collision_mesh_paths": [],
+        "stl_headers_scrubbed": true,
+        "license_spdx": "CC0-1.0"
+      },
+      "geometry": {
+        "bbox_m": [0.05, 0.05, 0.02],
+        "scale_xyz": [1.0, 1.0, 1.0],
+        "origin_convention": "geometric_centroid",
+        "scale_uncertainty_pct": 15.0,
+        "scale_check_2source_passed": false,
+        "rc_iou_unoccluded": null,
+        "hull_inflation_mm": 8.0
+      },
+      "physics": {
+        "mass_kg": 0.005,
+        "mass_interval_kg": [0.001, 0.020],
+        "friction_slide_spin_roll": [0.40, 0.005, 0.0001],
+        "mu_interval": [0.25, 0.60],
+        "restitution": 0.10,
+        "material_class": "metal_paper_plastic_clutter",
+        "bulk_density_g_cm3": 2.5,
+        "physics_verified_by_replay": false
+      },
+      "confidence": {
+        "identity": 0.90, "geometry": 0.80, "physics": 0.50, "overall": 0.80,
+        "geom_tier": "G1_PROVISIONAL",
+        "physics_tier": "P1_PRIOR",
+        "certification_tier": "T2_VERIFIED",
+        "eligible_for_adapter_train": true
+      },
+      "provenance": [
+        {
+          "source_type": "detection",
+          "source_tier": 0,
+          "ref": "Grid v3.3 Phase 2 ProceduralDistractorInjector (eliminated 100% paperclip & corner FPs -> ph=0.000)",
+          "fields_supported": ["role", "bbox_m"],
+          "retrieved_utc": "2027-01-01T03:37:00Z"
+        }
+      ],
+      "last_verified_utc": "2027-01-01T05:18:00Z",
+      "notes": "Rendered strictly as unlabeled negative background in synthetic scenes so familiar-scene adapters never trigger phantom detections on permanent desk clutter."
+    }
+  ]
+}

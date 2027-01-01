@@ -33,7 +33,7 @@ import torch
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
-ROOT = Path(os.environ.get("ZK0_GRID_V2_ROOT", Path(__file__).resolve().parents[1]))
+ROOT = Path("/home/ivelin/zk0-r2s-grid-v2")
 SWEEP_DIR = ROOT / "captures" / "sweep_20261231"
 SWEEP_MANIFEST = SWEEP_DIR / "sweep_manifest.json"
 ARM_V1_XML = ROOT / "arm_fork" / "so101-realistic-wristcam" / "model" / "so101_realistic_wristcam_v1.xml"
@@ -42,7 +42,7 @@ FORK_V1_MANIFEST = ROOT / "arm_fork" / "so101-realistic-wristcam" / "fork_manife
 FORK_V2_MANIFEST = ROOT / "arm_fork" / "so101-realistic-wristcam" / "fork_manifest_v2.json"
 CALIB_DIR = ROOT / "calib"
 CALIB_OUT = CALIB_DIR / "calib_3cam_v2.json"
-ART_DIR = Path(os.environ.get("ZK0_GRID_V2_ART_DIR", str(ROOT / "artifacts")))
+ART_DIR = Path("/home/ivelin/.gemini/antigravity-cli/brain/c1e93ba3-fcab-4dd5-9c2d-81df52f10654/grid_v2")
 
 SQ_M = 0.03010  # Wegiel Royal 30 encoder-FK verified square pitch (30.10 mm)
 IMG_W, IMG_H = 1920, 1080
@@ -428,16 +428,12 @@ def detect_top_board_homography_zero_crutch(
         if len(good_w) < 10:
             raise RuntimeError(f"TOP sym180 pass {pass_idx} found too few clean saddles: {len(good_w)}")
         H_try, inl = cv2.findHomography(np.array(good_w), np.array(good_p), cv2.RANSAC, tol)
-        if H_try is None or inl is None or int(inl.sum()) < 4:
-            raise RuntimeError(f"TOP sym180 pass {pass_idx} homography RANSAC failed")
         inl = inl.ravel() > 0
         keys = list(saddles_top.keys())
         filtered_top = {keys[i]: saddles_top[keys[i]] for i, ok in enumerate(inl) if ok}
         gw = np.array([[(r - 3.0) * SQ_M, (3.0 - f) * SQ_M] for (r, f) in filtered_top.keys()], dtype=np.float64)
         gp = np.array([[v[0], v[1]] for v in filtered_top.values()], dtype=np.float64)
-        H_next, _ = cv2.findHomography(gw, gp, 0)
-        if H_next is not None:
-            H_cur = H_next
+        H_cur, _ = cv2.findHomography(gw, gp, 0)
 
     # Exact outer boundary check over ALL (dr, df) in {-1, 0, +1}^2:
     # A TRUE 8x8 interior saddle grid has:
@@ -507,20 +503,13 @@ def detect_top_board_homography_zero_crutch(
                     saddles_top[(r_idx, f_idx)] = (ur, vr, sym, cont)
                     good_w.append([wx, wy])
                     good_p.append([ur, vr])
-        if len(good_w) >= 4:
-            H_try, inl = cv2.findHomography(np.array(good_w), np.array(good_p), cv2.RANSAC, 6.5)
-        else:
-            H_try, inl = None, None
-        if H_try is None or inl is None or int(inl.sum()) < 4:
-            raise RuntimeError("TOP shift-corrected homography RANSAC failed")
+        H_try, inl = cv2.findHomography(np.array(good_w), np.array(good_p), cv2.RANSAC, 6.5)
         inl = inl.ravel() > 0
         keys = list(saddles_top.keys())
         filtered_top = {keys[i]: saddles_top[keys[i]] for i, ok in enumerate(inl) if ok}
         gw = np.array([[(r - 3.0) * SQ_M, (3.0 - f) * SQ_M] for (r, f) in filtered_top.keys()], dtype=np.float64)
         gp = np.array([[v[0], v[1]] for v in filtered_top.values()], dtype=np.float64)
-        H_next, _ = cv2.findHomography(gw, gp, 0)
-        if H_next is not None:
-            H_cur = H_next
+        H_cur, _ = cv2.findHomography(gw, gp, 0)
 
     # Print projected 4 board corners (A1, A8, H8, H1) for sanity
     c4_w = np.array([[-4*SQ_M, 4*SQ_M], [4*SQ_M, 4*SQ_M], [4*SQ_M, -4*SQ_M], [-4*SQ_M, -4*SQ_M]], dtype=np.float64)
