@@ -1,0 +1,15 @@
+{
+  "job_id": "v34_hires_iter1_light_dr_960_16ep",
+  "priority": 8,
+  "script": "scripts/train_libreyolo26_colab_worker.py",
+  "init_ckpt": "models/libreyolo26m_seg_scene1_light_dr_v34/best_scene1_light_dr.pt",
+  "dataset_dir": "cache_v33/synth_wegiel_v33_hires_iter1",
+  "imgsz": 960,
+  "epochs": 16,
+  "batch": 8,
+  "lr0": 0.0003,
+  "seed": 20270108,
+  "eval_interval": 4,
+  "real_frames_in_train": 0,
+  "why": "Priority 8: Combines Entry 020 Scene 1 Light-DR weights with clustered hires-iter1 tiles (already packaged on NUC) at conservative lr0=3e-4 to improve dense fallen-cluster separation without N=33 over-splitting."
+}

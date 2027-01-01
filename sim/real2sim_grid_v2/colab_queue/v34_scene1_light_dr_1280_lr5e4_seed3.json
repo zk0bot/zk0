@@ -1,0 +1,15 @@
+{
+  "job_id": "v34_scene1_light_dr_1280_lr5e4_seed3",
+  "priority": 5,
+  "script": "scripts/train_libreyolo26_colab_worker.py",
+  "init_ckpt": "/home/ivelin/.cache/huggingface/hub/models--LibreYOLO--LibreYOLO26m-seg/snapshots/ec7536494e2ba6c50623b97331bbf9b7cc9f7782/LibreYOLO26m-seg.pt",
+  "dataset_dir": "cache_v34/synth_wegiel_v34_scene1_light_dr",
+  "imgsz": 1280,
+  "epochs": 28,
+  "batch": 4,
+  "lr0": 0.0005,
+  "seed": 20270105,
+  "eval_interval": 4,
+  "real_frames_in_train": 0,
+  "why": "Priority 5: Lower-LR (5e-4) native 1280px Scene 1 Light-DR specialist from frozen base (seed3) to test sharper convergence on small distant SIDE pieces without post-mosaic oscillation."
+}

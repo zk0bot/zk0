@@ -1,0 +1,15 @@
+{
+  "job_id": "v34_scene1_light_dr_warm1536_10ep",
+  "priority": 7,
+  "script": "scripts/train_libreyolo26_colab_worker.py",
+  "init_ckpt": "models/libreyolo26m_seg_scene1_light_dr_v34/best_scene1_light_dr.pt",
+  "dataset_dir": "cache_v34/synth_wegiel_v34_scene1_light_dr",
+  "imgsz": 1536,
+  "epochs": 10,
+  "batch": 2,
+  "lr0": 0.0002,
+  "seed": 20270107,
+  "eval_interval": 2,
+  "real_frames_in_train": 0,
+  "why": "Priority 7: Ultra-high-res 1536px warm-start from Entry 020 best_scene1_light_dr.pt (10 ep, lr0=2e-4) to test maximum distant-piece mask precision on SIDE camera."
+}

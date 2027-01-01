@@ -1,0 +1,15 @@
+{
+  "job_id": "v34_scene1_light_dr_warm1280_14ep",
+  "priority": 6,
+  "script": "scripts/train_libreyolo26_colab_worker.py",
+  "init_ckpt": "models/libreyolo26m_seg_scene1_light_dr_v34/best_scene1_light_dr.pt",
+  "dataset_dir": "cache_v34/synth_wegiel_v34_scene1_light_dr",
+  "imgsz": 1280,
+  "epochs": 14,
+  "batch": 4,
+  "lr0": 0.00025,
+  "seed": 20270106,
+  "eval_interval": 2,
+  "real_frames_in_train": 0,
+  "why": "Priority 6: Fast 14-epoch native-1280px warm-start from Entry 020 best_scene1_light_dr.pt (sha256 1422047a..., already 95.4 LOCKED / 0.684 TOP / 0.563 SIDE on 11:04 CT lockstep). Targets SIDE >= 0.580 and T4-vs-3090 parity."
+}
