@@ -1,0 +1,162 @@
+{
+  "schema": "zk0-flight-recorder-dryrun-report-v1",
+  "entry_id": "031",
+  "spec_id": "SPEC-20270101-SO101-REAL-SIM-FLIGHT-RECORDER-LEROBOT-V3",
+  "timestamp_utc": "2027-01-01T23:32:24Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "provenance": "passive-zero-torque-dryrun",
+  "evidence_class": "passive-zero-torque-dryrun (bench-reported, self) \u2014 Builder != Verifier",
+  "unit_tests": [
+    {
+      "test": "T1_reject_require_recorder_false",
+      "pass": true
+    },
+    {
+      "test": "T2_reject_missing_camera_by_id",
+      "pass": true
+    },
+    {
+      "test": "T3_reject_nonzero_torque_passive",
+      "pass": true
+    },
+    {
+      "test": "T4_stream_gap_flag_260ms",
+      "pass": true
+    },
+    {
+      "test": "T5_privacy_catches_local_home_path",
+      "pass": true
+    }
+  ],
+  "preflight_ok": true,
+  "live_passive_telemetry": {
+    "n_samples": 50,
+    "effective_hz": 20.0,
+    "torque_enable_before": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "torque_enable_after": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "max_tick_drift": 0,
+    "bus_voltage_v": 5.4,
+    "max_temp_c": 25.0
+  },
+  "real_visual_source": "live_passive_3cam_hd_capture",
+  "live_cam_mean_L": {
+    "top": 39.8,
+    "side": 62.6,
+    "low_opp": 94.8
+  },
+  "stream_health": {
+    "stream_gap": false,
+    "drops_per_cam": {},
+    "max_gap_ms_per_cam": {
+      "top": 50.14,
+      "side": 50.14,
+      "low_opp": 50.14
+    },
+    "n_gap_events": 0
+  },
+  "lerobot_v3_meta": {
+    "n_rows": 50,
+    "videos": {
+      "top": {
+        "width": 1920,
+        "height": 1080,
+        "n_frames": 50,
+        "fps": 20.0,
+        "bytes": 324549
+      },
+      "side": {
+        "width": 1920,
+        "height": 1080,
+        "n_frames": 50,
+        "fps": 20.0,
+        "bytes": 230931
+      },
+      "low_opp": {
+        "width": 1920,
+        "height": 1080,
+        "n_frames": 50,
+        "fps": 20.0,
+        "bytes": 295502
+      }
+    }
+  },
+  "side_by_side_meta": {
+    "width": 1280,
+    "height": 782,
+    "n_frames": 50,
+    "fps": 20.0,
+    "bytes": 185323
+  },
+  "validator": {
+    "pass": true,
+    "checked_files": 22,
+    "parquet_rows": 50,
+    "sha256_verified_count": 21,
+    "mp4_streams": {
+      "lerobot_v3/videos/chunk-000/observation.images.top/episode_000000.mp4": {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "50"
+      },
+      "lerobot_v3/videos/chunk-000/observation.images.side/episode_000000.mp4": {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "50"
+      },
+      "lerobot_v3/videos/chunk-000/observation.images.low_opp/episode_000000.mp4": {
+        "codec_name": "h264",
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "50"
+      },
+      "sim_twin/sim_replay_top.mp4": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "nb_frames": "50"
+      },
+      "sim_twin/sim_replay_side.mp4": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "nb_frames": "50"
+      },
+      "sim_twin/sim_replay_low_opp.mp4": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "nb_frames": "50"
+      },
+      "compare/side_by_side_real_vs_sim.mp4": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 782,
+        "nb_frames": "50"
+      }
+    },
+    "errors": []
+  },
+  "wall_s": 13.06,
+  "artifacts_sha256": {
+    "cells/so101_flight_recorder.py": "e0ccbf6c190ddfcc63e815f17407cbc48b238898180963f655c85e8811041e6e",
+    "scripts/run_flight_recorder_dryrun.py": "b65365ca478f528fc77ee76534303d288ecbb10aee0c47e6b12e2a975c793a09",
+    "episodes/ep_000000/SHA256SUMS.txt": "47ab5d5e0423ad6fb4862d250c946b91f1191dc8401bd0b2a1c1734c03355995",
+    "flight_recorder_dryrun_sbs_proof.jpg": "dd3415dfc5c6a7296ea398749970916d838b4afa1a4257fc3e26fb7fdf2c039a"
+  }
+}

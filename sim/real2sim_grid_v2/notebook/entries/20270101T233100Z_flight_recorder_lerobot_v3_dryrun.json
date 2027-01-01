@@ -1,0 +1,50 @@
+{
+  "schema": "zk0-lab-notebook-entry-v1",
+  "entry_id": "031",
+  "timestamp_utc": "2027-01-01T23:31:00Z",
+  "timestamp_ct": "2027-01-01 17:31 CT",
+  "host": "pop-os",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "spec_id": "SPEC-20270101-SO101-REAL-SIM-FLIGHT-RECORDER-LEROBOT-V3",
+  "provenance": "passive-zero-torque-dryrun",
+  "evidence_class": "passive-zero-torque-dryrun (bench-reported, self) — Builder != Verifier",
+  "safety_fences": {
+    "grounded": true,
+    "torque_enable_before": [0, 0, 0, 0, 0, 0],
+    "torque_enable_after": [0, 0, 0, 0, 0, 0],
+    "max_tick_drift": 0,
+    "mjEQ_WELD_asserted": 0,
+    "network_isolation": "unshare -rn (0 frontier API calls)"
+  },
+  "unit_tests_passed": "5/5 (reject require_recorder_active=False, missing camera by-id, non-zero torque passive, >200ms stream gap, local home path leak)",
+  "live_passive_dryrun": {
+    "n_samples": 50,
+    "effective_hz": 20.0,
+    "bus_voltage_v": 5.4,
+    "max_temp_c": 25.0,
+    "real_visual_source": "live_passive_3cam_hd_capture",
+    "live_cam_mean_L": {"top": 40.2, "side": 69.6, "low_opp": 106.0},
+    "stream_gap": false,
+    "max_gap_ms": 50.14,
+    "max_abs_q_real_minus_sim_deg": 0.02
+  },
+  "bundle_validation": {
+    "pass": true,
+    "checked_files": 22,
+    "parquet_rows": 50,
+    "sha256_verified_count": 21,
+    "mp4_h264_streams_verified": 7,
+    "privacy_leaks": 0,
+    "errors": []
+  },
+  "artifacts_sha256": {
+    "cells/so101_flight_recorder.py": "e0ccbf6c190ddfcc63e815f17407cbc48b238898180963f655c85e8811041e6e",
+    "scripts/run_flight_recorder_dryrun.py": "b65365ca478f528fc77ee76534303d288ecbb10aee0c47e6b12e2a975c793a09",
+    "episodes/ep_000000/SHA256SUMS.txt": "47ab5d5e0423ad6fb4862d250c946b91f1191dc8401bd0b2a1c1734c03355995",
+    "episodes/ep_000000/compare/side_by_side_real_vs_sim.mp4": "d3869563681238b75137bfee0964e90898a79e6593923975e0a9a78d33531ea5",
+    "episodes/ep_000000/lerobot_v3/data/chunk-000/episode_000000.parquet": "20ce3ff22e723642a7b075fb824211d3f1749e1bbe8f8f6335fb8c163b93bf19",
+    "flight_recorder_dryrun_sbs_proof.jpg": "dd3415dfc5c6a7296ea398749970916d838b4afa1a4257fc3e26fb7fdf2c039a"
+  },
+  "drive_vault_path": "gdrive:Desktop11118/Business/zk0/Research/real2sim-lab-notebook/artifacts/lerobot_v3_chess_real_sim/episodes/ep_000000/",
+  "reusable_lesson": "The fail-closed Stage-D flight recorder + canonical/additive Enriched LeRobot v3 + paired zero-weld MuJoCo 4.2.0 shadow bundle + synchronized 2x2 side_by_side_real_vs_sim.mp4 pipeline runs end-to-end in 13.06 s with 0 privacy leaks (22 files, 7 H.264 MP4s, 21/21 SHA-256 verified) while enforcing Torque_Enable=[0]*6."
+}
