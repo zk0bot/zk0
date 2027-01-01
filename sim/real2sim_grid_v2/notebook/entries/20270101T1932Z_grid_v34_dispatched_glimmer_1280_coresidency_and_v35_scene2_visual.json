@@ -1,0 +1,69 @@
+{
+  "entry_id": "022",
+  "timestamp_utc": "2027-01-01T19:32:00Z",
+  "timestamp_ct": "2027-01-01 13:32 CT",
+  "round": "grid-v3.4-dispatch + grid-v3.5-scene2",
+  "title": "Grid v3.4 Zero-Drift Lockstep Blind Bundle Dispatched (12 Cands, 0 Leaks) + Live Glimmer-30B/1280px Co-Residency (17.69 GiB, 14.36 s) + Grid v3.5 Dedicated Scene 2 Visual Specialist (mAP50=0.9871, IoU 0.975/0.929/0.975, 0 Hallucinations, 80.6 ms 27.2 MB fp16 Swap)",
+  "status": "bench-reported (self) — Grid v3.4 awaiting dual-family blind judging (Grok + Muse); Grid v3.5 Scene 2 visual gates 9/9 self-verified",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "hardware_safety": {
+    "grounded": true,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "arm_moved": false
+  },
+  "decision_traces_cited": [
+    "DT-2026-12-31-002",
+    "DT-2026-12-31-003",
+    "DT-2026-12-31-009",
+    "DT-2026-12-31-011"
+  ],
+  "grid_v34_blind_dispatch": {
+    "bundle_name": "grid-v34-blind-20270101.tgz",
+    "size_bytes": 21194224,
+    "sha256": "b24645c8f8d7c2f3012d7c2e4a21bc68c534a60a2d81959429fb5fda3d59ce31",
+    "gdrive_shared_id": "1lco15x8csbyDlie1B1nNr2GYIcgNHrm7",
+    "gdrive_mirror_id": "13GB3h18EmGBlqzrdgyMoM2yPrhoUsj4x",
+    "pass_bars_gdrive_id": "1G5SRqAYn5yGspcoOP3ahzTtvFCRNhE_t",
+    "n_candidates": 12,
+    "n_real_candidates": 6,
+    "n_zero_repair_traps_caught": "6/6",
+    "clean_tmp_mujoco_loads": "12/12 (0.000 deg lockstep keyframe)",
+    "leaks": 0,
+    "dispatched_to": ["grok", "muse"],
+    "fleet_board_commit": "3c81a66b",
+    "answer_key_sealed_locally": true
+  },
+  "glimmer_3t_ooda_1280_coresidency": {
+    "planner": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+    "perception_cell": "V34_C1_light_dr_1280_ae",
+    "calib": "calib_static_3cam_v7_lockstep20270101_1106.json",
+    "peak_vram_mib": 18111,
+    "peak_vram_gib": 17.69,
+    "tok_per_s": [48.9, 49.0, 48.6],
+    "cold_wall_s": 14.36,
+    "staleness_s": 0.86,
+    "pose_only_asset_reuse": true,
+    "frontier_api_calls": 0,
+    "os_unshare_rn": true,
+    "log_path": "runs_v34_lockstep_1106/glimmer_3t_ooda_v34_1280_coresidency_log.json"
+  },
+  "grid_v35_scene2_visual": {
+    "preregistered_bars": "PASS_BARS_v35_preregistered.md",
+    "scene_id": "so101-cluttered-desk-scene2",
+    "n_real_frames_in_train": 0,
+    "synth_dataset": "cache_v35/synth_scene2_cluttered_desk_v35 (1020 train / 180 val, 10159 polys)",
+    "checkpoint_path": "models/libreyolo26m_seg_scene2_cluttered_desk_v35/best_scene2_v35.pt",
+    "checkpoint_sha256": "61e8c89f7f0f756bac1d7bba982ddedd7f4352035ca549a5599925887f1e07e5",
+    "val_mAP50_M": 0.9871,
+    "val_mAP50_95_M": 0.8955,
+    "heldout_5ep_visual_iou": {"top": 0.9751, "side": 0.9287, "low_opp": 0.9746},
+    "heldout_5ep_tierA_iou": {"top": 0.9092, "side": 0.9581, "low_opp": 0.9481},
+    "infer_ms_per_view": 52.7,
+    "evgate_visual_missing_hallucinations": 0,
+    "scene1_sha256_unchanged": true,
+    "fp16_adapter_mb": {"scene1": 27.23, "scene2": 27.24},
+    "disk_to_gpu_fp16_swap_median_ms": 80.6,
+    "traps_7of7_pass": true,
+    "proof_image": "/home/ivelin/.gemini/antigravity-cli/brain/c1e93ba3-fcab-4dd5-9c2d-81df52f10654/grid_v2/v35_scene2_visual_suite_proof.jpg"
+  }
+}

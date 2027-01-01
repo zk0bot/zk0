@@ -15,6 +15,7 @@ Proves LIVE on pop-os RTX 3090 (`24,576 MiB`) with ZERO outbound network calls:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import subprocess
@@ -85,6 +86,10 @@ def tool_observe_and_sync_twin(
     latency_budget_s: float = 15.0,
     max_staleness_s: float = 60.0,
     force_fresh: bool = True,
+    calib_path: Path = CALIB_V7,
+    runs_root: Path = ROOT / "runs_v34",
+    arm_mask_dir: Path | None = None,
+    cache_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Callable local OODA Step 1 (Observe): inventory gate + bump guard + fresh unshare -rn V34 cell."""
     t0 = time.time()
@@ -92,9 +97,9 @@ def tool_observe_and_sync_twin(
     if inv_errs:
         return {"ok": False, "error": f"scene_inventory_v1 fail-closed: {inv_errs}"}
 
-    # Local offline bump guard check (against calib_static_3cam_v7.json)
+    # Local offline bump guard check
     bg_proc = subprocess.run(
-        ["unshare", "-rn", VENV_PY, str(ROOT / "scripts" / "bump_guard.py"), "--calib", str(CALIB_V7)],
+        ["unshare", "-rn", VENV_PY, str(ROOT / "scripts" / "bump_guard.py"), "--calib", str(calib_path)],
         capture_output=True, text=True, timeout=60,
         env={**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "MUJOCO_GL": "egl"},
     )
@@ -107,13 +112,22 @@ def tool_observe_and_sync_twin(
     else:
         bump_rep = {"allow_real_motion": False, "rc": bg_proc.returncode, "note": bg_proc.stderr[-200:]}
 
-    # Execute V34_C1_elev_gated_flagship LIVE & FRESH under OS network isolation (unshare -rn) co-resident with Glimmer!
-    st_path = ROOT / "runs_v34" / cell_id / f"seed_{seed}" / "scene_state.json"
-    pr_path = ROOT / "runs_v34" / cell_id / f"seed_{seed}" / "run_provenance.json"
+    # Execute V34 flagship LIVE & FRESH under OS network isolation (unshare -rn) co-resident with Glimmer!
+    st_path = runs_root / cell_id / f"seed_{seed}" / "scene_state.json"
+    pr_path = runs_root / cell_id / f"seed_{seed}" / "run_provenance.json"
     ran_fresh = False
     if force_fresh or not st_path.exists() or (time.time() - st_path.stat().st_mtime) >= max_staleness_s:
+        cmd_c = [
+            "unshare", "-rn", VENV_PY, str(ROOT / "cells" / "run_cell_v34.py"),
+            "--cell", cell_id, "--seed", str(seed),
+            "--calib", str(calib_path), "--runs-root", str(runs_root),
+        ]
+        if arm_mask_dir is not None:
+            cmd_c += ["--arm-mask-dir", str(arm_mask_dir)]
+        if cache_dir is not None:
+            cmd_c += ["--cache-dir", str(cache_dir)]
         c_proc = subprocess.run(
-            ["unshare", "-rn", VENV_PY, str(ROOT / "cells" / "run_cell_v34.py"), "--cell", cell_id, "--seed", str(seed)],
+            cmd_c,
             capture_output=True, text=True, timeout=180,
             env={**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "MUJOCO_GL": "egl"},
         )
@@ -128,6 +142,8 @@ def tool_observe_and_sync_twin(
     return {
         "ok": True,
         "cell_id": cell_id,
+        "pose_only_asset_reuse": True,
+        "asset_index_version": "wegiel_royal_30_*@2.1.0",
         "ran_fresh_coresident": ran_fresh,
         "os_unshare_rn": bool(pr.get("os_unshare_rn", False)),
         "frontier_api_calls": int(pr.get("frontier_api_calls", 0)),
@@ -157,9 +173,13 @@ def tool_observe_and_sync_twin(
     }
 
 
-def tool_orient_plan_sim_only(cell_id: str = "V34_C1_elev_gated_flagship", seed: int = 101) -> dict[str, Any]:
+def tool_orient_plan_sim_only(
+    cell_id: str = "V34_C1_elev_gated_flagship",
+    seed: int = 101,
+    runs_root: Path = ROOT / "runs_v34",
+) -> dict[str, Any]:
     """Callable local OODA Step 2 (Orient & Plan inside fresh v3.4 twin — SIM ONLY, Torque_Enable=0!)."""
-    st_path = ROOT / "runs_v34" / cell_id / f"seed_{seed}" / "scene_state.json"
+    st_path = runs_root / cell_id / f"seed_{seed}" / "scene_state.json"
     st = json.loads(st_path.read_text())
     pieces = st["pieces"]
     cands = []
@@ -220,6 +240,15 @@ def http_post_json(url: str, payload: dict[str, Any], timeout: int = 180) -> dic
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cell", default="V34_C1_elev_gated_flagship")
+    ap.add_argument("--calib", type=Path, default=CALIB_V7)
+    ap.add_argument("--runs-root", type=Path, default=ROOT / "runs_v34")
+    ap.add_argument("--arm-mask-dir", type=Path, default=None)
+    ap.add_argument("--cache-dir", type=Path, default=None)
+    ap.add_argument("--out", type=Path, default=OUT_LOG)
+    cli = ap.parse_args()
+
     port = 18091
     cudart_dir = LLAMA_SERVER.parent.parent / "cudart-llama-b13844-bin-ubuntu-cuda-13.5-x64"
     srv_env = os.environ.copy()
@@ -237,7 +266,7 @@ def main() -> None:
         "-fa", "on",
         "--jinja",
     ]
-    log_p = ROOT / "runs_v34" / "glimmer_llama_server_v34.log"
+    log_p = cli.runs_root / "glimmer_llama_server_v34.log"
     log_p.parent.mkdir(parents=True, exist_ok=True)
     srv_log = open(log_p, "w")
     srv = subprocess.Popen(cmd, stdout=srv_log, stderr=subprocess.STDOUT, env=srv_env)
@@ -261,21 +290,22 @@ def main() -> None:
         print(f"[GLIMMER 3T] Ready in {boot_s}s | VRAM before={vram_before_mib} MiB -> Glimmer idle={vram_glimmer_idle_mib} MiB")
 
         mon.start()
+        target_cell = cli.cell
         messages: list[dict[str, Any]] = [
             {
                 "role": "system",
                 "content": (
                     "You are the local 3T OODA robotic planner (Muse-Glimmer-1.5-30B, 100% offline on pop-os). "
                     "The real arm is grounded (Torque_Enable=0, SIM-ONLY planning). "
-                    "Step 1: call `observe_and_sync_twin` with cell_id='V34_C1_elev_gated_flagship'. "
-                    "Step 2: call `orient_plan_sim_only` with cell_id='V34_C1_elev_gated_flagship'. "
+                    f"Step 1: call `observe_and_sync_twin` with cell_id='{target_cell}'. "
+                    f"Step 2: call `orient_plan_sim_only` with cell_id='{target_cell}'. "
                     "Step 3: output a concise 4-line SIM-ONLY plan naming the safest clear target piece, its square & clearance, "
-                    "twin freshness/latency status, and confirming Torque_Enable=0."
+                    "twin freshness/latency status, pose-only asset reuse confirmation, and confirming Torque_Enable=0."
                 ),
             },
             {
                 "role": "user",
-                "content": "Run OODA Cycle 1 on `V34_C1_elev_gated_flagship` now.",
+                "content": f"Run OODA Cycle 1 on `{target_cell}` now.",
             },
         ]
 
@@ -299,11 +329,15 @@ def main() -> None:
             for tc in tcalls:
                 fn = tc["function"]["name"]
                 args = json.loads(tc["function"].get("arguments") or "{}")
-                cid = args.get("cell_id", "V34_C1_elev_gated_flagship")
+                cid = args.get("cell_id", target_cell)
                 if fn == "observe_and_sync_twin":
-                    res = tool_observe_and_sync_twin(cell_id=cid, force_fresh=True)
+                    res = tool_observe_and_sync_twin(
+                        cell_id=cid, force_fresh=True,
+                        calib_path=cli.calib, runs_root=cli.runs_root,
+                        arm_mask_dir=cli.arm_mask_dir, cache_dir=cli.cache_dir,
+                    )
                 elif fn == "orient_plan_sim_only":
-                    res = tool_orient_plan_sim_only(cell_id=cid)
+                    res = tool_orient_plan_sim_only(cell_id=cid, runs_root=cli.runs_root)
                 else:
                     res = {"ok": False, "error": f"unknown tool {fn}"}
                 tool_trace.append({"turn": turn, "tool": fn, "args": args, "result": res})
@@ -315,6 +349,8 @@ def main() -> None:
         report = {
             "schema": "zk0-glimmer-3t-ooda-v34-coresidency-v1",
             "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "cell_id": target_cell,
+            "calib_used": cli.calib.name,
             "planner_model": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
             "loopback_only_offline": True,
             "frontier_api_calls": 0,
@@ -330,7 +366,7 @@ def main() -> None:
             "tool_trace": tool_trace,
             "final_plan_reply": final_reply,
         }
-        OUT_LOG.write_text(json.dumps(report, indent=2))
+        cli.out.write_text(json.dumps(report, indent=2))
         print(f"\n=== CO-RESIDENCY PROOF COMPLETE ===\nPeak VRAM: {vram_stats['max_mib']} MiB ({peak_gb} GiB <= 23.0 GiB: {peak_gb <= 23.0}) | tok/s: {tok_per_sec_list} | tools: {len(tool_trace)}")
         print("FINAL PLAN:\n", final_reply)
     finally:

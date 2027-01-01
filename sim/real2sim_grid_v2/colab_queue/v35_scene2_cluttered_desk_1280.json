@@ -1,0 +1,22 @@
+{
+  "job_id": "v35_scene2_cluttered_desk_1280",
+  "priority": 3,
+  "created_utc": "2027-01-01T19:08:00Z",
+  "scene_id": "so101-cluttered-desk-scene2",
+  "note": "Dedicated Scene 2 (non-chess cluttered tabletop) native 1280px LibreYOLO26m-seg specialist (Entry 018 isolated per-scene adapter, 0 real frames, DT-2026-12-31-011 anti-bias randomized presence).",
+  "dataset_dir": "/home/ivelin/zk0-r2s-grid-v2/cache_v35/synth_scene2_cluttered_desk_v35",
+  "base_weights": "LibreYOLO/LibreYOLO26m-seg@ec7536494e2ba6c50623b97331bbf9b7cc9f7782",
+  "worker_script": "/home/ivelin/zk0-r2s-grid-v2/scripts/train_libreyolo26_colab_worker.py",
+  "train_args": {
+    "imgsz": 1280,
+    "epochs": 20,
+    "batch": 4,
+    "lr0": 0.0005,
+    "seed": 20270105,
+    "eval_interval": 4,
+    "eval_max_det": 32
+  },
+  "real_frames_in_train": 0,
+  "license_spdx": "Apache-2.0",
+  "expected_output_dir": "/home/ivelin/zk0-r2s-grid-v2/colab_results/v35_scene2_cluttered_desk_1280"
+}
