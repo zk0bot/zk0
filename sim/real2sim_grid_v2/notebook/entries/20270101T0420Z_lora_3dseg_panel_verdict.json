@@ -1,0 +1,21 @@
+{
+  "entry_id": "20270101T0420Z_lora_3dseg_panel_verdict",
+  "entry_num": 7,
+  "timestamp_utc": "2027-01-01T04:20:00Z",
+  "date_ct": "2026-12-31",
+  "kind": "expert_panel_verdict",
+  "status": "active",
+  "related_dts": ["DT-2026-12-31-002", "DT-2026-12-31-003", "DT-2026-12-31-005", "DT-2026-12-31-006", "DT-2026-12-31-008"],
+  "kb_commit_sha": "d41001bdf92d4d7b8ab756ccc006750d47300110",
+  "directive": "HIRES_DIRECTIVE_20261231_2200.md (10:11 PM CT Addendum — Scene-Specific LoRA Adapters for 3D Segmentation)",
+  "panel_seats": [
+    {"seat": 1, "role": "3D/2D Vision & PEFT/LoRA Architect", "model": "Gemini pro", "conv_id": "988f82f3", "vote": "DEFER_TO_V34"},
+    {"seat": 2, "role": "Sim2Real OODA & Confidence-Gated Loop Specialist", "model": "Gemini pro", "conv_id": "26c50a04", "vote": "DEFER_TO_V34"},
+    {"seat": 3, "role": "Licensing, VRAM & Latency Systems Engineer", "model": "Gemini flash", "conv_id": "e3a760a5", "vote": "DEFER_TO_V34"},
+    {"seat": 4, "role": "Adversarial Skeptic & Governance Auditor", "model": "Gemini flash", "conv_id": "acd03d71", "vote": "DEFER_TO_V34"}
+  ],
+  "claude_quota_note": "Claude seats remained 429 RESOURCE_EXHAUSTED (~141h reset); split across 2x Gemini pro + 2x Gemini flash zero-context seats.",
+  "verdict": "UNANIMOUS 4-0: DEFER single offline merged asset-set SAM 2.1 / DINOv2 LoRA to Grid v3.4 (V34_C4L_sam21_scene_lora_refiner); REJECT online per-scene-state LoRA retraining and REJECT N=6..8 sequential per-class LoRAs.",
+  "report_path": "judge_panel_v33/LORA_PANEL_VERDICT_20261231.md",
+  "reusable_lesson": "Never use online LoRA weight updates or irreversible hard object locks for transient scene state when a deterministic differentiable Z-buffer (OpenDiffRast + MuJoCo FK) already computes exact reversible occlusions at 0 ms swap overhead; reserve single merged offline asset-set LoRAs for cross-scene onboarding and SAM-2.1-decoupled v3.4 boundary refinement."
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "zk0-lab-notebook-entry-v1",
+  "entry_id": "020",
+  "utc": "2027-01-01T17:12:00Z",
+  "local_ct": "2027-01-01 11:12 CT",
+  "title": "Scene 1 Ambient-Lighting-DR LibreYOLO26m-seg (0 Real Frames) + Midday Zero-Drift Lockstep Breakthrough (TOP=0.684 PASS, LOW_OPP=0.619 PASS, 17/18=0.944 Dark Inst Recall PASS, 3/3 Arm PASS, LOCKED=95.4) + Off-Machine Resume Test PASS",
+  "decision_traces_cited": [
+    "DT-2026-12-31-002",
+    "DT-2026-12-31-003",
+    "DT-2026-12-31-005",
+    "DT-2026-12-31-009",
+    "DT-2026-12-31-011"
+  ],
+  "hardware_safety": {
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "grounded": true,
+    "parity_label": "SO-101 only, TX-101 parity owed",
+    "lockstep_1106_skew_s": 2.589,
+    "lockstep_1106_max_tick_drift": 0
+  },
+  "artifacts": {
+    "model_ckpt": "/home/ivelin/zk0-r2s-grid-v2/models/libreyolo26m_seg_scene1_light_dr_v34/best_scene1_light_dr.pt",
+    "model_ckpt_sha256": "1422047a93ec0a39d277be26afe3ea06f70b456275062f4fc500939e150c4d6b",
+    "lockstep_1106_manifest": "/home/ivelin/zk0-r2s-grid-v2/captures/lockstep_3cam_20270101_1106/lockstep_manifest.json",
+    "calib_1106": "/home/ivelin/zk0-r2s-grid-v2/calib/calib_static_3cam_v7_lockstep20270101_1106.json",
+    "eval_1106": "/home/ivelin/zk0-r2s-grid-v2/runs_v34_lockstep_1106/s8_v33_locked_eval_summary.json",
+    "proof_overlay_1106": "/home/ivelin/.gemini/antigravity-cli/brain/c1e93ba3-fcab-4dd5-9c2d-81df52f10654/grid_v2/v34_light_dr_jan01_1106_proof.jpg"
+  },
+  "training_summary": {
+    "script": "scripts/train_ly26_scene1_light_dr_v34.py",
+    "real_frames_in_train": 0,
+    "dataset": "2,376 orig Scene 1 + 300 dim-morning + 300 backlit-glare + 300 dim->AE-LUT = 3,276 Scene 1 matched-background synthetic renders",
+    "epochs": 28,
+    "imgsz": 960,
+    "wall_s": 6108.4,
+    "val_best_mAP50": 0.9884,
+    "val_best_mAP50_95_M": 0.7600
+  },
+  "results_bench_reported": {
+    "dec31_lamp_on": {
+      "V34_C1_light_dr_ae": {"locked": 96.1, "n": 32, "cardV": 0, "top": 0.705, "side": 0.612, "low_opp": 0.551, "dR_px": 0.883, "col": 1.000, "ph": 0.031, "raw_mm": 0.63, "runout_mm": 0.507}
+    },
+    "jan01_0858_dim_glare": {
+      "V34_C1_elev_gated_flagship_raw": {"locked": 92.0, "n": 31, "top": 0.613, "side": 0.481, "low_opp": 0.541, "dR_px": 0.793, "ph": 0.032},
+      "V34_C1_light_dr_ae": {"locked": 93.5, "n": 31, "top": 0.652, "side": 0.510, "low_opp": 0.558, "dR_px": 0.833, "ph": 0.032, "cold_wall_s": 13.64}
+    },
+    "jan01_1106_midday_lockstep_lamp_off": {
+      "capture_mean_L": {"top": 43.6, "side": 117.8, "low_opp": 122.9},
+      "overnight_physical_change_verified": "Rectified Dec31 vs Jan01 AbsDiff confirmed exactly 1 real black piece moved from G8 -> C6 overnight; rest of board sub-pixel static.",
+      "V34_C1_elev_gated_ae_old": {"locked": 94.8, "n": 33, "cardV": 2, "top": 0.667, "side": 0.561, "low_opp": 0.621, "dR_px": 0.815, "col": 0.939},
+      "V34_C1_light_dr_ae_new": {"locked": 95.4, "n": 32, "cardV": 1, "top": 0.684, "side": 0.563, "low_opp": 0.619, "dR_px": 0.864, "dR_inst": "17/18 (0.944 PASS)", "col": 1.000, "ph": 0.031, "arm_iou": [0.771, 0.866, 0.809], "parity": 1.000, "ocr_tokens": 6, "raw_mm": 0.67, "runout_mm": 0.645, "s8_canny_dist_px": [1.0, 1.0, 1.4]}
+    }
+  },
+  "bump_guard_grazing_outlier_fix": {
+    "stress_suite": "5/5 PASS (low_opp knock 0.341px, 16.37s)",
+    "live_1106_vs_dec31_frozen": {"allow_real_motion": true, "top": "4.411->2.545px RECOVERED", "side": "1.609px OK", "low_opp": "6.191->0.905px RECOVERED"},
+    "live_1106_vs_0858_recovered": {"allow_real_motion": true, "top": "1.81px OK", "side": "1.602px OK", "low_opp": "1.243px OK"}
+  },
+  "resumability_and_colab": {
+    "upstream_branch": "zk0bot/zk0@agy/so101-r2s-grid",
+    "resume_test_tmp": "PASS (22s, 5/5 SHA-256 match vs RESUME.md, 0 inventory errors, 41 detections from Drive-pulled checkpoint under unshare -rn)",
+    "colab_queue": "4 prioritized synthetic jobs queued in colab_queue/ (ACK_agy-so101.md); 0 sessions started by pop-os"
+  }
+}

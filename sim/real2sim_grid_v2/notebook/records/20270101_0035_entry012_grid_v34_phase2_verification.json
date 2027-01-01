@@ -1,0 +1,40 @@
+{
+  "entry_id": "012",
+  "timestamp_utc": "2027-01-01T06:35:00Z",
+  "timestamp_ct": "2027-01-01T00:35:00-06:00",
+  "round": "grid-v3.4-phase2-verification",
+  "decision_traces": ["DT-2026-12-31-009", "DT-2026-12-31-011"],
+  "priors_mode": "OFF",
+  "s8_v34_ref_audit": {
+    "top_canny_median_px": 1.0,
+    "side_canny_median_px": 1.0,
+    "low_opp_canny_median_px": 1.0,
+    "low_opp_prev_v33_px": 3.69,
+    "epipolar_3d_shadow_stripped_px": 1329,
+    "n_top_dark_instances": 16,
+    "v34_c1_instance_dark_recall": 0.9375,
+    "v34_c1_low_opp_iou_on_v34_ref": 0.686,
+    "ocr_0deg_verified": true
+  },
+  "pos_synth_roundtrip": {
+    "recall": 0.9688,
+    "precision": 0.9688,
+    "med_xy_mm": 0.71,
+    "type_acc": 0.9677,
+    "upright_type_acc": 1.0,
+    "wall_s": 10.93
+  },
+  "ood_stress_gate": {
+    "novel_distractors_pass": true,
+    "shifted_lighting_pass": true,
+    "camera_bump_before_px": 27.55,
+    "camera_bump_after_sqpnp_lm_px": 0.46,
+    "camera_bump_pass": true,
+    "passed_count": 3,
+    "total": 3
+  },
+  "neg_traps_caught": "6/6",
+  "dinov2_lora_kill_verdict": "KILL_SYNTH_DINOV2_LORA_KEEP_FROZEN_FOR_CROSS_DOMAIN_STL_MATCHING_ADAPT_LIBREYOLO26M_SEG",
+  "hardware_torque_enable": [0, 0, 0, 0, 0, 0],
+  "parity_label": "SO-101 only, TX-101 parity owed"
+}

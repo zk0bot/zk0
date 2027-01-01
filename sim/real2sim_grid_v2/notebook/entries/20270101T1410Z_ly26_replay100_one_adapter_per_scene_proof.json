@@ -1,0 +1,52 @@
+{
+  "entry_id": "20270101T1410Z_ly26_replay100_one_adapter_per_scene_proof",
+  "entry_num": 18,
+  "timestamp_utc": "2027-01-01T14:10:00Z",
+  "date_ct": "2027-01-01",
+  "kind": "dt009_one_adapter_per_scene_empirical_proof",
+  "status": "bench-reported (self, unshare -rn, 0 real training frames, Torque_Enable=[0,0,0,0,0,0])",
+  "related_dts": ["DT-2026-12-31-009", "DT-2026-12-31-011"],
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "script": "scripts/run_ly26_replay_100pct_960_v34.py",
+  "report": "runs_v34/ly26_continual_replay_100pct_960_v34.json",
+  "backbone": "LibreYOLO26m-seg (Apache-2.0)",
+  "os_unshare_rn": true,
+  "n_real_frames_in_train": 0,
+  "config": {
+    "old_replay_count": 2376,
+    "old_replay_fraction_pct": 100.0,
+    "new_scene2_count": 180,
+    "imgsz": 960,
+    "epochs": 32,
+    "train_hours": 1.3
+  },
+  "synth_results": {
+    "coco_val_map50_6cls": 0.9888,
+    "coco_val_map50_95_mask_6cls": 0.8118,
+    "old_recall_iou50": 0.9802,
+    "old_class_recall_drop": 0.0053,
+    "forgetting_reduction_vs_naive_seq": "183x",
+    "new_recall_iou50": 1.0,
+    "new_prec_iou50": 0.9823,
+    "infer_overhead_ms_vs_c0": -6.81
+  },
+  "real_bench_transfer_check": {
+    "cell_id": "V34_C1_ly26_6cls_replay100",
+    "cross_scene_fp_mugs_tools": 0,
+    "cold_wall_s": 13.45,
+    "runout_max_exact_tri_pen_mm": 0.338,
+    "locked_score": 89.54,
+    "iou_top_side_lowopp": [0.625, 0.581, 0.510],
+    "top_iou_drop_vs_single_scene_flagship": -0.093,
+    "raw_dets_top_side": [37, 38],
+    "root_cause": "Mixing flat-gray-table Scene 2 renders into Scene 1 chess specialist caused sim-to-real background-texture overfitting (synth mAP50-95 rose 0.7605->0.8118 while real TOP IoU fell 0.718->0.625 and spurious chess dets jumped 33/24 -> 37/38)."
+  },
+  "morning_light_check_0808_ct": {
+    "top_mean_L": 35.1,
+    "side_mean_L": 62.0,
+    "low_opp_mean_L": 127.2,
+    "dec31_ref_top_mean_L": 72.6,
+    "ready_for_lockstep_all3_ge_45": false
+  },
+  "reusable_lesson": "Directly validates Ivelin's 11:30 PM architecture ('one adapter per familiar scene', DT-2026-12-31-009): keep ONE dedicated specialist checkpoint per familiar scene (swapped in <=0.5 s at scene entry) and replay ONLY objects rendered on THAT familiar scene's matched background/lighting — NEVER stuff unrelated scenes with mismatched table backgrounds into one shared checkpoint, or synthetic mAP rises (0.8118) while real-bench IoU degrades (-0.093)."
+}

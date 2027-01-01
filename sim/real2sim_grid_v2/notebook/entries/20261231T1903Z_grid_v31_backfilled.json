@@ -1,0 +1,39 @@
+{
+  "entry_id": "20261231T1903Z_grid_v31_backfilled",
+  "status": "backfilled",
+  "round": "v3.1",
+  "utc": "2026-12-31T19:03:00Z",
+  "machine": "pop-os",
+  "gpu": "RTX 3090 24GB",
+  "agy_conversation_id": "c1e93ba3-fcab-4dd5-9c2d-81df52f10654",
+  "agent": "pop-os-agy",
+  "motivated_by": "20261231T1728Z_grid_v3_backfilled",
+  "related_dts": ["DT-2026-12-31-002", "DT-2026-12-31-003", "DT-2026-12-31-005"],
+  "question": "After fixing all 4 Grid v3 bugs (View-0 transform, border glyphs, -26 mm table step, portable relative XMLs), do V3_C1/V3_C2 pass canonical bars_clean.md under dual-family blind judging?",
+  "blind_bundle": {
+    "file": "grid-v31-blind-20261231.tgz",
+    "bytes": 20860297,
+    "sha256": "63c131c5423da92902d11c3baeea3949775ac1c8bcb1802c58392dfac3864033",
+    "gdrive_id": "1qLP2Sv2fhzi5XsDtl1atsYHBhN7mPPSN"
+  },
+  "verdict": {
+    "official": "FAIL (0/12 canonical PASS); 100% trap catch (5/5)",
+    "judged_blind_grok": "0/12 PASS against canonical bars_clean.md; 5/5 traps FAIL",
+    "judged_blind_muse": "2/12 PASS under loosened bundle rubric (reconciled as rubric defect; accepted official 0/12 FAIL in 20261231-1925); 5/5 traps FAIL",
+    "measured_blockers_on_cand_01_grok": {
+      "arm_iou_top_side_low_opp": [0.618, 0.688, 0.578],
+      "keyframe_max_abs_err_deg": 4.859,
+      "board_parity": "42/43 (0.977)",
+      "raw_pen_before_depen_mm": 8.74,
+      "low_opp_arm_mask_edge_px": 31.08,
+      "piece_type_violations": "10 black pawns, 3+3 knights",
+      "real_fg_masks_iou": "0.29-0.39 (broken checkerboard seam welding)"
+    }
+  },
+  "links": [
+    "fleet-board:board/attachments/REPORT_20261231_GRID_V31_UNBLINDED_RECONCILIATION.md",
+    "fleet-board:board/attachments/grid-v31-blind-20261231/grok-judge/REPORT.md",
+    "fleet-board:inbox/pop-os-agy/done/20261231-1925-muse-grid-v31-reconciliation-accepted.md"
+  ],
+  "lesson": "Never loosen pre-registered canonical pass bars in a blind bundle; bake static joint zero-offsets into MJCF <joint ref> (not <key qpos>), and always subtract rotated STL visual-centroid offsets when placing lying-down rigid meshes at 2D-triangulated centroids."
+}

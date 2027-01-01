@@ -1,0 +1,47 @@
+{
+  "entry_id": "20270101T1044Z_bump_guard_undistorted_3cam_pass_and_6cls_real_bench",
+  "entry_num": 17,
+  "timestamp_utc": "2027-01-01T10:44:00Z",
+  "date_ct": "2027-01-01",
+  "kind": "bump_guard_first_principles_fix_and_continual_real_bench_check",
+  "status": "bench-reported (self, unshare -rn, Torque_Enable=[0,0,0,0,0,0])",
+  "related_dts": ["DT-2026-12-31-009", "DT-2026-12-31-011"],
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "bump_tolerance_3cam_stress": {
+    "script": "scripts/test_bump_tolerance_3cam_and_board.py",
+    "report": "runs_v34/bump_tolerance_3cam_stress_v34.json",
+    "root_cause_fixed_in": "scripts/bump_guard.py",
+    "bug_found": "Running LoFTR homography & linear H_b2ref = K@[r1,r2,t] directly on raw distorted ultra-wide frames (low_opp) caused a false bump on identical clean frames and 11.251 px held-out refit failure on a 120 px rigid knock.",
+    "fix": "Undistort ref & live frames with calibrated (K, dist) FIRST before LoFTR homography, sym180 saddle refinement, and planar SOLVEPNP_IPPE + LM (dist=0); recovered 3D extrinsics T_board_to_cam are identical to distorted space.",
+    "results_before_vs_after": {
+      "scenarios_passed": "3/5 -> 5/5 (100%, 16.06 s, unshare -rn)",
+      "01_clean_baseline": "FALSE BUMP on low_opp -> PASS (0 bumps, top/side/low_opp OK)",
+      "02_knock_top": "53.871 px -> 1.915 px <= 3.0 px PASS (delta_rot=4.53 deg)",
+      "03_knock_side": "42.324 px -> 2.266 px <= 3.0 px PASS (delta_rot=4.74 deg)",
+      "04_knock_low_opp": "121.2 px -> 11.251 px FAIL -> 119.985 px -> 0.341 px <= 3.0 px PASS (33x error drop! recovered 5.28 deg vs 5.36 deg GT)",
+      "05_fail_closed_blackout_trap": "side STALE_BLOCKED, allow_real_motion=False PASS"
+    }
+  },
+  "real_bench_6cls_replay30_end_to_end": {
+    "cell_id": "V34_C1_ly26_6cls_replay30",
+    "n_pieces": 32,
+    "cardV": 0,
+    "cold_wall_s": 13.7,
+    "peak_vram_mb": 606.8,
+    "locked_score": 95.3,
+    "iou_top_side_lowopp": [0.684, 0.599, 0.519],
+    "dark_recall_top": 0.823,
+    "col": 0.969,
+    "ph": 0.0,
+    "par": 1.0,
+    "raw_set_pen_mm": 0.59,
+    "runout_max_exact_tri_pen_mm": 0.625,
+    "cross_scene_fp_mugs_tools": 0,
+    "real_bench_old_iou_drop_vs_flagship": {"top": -0.034, "side": -0.024, "low_opp": -0.032},
+    "honest_finding": "30.3% replay (720/2,376, 22 ep) cleared synthetic anti-forgetting (+1.33% <= 2.0%) and had 0 cross-scene FPs, but dropped -0.034 real TOP IoU vs 100%-archive 35-ep flagship (0.718 -> 0.684), exceeding real-bench old_IoU_drop <= 0.01 -> production continual rebuilds MUST replay 100% of prior synthetic archive for full 35 epochs."
+  },
+  "reusable_lessons": [
+    "Always undistort ultra-wide camera frames with (K, dist) BEFORE LoFTR homography, planar saddle refinement, and IPPE bump recovery (cuts grazing ultra-wide knock refit error 33x: 11.251 -> 0.341 px and eliminates clean-baseline false alarms).",
+    "Synthetic-val anti-forgetting (<= 2.0%) is necessary but NOT sufficient for zero-regression sim-to-real transfer (old_IoU_drop <= 0.01); production continual base-rebuilds must replay 100% of the prior synthetic archive for the full epoch schedule."
+  ]
+}

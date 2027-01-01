@@ -1,0 +1,34 @@
+{
+  "entry_id": "20261231T1728Z_grid_v3_backfilled",
+  "status": "backfilled",
+  "round": "v3",
+  "utc": "2026-12-31T17:28:00Z",
+  "machine": "pop-os",
+  "gpu": "RTX 3090 24GB",
+  "agy_conversation_id": "c1e93ba3-fcab-4dd5-9c2d-81df52f10654",
+  "agent": "pop-os-agy",
+  "motivated_by": "20261231T1519Z_grid_v2_backfilled",
+  "related_dts": ["DT-2026-12-31-002", "DT-2026-12-31-005"],
+  "question": "Does the MECE 7-cell + synthetic round-trip + 5 single-axis trap Grid v3 suite pass independent blind judging against canonical bars_clean.md?",
+  "blind_bundle": {
+    "file": "fleet-board:board/attachments/grid-v3-blind-20261231/grid-v3-blind-20261231.tgz",
+    "bars": "fleet-board:board/attachments/grid-v3-blind-20261231/PASS_BARS_preregistered.md"
+  },
+  "verdict": {
+    "label": "judged blind (Grok)",
+    "pass_count": 0,
+    "total_candidates": 12,
+    "traps_caught": "5/5",
+    "blockers": [
+      "V3_C1 posed MapAnything points left in View-0 camera frame (0 voxels in board frame)",
+      "Reversed A..H coordinate border glyphs on wegiel_board_tex_v2.png",
+      "22.40 mm static arm-table contact (board slab z=-15 mm vs true -26 mm)",
+      "Non-portable absolute /home/ivelin/... mesh paths inside XML"
+    ]
+  },
+  "links": [
+    "fleet-board:board/attachments/REPORT_20261231_GRID_V3_RESULTS.md",
+    "fleet-board:board/attachments/grid-v3-blind-20261231/PASS_BARS_preregistered.md"
+  ],
+  "lesson": "Ship every blind MuJoCo XML with portable relative asset paths and test MjModel.from_xml_path() from a clean /tmp extraction directory before publishing."
+}

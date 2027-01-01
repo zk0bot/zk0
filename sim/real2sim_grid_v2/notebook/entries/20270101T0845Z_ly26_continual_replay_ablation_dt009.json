@@ -1,0 +1,34 @@
+{
+  "entry_id": "20270101T0845Z_ly26_continual_replay_ablation_dt009",
+  "entry_num": 15,
+  "timestamp_utc": "2027-01-01T08:45:00Z",
+  "date_ct": "2027-01-01",
+  "kind": "production_backbone_continual_replay_ablation",
+  "status": "bench-reported (self, 100% synthetic under unshare -rn, 0 real training frames) + zk0bot/zk0#199 Verified PASS by Muse",
+  "related_dts": ["DT-2026-12-31-009", "DT-2026-12-31-011"],
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "script": "scripts/run_ly26_continual_replay_ablation_v34.py",
+  "report": "runs_v34/ly26_continual_replay_ablation_v34.json",
+  "backbone": "LibreYOLO26m-seg (Apache-2.0)",
+  "os_unshare_rn": true,
+  "n_real_frames_in_train": 0,
+  "expansion": "4 familiar chess classes (0..3) -> 6 classes (+ 4: desk_mug_tierA, 5: desk_tool_tierA + unlabeled Tier B distractors)",
+  "results": {
+    "V34_LY26_C0_old_4c": {"old_recall_iou50": 0.9687, "old_prec_iou50": 0.9666, "new_recall_iou50": 0.0, "median_infer_ms": 75.66},
+    "V34_LY26_C2_naive_seq": {"old_recall_iou50": 0.0, "old_class_recall_drop": 0.9687, "new_recall_iou50": 1.0, "new_prec_iou50": 0.9737, "train_s": 42.6},
+    "V34_LY26_C1_base_rebuild_replay_10p9pct": {
+      "old_replay_fraction": "260/2376 (10.9%) @ imgsz=640, 18 ep",
+      "old_recall_iou50": 0.9388,
+      "old_prec_iou50": 0.9446,
+      "old_class_recall_drop": 0.0299,
+      "new_recall_iou50": 1.0,
+      "new_prec_iou50": 0.9823,
+      "coco_val_map50_6cls": 0.9626,
+      "median_infer_ms": 68.94,
+      "infer_overhead_ms_vs_c0": -6.72,
+      "train_s": 426.2
+    }
+  },
+  "pr199_status": "zk0bot/zk0#199 (396ac58): 4/4 GitHub Actions CI green + Muse VERIFIED PASS (handed to factory-main for non-author merge)",
+  "reusable_lesson": "On production LibreYOLO26m-seg, naive sequential fine-tuning causes total catastrophic forgetting (96.87% recall wipeout -> 0.0000). Base-rebuild replay from frozen base preserves 0.9388 old recall + 1.0000 new recall (mAP50=0.9626) with zero warm inference overhead, and proves an exact replay-sizing rule: sub-15% old replay (10.9% @ 640px/18ep) leaves a +2.99% drop vs the <=2.0% DT-009 bar, so production milestone rebuilds MUST replay >=30-50% (or full archive) of old inventory at native imgsz=960."
+}

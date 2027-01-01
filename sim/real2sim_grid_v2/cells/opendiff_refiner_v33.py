@@ -448,9 +448,9 @@ class OpenDiffRastSceneRefiner:
                 empty_list.append(np.maximum(cues["empty_certain"], 0.14).astype(np.float32))
             dark_list.append(cues["dark_wood"])
             valid_list.append(cues["valid_mask"])
-            # TOP is unobstructed nadir ground-truth for XY+fallen-yaw; SIDE & LOW_OPP refine depth/tilt
-            # without dragging pieces off their crisp TOP silhouettes!
-            view_weights.append({"top": 3.80, "side": 1.30, "low_opp": 0.90}.get(vn, 1.0))
+            # TOP is unobstructed nadir ground-truth for XY+fallen-yaw; SIDE provides strong oblique
+            # elevation/depth triangulation — 2.1x TOP dominance keeps fallen clusters locked while balancing SIDE!
+            view_weights.append({"top": 3.40, "side": 1.60, "low_opp": 0.90}.get(vn, 1.0))
 
         T_tgt = torch.from_numpy(np.stack([
             np.stack(t_w_list, 0), np.stack(t_b_list, 0), np.stack(t_u_list, 0)

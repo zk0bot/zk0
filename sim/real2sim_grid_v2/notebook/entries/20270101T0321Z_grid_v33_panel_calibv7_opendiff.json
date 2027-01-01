@@ -1,0 +1,51 @@
+{
+  "entry_id": "006",
+  "utc": "2027-01-01T03:21:00Z",
+  "ct": "2026-12-31 21:21 CT",
+  "round": "v3.3",
+  "slug": "grid_v33_panel_calibv7_opendiff",
+  "status": "IN_PROGRESS_PHASE2_TRAINING",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "hardware_grounded": true,
+  "torque_enable": [0, 0, 0, 0, 0, 0],
+  "panel": {
+    "report": "judge_panel_v33/PANEL_CONSENSUS_v33.md",
+    "seats": 3,
+    "model_family": "Gemini Ultra pro (Claude 429 RESOURCE_EXHAUSTED resets 141h34m logged)",
+    "immutable_bars_preserved": true
+  },
+  "phase_1a_calib_v7": {
+    "script": "scripts/fit_calib_3cam_nonplanar_v7.py",
+    "artifact": "calib/calib_static_3cam_v7.json",
+    "board_heldout_rms_px": {"top": 1.67, "side": 1.65, "low_opp": 0.43},
+    "arm_iou_3cam": {"top": 0.8102, "side": 0.8117, "low_opp": 0.8435},
+    "keyframe_max_err_deg": 0.0,
+    "jaw_col_zmin_m": -0.021,
+    "root_cause_fixed": "WyreStorm FOCUS 210 SIDE ultra-wide focal unclamped from 917.9px -> 840px (eliminated cy=440 saturation and bogus +0.187 pincushion); occluded board saddles filtered via homography RANSAC"
+  },
+  "phase_1b_s8_v33": {
+    "script": "scripts/build_clean_s8_masks_v33.py",
+    "artifact": "cache_v33/s8_real_masks_v33/real_fg_masks_audit_overlay.jpg",
+    "candidate_blind": true,
+    "fixes": ["TOP z_max=0.074", "SIDE brick pillar excluded", "chrominance-preserving cast-shadow strip", "per-instance wood-relative Lab colorway"]
+  },
+  "phase_2_libreyolo26_v2": {
+    "bgr_bug_fixed": true,
+    "zeroshot_v1_top_iou_after_bgr_fix": 0.564,
+    "dataset_scenes": 900,
+    "dataset_images": 2700,
+    "dataset_polygons": 58131,
+    "classes": ["white_upright", "white_fallen", "black_upright", "black_fallen"],
+    "imgsz": 960,
+    "offline_unshare_rn": true
+  },
+  "phase_3_opendiff_v33": {
+    "script": "cells/opendiff_refiner_v33.py",
+    "runner": "cells/run_cell_v33.py",
+    "evaluator": "scripts/evaluate_grid_v33_s8.py",
+    "mujoco_raw_projection_iou_parity": {"top": 0.99019, "side": 0.99388},
+    "fp_gate_enabled": true,
+    "mj_forward_contact_barrier_enabled": true,
+    "residual_dark_spawn_enabled": true
+  }
+}

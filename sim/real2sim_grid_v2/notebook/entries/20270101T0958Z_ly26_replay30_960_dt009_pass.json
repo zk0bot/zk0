@@ -1,0 +1,50 @@
+{
+  "entry_id": "20270101T0958Z_ly26_replay30_960_dt009_pass",
+  "entry_num": 16,
+  "timestamp_utc": "2027-01-01T09:58:00Z",
+  "date_ct": "2027-01-01",
+  "kind": "dt009_production_continual_replay_pass",
+  "status": "bench-reported (self, 100% synthetic training under unshare -rn, 0 real training frames) + zk0bot/zk0#199 MERGED (7191d7ae)",
+  "related_dts": ["DT-2026-12-31-009", "DT-2026-12-31-011"],
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "script": "scripts/run_ly26_replay_30pct_960_v34.py",
+  "report": "runs_v34/ly26_continual_replay_30pct_960_v34.json",
+  "backbone": "LibreYOLO26m-seg (Apache-2.0)",
+  "os_unshare_rn": true,
+  "n_real_frames_in_train": 0,
+  "config": {
+    "old_replay_count": 720,
+    "old_replay_fraction_pct": 30.3,
+    "new_scene2_count": 180,
+    "imgsz": 960,
+    "epochs": 22,
+    "train_s": 1146.7
+  },
+  "results_at_imgsz960": {
+    "C0_old_4c": {"old_recall_iou50": 0.9855, "old_prec_iou50": 0.9713, "median_infer_ms": 75.26},
+    "C2_naive_seq_ref": {"old_recall_iou50": 0.0, "old_class_recall_drop": 0.9687},
+    "C1_replay30_960_6cls": {
+      "coco_val_map50_6cls": 0.9834,
+      "coco_val_map50_95_mask_6cls": 0.7953,
+      "old_recall_iou50": 0.9722,
+      "old_class_recall_drop": 0.0133,
+      "dt009_forgetting_le_0p02_pass": true,
+      "forgetting_reduction_vs_naive_seq": "73x",
+      "new_recall_iou50": 1.0,
+      "new_prec_iou50": 0.9823,
+      "median_infer_ms": 71.52,
+      "infer_overhead_ms_vs_c0": -3.74
+    }
+  },
+  "real_bench_transfer_check": {
+    "real_top_chess_dets": 33,
+    "real_top_false_pos_mug": 0,
+    "real_top_false_pos_tool": 0,
+    "real_side_chess_dets": 24,
+    "real_side_false_pos_mug": 0,
+    "real_side_false_pos_tool": 0,
+    "real_roi_s3_top": {"total": 33, "white": 17, "black": 16}
+  },
+  "pr199_merged": "zk0bot/zk0#199 MERGED to main @ 7191d7aeadf5f4956be2ad02ff2cfafcdb981dbe (2027-01-01T08:58:04Z; 0 open PRs)",
+  "reusable_lesson": "Rebuilding LibreYOLO26m-seg from frozen base with >=30% (720/2,376) stratified old-inventory replay + new classes + unlabeled Tier B distractors at native imgsz=960 (22 epochs, ~19 min RTX 3090, 0 real training frames) clears DT-2026-12-31-009's strict <=2.0% forgetting bar (drop=+1.33%, 73x better than naive sequential's 96.87% wipeout), achieves 1.000 new-class recall (mAP50=0.9834), adds 0 ms warm inference overhead, and produces 0 cross-scene false positives on real bench frames."
+}

@@ -1,0 +1,22 @@
+{
+  "entry_id": "20270101T0253Z_grid_v33_libreyolo_runout_parallax",
+  "status": "bench-reported (self)",
+  "round": "v3.3-rd",
+  "utc": "2027-01-01T02:53:00Z",
+  "machine": "pop-os",
+  "gpu": "RTX 3090 24GB",
+  "agy_conversation_id": "c1e93ba3-fcab-4dd5-9c2d-81df52f10654",
+  "agent": "pop-os-agy",
+  "motivated_by": "20270101T0155Z_grid_v32_dispatched",
+  "related_dts": ["DT-2026-12-31-003", "DT-2026-12-31-005", "DT-2026-12-31-006"],
+  "models_and_tools": {
+    "libreyolo26m_seg": {"license": "Apache-2.0 weights / MIT runtime", "hf_rev": "ec7536494e2b", "val_mAP50_B": 0.9009, "val_mAP50_M": 0.8995, "val_mAP50_95_M": 0.6255, "infer_ms": 3.83},
+    "runout": {"version": "0.1.0", "license": "Apache-2.0", "v32_c1_raw_pen_mm": 0.651, "v32_c1_settled_clearance_mm": 0.888, "warm_s": 1.276},
+    "opendiffrast": {"version": "2.2.2", "license": "Apache-2.0"}
+  },
+  "self_metrics_bench_reported": {
+    "v33_libreyolo26_standalone": {"N": 34, "fa": 9, "piece_iou": [0.437, 0.490, 0.539], "dark_rec": [0.670, 0.752, 0.788], "board_parity": "45/47 (0.9574)", "f7_recovered": true},
+    "v33_parallax_2d_rfdetr": {"N": 29, "cardV": 0, "raw_pen_mm": 0.86, "piece_iou": [0.530, 0.516, 0.551], "dark_rec": [0.703, 0.628, 0.630], "board_parity": "41/43 (0.9535)"}
+  },
+  "lesson": "Never validate segmentation models with default max_det=300 every epoch (eval_interval=5, eval_max_det=48 cuts 3h to 34m); when independent detectors plateau at the same IoU ceiling, audit pose-refinement parallax and ground-truth mask shadow rims before retraining."
+}

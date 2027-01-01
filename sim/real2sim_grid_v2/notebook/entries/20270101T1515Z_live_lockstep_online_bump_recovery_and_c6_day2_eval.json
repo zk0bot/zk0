@@ -1,0 +1,72 @@
+{
+  "schema": "zk0-lab-notebook-entry-v1",
+  "entry_id": "019",
+  "utc": "2027-01-01T15:15:00Z",
+  "local_ct": "2027-01-01 09:15 CT",
+  "title": "Live Zero-Torque Bracketed Lockstep Capture (0 Tick Drift) + Real Overnight Online Bump Recovery (top 4.21->1.38px, low_opp 6.12->0.25px) + Unseen Day-2 C6 Piece Move Detection & Morning-Light Diagnostic",
+  "decision_traces_cited": [
+    "DT-2026-12-31-002",
+    "DT-2026-12-31-003",
+    "DT-2026-12-31-005",
+    "DT-2026-12-31-009",
+    "DT-2026-12-31-011"
+  ],
+  "hardware_safety": {
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "grounded": true,
+    "parity_label": "SO-101 only, TX-101 parity owed",
+    "bracketed_max_tick_drift": 0,
+    "lockstep_skew_s": 2.874
+  },
+  "artifacts": {
+    "lockstep_manifest": "/home/ivelin/zk0-r2s-grid-v2/captures/lockstep_3cam_20270101_0858/lockstep_manifest.json",
+    "calib_bump_recovered": "/home/ivelin/zk0-r2s-grid-v2/calib/calib_static_3cam_v7_lockstep20270101.json",
+    "eval_summary": "/home/ivelin/zk0-r2s-grid-v2/runs_v34_lockstep/s8_v33_locked_eval_summary.json",
+    "proof_overlay": "/home/ivelin/.gemini/antigravity-cli/brain/c1e93ba3-fcab-4dd5-9c2d-81df52f10654/grid_v2/v34_lockstep_true_jan01_proof.jpg"
+  },
+  "online_bump_recovery_live": {
+    "wall_s": 3.94,
+    "human_recalibration": false,
+    "top_px_before_after": [4.208, 1.381],
+    "top_delta_mm_deg": [3.03, 0.462],
+    "side_px_before": 1.679,
+    "side_status": "OK",
+    "low_opp_px_before_after": [6.122, 0.253],
+    "low_opp_delta_mm_deg": [1.64, 0.248],
+    "allow_real_motion": true
+  },
+  "bugs_caught_and_fixed": [
+    "cells/run_cell.py:load_bench_views and scripts/evaluate_grid_v3_s8.py previously hardcoded STATIC_DIR=captures/static_3cam_20261231 instead of honoring calib['cameras'][ck]['reference_frame'], silently hiding a real overnight piece move onto square C6. Fixed both to load reference_frame directly.",
+    "scripts/build_clean_s8_masks_v34.py hardcoded un-normalized Lab brightness thresholds and lacked exposure/CLAHE handling for dim morning window light (top mean_L=41.1, backlit side). Upgraded with exposure-invariant L_scale + gamma lift (only when img_mean_L<65) + SIDE CLAHE box proposals.",
+    "scripts/capture_lockstep_3cam_zero_torque.py upgraded to Pass 1 sequential AE warmup + Pass 2 bracketed servo_before->top->side->low_opp->servo_after avoiding USB 2.0 ENOSPC hub contention while proving 0-tick drift."
+  ],
+  "day2_lockstep_results_unshare_rn": {
+    "capture_lighting_mean_L": {"top": 41.1, "side": 98.6, "low_opp": 129.1},
+    "unseen_overnight_change": "Real black piece moved onto empty square C6 overnight — detected zero-shot by V34_C1_elev_gated_ae (16/16 real dark pieces recalled = 100%, 0 chess priors).",
+    "V34_C1_elev_gated_ae": {
+      "n_pieces": 31, "w": 15, "b": 16, "cardV": 1,
+      "top_iou": 0.622, "side_iou": 0.499, "low_opp_iou": 0.559,
+      "dark_recall_px": 0.812, "dark_recall_real_instances": "16/16 (100%)",
+      "color_match": 1.000, "ph": 0.065, "board_parity": 1.000,
+      "arm_iou": [0.758, 0.864, 0.847],
+      "raw_pen_mm": 0.471, "settle_pen_mm": 0.471,
+      "runout_max_exact_tri_pen_mm": 0.000, "runout_min_clearance_mm": 0.433,
+      "cold_wall_s": 14.48, "vram_mb": 706.5, "locked_score": 92.3
+    },
+    "V34_C1_elev_gated_flagship_raw": {
+      "n_pieces": 31, "w": 15, "b": 16, "cardV": 1,
+      "top_iou": 0.613, "side_iou": 0.481, "low_opp_iou": 0.541,
+      "dark_recall_px": 0.793, "color_match": 1.000, "ph": 0.032,
+      "arm_iou": [0.759, 0.862, 0.847], "raw_pen_mm": 0.761,
+      "runout_max_exact_tri_pen_mm": 0.727, "cold_wall_s": 14.40, "locked_score": 92.0
+    },
+    "V34_C1H_sahi_clusterzoom_dedup": {
+      "n_pieces": 33, "w": 17, "b": 16, "cardV": 2,
+      "top_iou": 0.576, "side_iou": 0.478, "low_opp_iou": 0.581,
+      "dark_recall_px": 0.784, "color_match": 0.970, "ph": 0.091,
+      "arm_iou": [0.759, 0.865, 0.852], "raw_pen_mm": 0.686,
+      "runout_max_exact_tri_pen_mm": 0.506, "cold_wall_s": 16.49, "locked_score": 89.8
+    }
+  },
+  "gate_decision": "HOLD blind v3.4 dispatch on dim morning top=41.1 frames (TOP=0.622<0.68, SIDE=0.499<0.58); train dim+backlit lighting-robust synthetic LibreYOLO26m-seg v3.4 (0 real frames) so dim morning rooms ALSO clear >=0.68/0.58, and recapture if overhead desk lamp turns on (top mean_L>=65)."
+}

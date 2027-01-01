@@ -1,0 +1,52 @@
+{
+  "entry_id": "20270101T0739Z_grid_v35_scene2_dryrun_dt011",
+  "entry_num": 14,
+  "timestamp_utc": "2027-01-01T07:39:00Z",
+  "date_ct": "2027-01-01",
+  "kind": "grid_v35_scene2_nonchess_dryrun_ablation",
+  "status": "bench-reported (self, synthetic Scene 2 dry-run under unshare -rn) — validates DT-2026-12-31-011 machinery ahead of full Grid v3.5",
+  "related_dts": ["DT-2026-12-31-009", "DT-2026-12-31-011"],
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "script": "scripts/run_v35_scene2_dryrun.py",
+  "report": "runs_v35_dryrun/v35_scene2_dryrun_report.json",
+  "inventory_manifest": "knowledge/scene_inventory_cluttered_desk_v1.json",
+  "sqlite_mirror": "knowledge/tier1_robokb_mirror.sqlite",
+  "os_unshare_rn": true,
+  "frontier_api_calls": 0,
+  "w_reach_fk_sweep": {
+    "n_configs": 1911,
+    "wall_ms": 20.81,
+    "r_kin_all_links_max_m": 0.439,
+    "r_w_reach_dilated_m": 0.574,
+    "tier_c_8_of_8_safe": true,
+    "min_topple_margin_m": 0.18
+  },
+  "tier1_sqlite_cache": {
+    "hit_rate": 0.55,
+    "hits_of_20": 11,
+    "max_lookup_ms": 0.0459,
+    "online_cost_usd": 0.0,
+    "scene2_v12_validator_pass": true
+  },
+  "mujoco_tiered_v35_c3_vs_c0": {
+    "dofs_uniform_to_tiered": [120, 72],
+    "settle_500step_ms": [28.09, 17.23],
+    "settle_speedup_pct": 38.7,
+    "rc_compute_reduction_pct": 70.0,
+    "dynamic_bitmask_promotion_ms": 0.0305,
+    "tier_b_contacts": 0,
+    "max_pen_mm": 0.163,
+    "containment_3cam": {"top": 1.0, "side": 0.999644, "low_opp": 1.0, "max_prot_px": 3, "all_pass": true},
+    "max_standard_vol_ratio": 2.419
+  },
+  "priors_ablation_120_trials": {
+    "V35_C0_OFF": {"recall": 0.05, "type_acc": 0.75, "ph": 0.0, "hallucinations": 0},
+    "V35_C1_ON_BOUNDED": {"recall": 0.625, "type_acc": 0.80, "ph": 0.0, "hallucinations": 0, "ece": 0.0482},
+    "V35_C2_ON_NAIVE": {"recall": 1.0, "type_acc": 1.0, "ph": 0.3333, "hallucinations": 40, "ece": 0.2933}
+  },
+  "traps_7_of_7": {
+    "V35_C1_caught": "7/7 (100%)",
+    "V35_C2_naive_failed_nonvacuity": "7/7 (100%)"
+  },
+  "reusable_lesson": "MuJoCo Tier B planner keep-out shells MUST use asymmetric bitmask contype=2 conaffinity=0 (never conaffinity=2), preventing adjacent Tier B keep-out shells from repelling each other during mj_step while preserving deterministic robot-vs-shell planner queries (conaffinity=2)."
+}

@@ -1319,6 +1319,49 @@ class MultiViewPieceFitterV32:
                 pt_best[pt] = (best_ll, best_iou, bx, by, byaw)
             per_hyp_info.append(pt_best)
 
+        # Pre-LAP scene-agnostic pinhole-parallax self-split suppression:
+        # An elevated crown/top of a tall upright object seen in a single camera `vn` backprojects onto z=0
+        # radially outward along `(p_base - cam_pos_xy)` by `d_par = (H / (z_c - H)) * ||p_base - cam_pos_xy||`.
+        # If a single-view-only upright hypothesis sits right along that outward parallax ray of a
+        # multi-view-confirmed same-color upright object (no independent confirmation in any other camera),
+        # prune it as a crown self-split before Hungarian LAP.
+        h_max_m = max(PIECE_HEIGHT_M.values())
+        keep_par = [True] * len(fused_hyps)
+        for hi, hyp in enumerate(fused_hyps):
+            if len(hyp["views_seen"]) != 1 or hyp["pose_class"] != "upright":
+                continue
+            vn = hyp["views_seen"][0]
+            if vn not in cam_pos_map:
+                continue
+            cam_p = cam_pos_map[vn]
+            z_c = float(cam_p[2])
+            if z_c <= h_max_m + 0.05:
+                continue
+            pa_xy = np.array(hyp["xy"], dtype=np.float64)
+            best_any_iou = max(v[1] for v in per_hyp_info[hi].values())
+            if best_any_iou >= 0.72:
+                continue
+            for hj, oth in enumerate(fused_hyps):
+                if hj == hi or len(oth["views_seen"]) < 2:
+                    continue
+                if oth["pose_class"] != "upright" or oth["color"] != hyp["color"]:
+                    continue
+                pb_xy = np.array(oth["xy"], dtype=np.float64)
+                v_cam = pb_xy - cam_p[:2]
+                v_off = pa_xy - pb_xy
+                r_cam = float(np.linalg.norm(v_cam))
+                d_xy = float(np.linalg.norm(v_off))
+                if r_cam < 1e-4 or d_xy < 0.004:
+                    continue
+                d_par_max = min(0.026, (h_max_m / max(0.05, z_c - h_max_m)) * r_cam + 0.008)
+                cos_rad = float(np.dot(v_cam, v_off) / (r_cam * d_xy))
+                if d_xy <= d_par_max and cos_rad >= 0.80:
+                    keep_par[hi] = False
+                    break
+        if not all(keep_par):
+            fused_hyps = [h for h, k in zip(fused_hyps, keep_par) if k]
+            per_hyp_info = [info for info, k in zip(per_hyp_info, keep_par) if k]
+
         # Optional pre-LAP single-view zero-support ghost prune (Grid v3.4: kills N=34 SAHI/imgsz1280 single-view tile ghosts!)
         if min_single_view_rc_iou > 0.0:
             keep_mask = []

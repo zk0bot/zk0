@@ -1,0 +1,55 @@
+{
+  "entry_id": "20270101T0155Z_grid_v32_dispatched",
+  "status": "bench-reported (self) — awaiting dual-family blind verdicts",
+  "round": "v3.2",
+  "utc": "2027-01-01T01:55:00Z",
+  "machine": "pop-os",
+  "gpu": "RTX 3090 24GB",
+  "agy_conversation_id": "c1e93ba3-fcab-4dd5-9c2d-81df52f10654",
+  "agent": "pop-os-agy",
+  "motivated_by": "20261231T1903Z_grid_v31_backfilled",
+  "related_dts": ["DT-2026-12-31-002", "DT-2026-12-31-003", "DT-2026-12-31-005"],
+  "repos": {
+    "zk0": {"commit": "b85c05c", "dirty": false},
+    "fleet-board": {"commit": "a107c02a"}
+  },
+  "isolation": {"os_unshare_rn": true, "frontier_api_calls": 0, "spdx_permissive_only": true},
+  "input_capture": {
+    "dir": "captures/static_3cam_20261231",
+    "captured_utc": "2026-12-31T20:37:12Z",
+    "servo_telemetry_utc": "2026-12-31T20:44:23Z",
+    "evening_continuity_check_utc": "2027-01-01T01:30:00Z",
+    "evening_tick_drift_over_5h": [0, 0, 0, 0, 0, 0],
+    "evening_camera_mean_gray": [2.0, 2.2, 1.9],
+    "frames_sha256": {
+      "top": "c662fde64f997c98f0e0b9f89dc758e48112233f35382cb431b59d4e20b0300f",
+      "side": "13cfd5f97b51e2904b56949ef9c42af0ee85e7e12dc8d28898afc712a4311960",
+      "low_opp": "0f7523080ed5ac27a310ea9fe3cc9b84341bb55ffb6db10a6b0a1c28b95eff18"
+    }
+  },
+  "blind_bundle": {
+    "file": "grid-v32-blind-20261231.tgz",
+    "bytes": 21666923,
+    "sha256": "1ed95da5e462e1d82b4ba6fdd17633215be0da18646e8d6c35bc00a4a2e4a78f",
+    "gdrive_path": "gdrive:Grok Shared Files/zk0-grid-v32/grid-v32-blind-20261231.tgz",
+    "gdrive_id": "1g4Mh2Keg7hbimIO_R4cctqhsykuR57Jp",
+    "bars_gdrive_id": "1bsKEf6N9B5izAaIsognYwpr4VdlCZ-1r",
+    "proofs_gdrive_id": "1rNLIhINYxhgGlhixH4lSlIrbh5kqmeY0",
+    "portability_tmp_check": "13/13 XMLs loaded & forward-stepped cleanly, 0.000 deg keyframe err, 0 leaks, 0 path errs"
+  },
+  "self_metrics_bench_reported": {
+    "V32_C1": {
+      "N": 30, "W": 16, "B": 14, "cardV": 0,
+      "raw_pen_mm": 0.60, "all_contacts_init_mm": 0.19, "settle_pen_mm": 0.56,
+      "arm_iou_top_side_low_opp": [0.773, 0.800, 0.838],
+      "keyframe_max_err_deg": 0.000,
+      "piece_iou_gdino_sam2_s8": [0.484, 0.528, 0.557],
+      "wall_clock_s": 17.96, "peak_vram_mb": 406.0
+    },
+    "V32_POS_synth_roundtrip": {"recall": 1.0, "precision": 1.0, "med_xy_mm": 2.12, "color_acc": 1.0, "posture_acc": 1.0, "type_acc": 0.9667, "cardV": 0, "wall_s": 13.61},
+    "V32_NEG_type_swap": {"n_swapped": 14, "cardV": 0, "init_pen_mm": 0.285, "settle_pen_mm": 0.562, "weld": 0},
+    "bump_guard_v6": {"before_rms_px": 103.569, "after_heldout_rms_px": 1.382},
+    "warm_ooda_s": 0.528
+  },
+  "lesson": "Always subtract the rotated Asset-Index STL center-of-mass (R_z(yaw) @ c_xy) when placing lying-down rigid objects at 2D-triangulated centroids, and weight multi-view XY fusion by camera elevation so grazing cameras never pull overhead footprints off their real squares."
+}

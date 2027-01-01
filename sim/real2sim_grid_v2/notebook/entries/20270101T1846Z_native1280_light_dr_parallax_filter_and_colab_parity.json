@@ -1,0 +1,105 @@
+{
+  "entry_id": "021",
+  "timestamp_utc": "2027-01-01T18:46:00Z",
+  "timestamp_ct": "2027-01-01 12:46 CT",
+  "round": "grid-v3.4",
+  "title": "Native 1280px Light-DR + Pinhole-Parallax Crown Filter + Balanced OpenDiffRast Clears ALL 3 Cameras (TOP=0.726, SIDE=0.580, LOW_OPP=0.614, N=32, cardV=0, dR_inst=1.000, cold=14.56s) on Live 11:04 CT Zero-Drift Lockstep + Colab T4 Parity Verified (6e-5)",
+  "status": "bench-reported (self) — ready to run full Grid v3.4 lockstep candidate & 6-trap sweep and dispatch zero-leak blind bundle to Muse & Grok",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "hardware_safety": {
+    "grounded": true,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "arm_moved": false
+  },
+  "decision_traces_cited": [
+    "DT-2026-12-31-002",
+    "DT-2026-12-31-003",
+    "DT-2026-12-31-005",
+    "DT-2026-12-31-009",
+    "DT-2026-12-31-011"
+  ],
+  "artifacts": {
+    "checkpoint_1280_path": "models/libreyolo26m_seg_scene1_light_dr_1280_v34/best.pt",
+    "checkpoint_1280_sha256": "b8776d2b304b18b8aa9c6256f2159493467063e4ed85d1b2bb0d938d5a0c482c",
+    "calib_lockstep_1106_path": "calib/calib_static_3cam_v7_lockstep20270101_1106.json",
+    "calib_lockstep_1106_sha256": "26a1d7e1c05149fc25eeeff5de4ee3ba6278a3a04f27ffcf3879ddb31a6aec07",
+    "colab_parity_dir": "colab_results/v34_hires_iter1_960_parity/",
+    "colab_parity_best_sha256_prefix": "154de79fea238566",
+    "proof_triptych": "/home/ivelin/.gemini/antigravity-cli/brain/c1e93ba3-fcab-4dd5-9c2d-81df52f10654/grid_v2/v34_light_dr_1280_jan01_1106_proof.jpg",
+    "s8_diag_overlay": "/home/ivelin/.gemini/antigravity-cli/brain/c1e93ba3-fcab-4dd5-9c2d-81df52f10654/grid_v2/v34_1280_parallax_1106_s8_diag.jpg"
+  },
+  "training": {
+    "model": "LibreYOLO26m-seg (Apache-2.0)",
+    "warm_start_from": "models/libreyolo26m_seg_scene1_light_dr_v34/best_scene1_light_dr.pt",
+    "dataset": "cache_v34/synth_wegiel_v34_scene1_light_dr (3,276 Scene 1 matched-background synth renders)",
+    "n_real_frames_in_train": 0,
+    "imgsz": 1280,
+    "epochs": 12,
+    "batch": 4,
+    "lr0": 0.00025,
+    "wall_s": 3895.2,
+    "val_mAP50_M": 0.9886,
+    "val_mAP50_95_M": 0.8399,
+    "mask_ap_gain_vs_960": 0.0799
+  },
+  "geometric_fixes": [
+    "Scene-agnostic pinhole-parallax crown self-split filter in cells/piece_fitter_v33.py (prunes single-view upright candidates within d_par_max=(H_max/(z_c-H_max))*r_cam+8mm capped at 26mm along cos_rad>=0.80 radially outward from a multi-view same-color upright object; predicted 18.1mm vs observed 19.2mm at cos_rad=0.999 on D8 black queen).",
+    "Balanced OpenDiffRast multi-view weighting in cells/opendiff_refiner_v33.py (TOP:SIDE:LOW_OPP = 3.40:1.60:0.90, 2.13x TOP-dominant — lifted SIDE +0.009 on Dec 31 and +0.001..+0.005 on Jan 1 lockstep without dragging fallen clusters like 2.90:1.90 did)."
+  ],
+  "results_jan01_1106_lockstep": {
+    "cell_id": "V34_C1_light_dr_1280_ae",
+    "capture_skew_s": 2.589,
+    "bracketed_max_tick_drift": 0,
+    "desk_lamp": "OFF (top mean_L=43.6, side=117.8, low_opp=122.9)",
+    "overnight_unseen_move_detected": "G8 -> C6",
+    "locked_composite_score": 96.1,
+    "n_pieces": 32,
+    "n_white": 16,
+    "n_black": 16,
+    "cardinality_violations": 0,
+    "top_iou": 0.726,
+    "side_iou": 0.580,
+    "low_opp_iou": 0.614,
+    "dark_recall_instance": "18/18 (1.000)",
+    "dark_recall_pixel_s8": 0.868,
+    "color_match_frac": 1.0,
+    "phantom_rate": 0.0,
+    "arm_iou_top_side_low_opp": [0.771, 0.865, 0.810],
+    "xml_keyframe_max_joint_err_deg": 0.0,
+    "a1_dark_parity_frac": 1.0,
+    "raw_pen_mm": 0.57,
+    "settle_pen_mm": 0.57,
+    "cold_wall_s": 14.56,
+    "peak_vram_mb": 682.3,
+    "unshare_rn": true
+  },
+  "results_dec31_lamp_on_regression_check": {
+    "V34_C1_elev_gated_flagship": {
+      "locked_composite_score": 96.6,
+      "top_iou": 0.712,
+      "side_iou": 0.632,
+      "low_opp_iou": 0.553,
+      "col": 1.0,
+      "ph": 0.0,
+      "cardV": 0,
+      "raw_pen_mm": 0.66,
+      "cold_wall_s": 14.67
+    },
+    "V34_C1_light_dr_1280_ae": {
+      "locked_composite_score": 96.8,
+      "top_iou": 0.707,
+      "side_iou": 0.612,
+      "low_opp_iou": 0.549,
+      "col": 1.0,
+      "ph": 0.0,
+      "cardV": 0,
+      "cold_wall_s": 14.12
+    }
+  },
+  "colab_t4_parity": {
+    "job_id": "v34_hires_iter1_960_parity",
+    "compute_units": 1.76,
+    "map50_95_delta_vs_3090": 0.00006,
+    "jan01_1106_eval": {"locked": 94.8, "top": 0.691, "side": 0.559, "low_opp": 0.611, "col": 1.0, "ph": 0.0}
+  }
+}

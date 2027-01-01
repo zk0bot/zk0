@@ -1,0 +1,25 @@
+{
+  "entry_id": "010",
+  "timestamp_utc": "2027-01-01T05:46:00Z",
+  "timestamp_ct": "2026-12-31T23:46:00-06:00",
+  "round": "addendum2-object-priors-and-fidelity-tiers-panel",
+  "decision_trace": "DT-2026-12-31-011",
+  "panel_verdict": "4-0 UNANIMOUS CONDITIONAL ADOPT (schema v1.2 + hardened validator + Playbook Step 8 now; Grid v3.4 stays priors_mode=OFF; runtime ablation & traps staged in Grid v3.5; cross-scene KB reuse in Grid v3.6)",
+  "panel_seats": [
+    {"seat": "Seat 1", "role": "Probabilistic Reasoning, Bayesian Priors & Co-Occurrence Graph Architect", "model": "Gemini pro", "conversation_id": "51df0682-3b74-4013-a489-02ced8e05285", "verdict": "CONDITIONAL_ADOPT_STAGE_V35"},
+    {"seat": "Seat 2", "role": "Robotics Manipulation, Fidelity-Tiered Geometry & Safety-Margin Specialist", "model": "Gemini pro", "conversation_id": "cc3a6e15-11bb-47c1-b6a0-4f17c59fd288", "verdict": "CONDITIONAL_ADOPT_DYNAMIC_TIERS"},
+    {"seat": "Seat 3", "role": "Local-First Knowledge Architecture, 3T Offline Boundary, Caching & Cost Engineer", "model": "Gemini flash", "conversation_id": "2f8186df-8d31-4e12-8565-928aeb18398f", "verdict": "CONDITIONAL_ADOPT_OFFLINE_CACHE"},
+    {"seat": "Seat 4", "role": "Adversarial Skeptic, Trap Architect & Grid Staging Auditor", "model": "Gemini flash", "conversation_id": "3c34a3c5-d58d-4716-b2c2-5476c9d3846b", "verdict": "CONDITIONAL_ADOPT_STAGE_V35"}
+  ],
+  "artifacts_created_or_updated": [
+    "judge_panel_v33/ADDENDUM2_PRIORS_TIERS_PANEL_VERDICT_20261231.md",
+    "schema/scene_inventory_v1.schema.json",
+    "docs/SCENE_INVENTORY_SPEC_v1.md",
+    "scripts/validate_scene_inventory.py",
+    "knowledge/scene_inventory_chess_bench_v1.json",
+    "notebook/REAL2SIM_PLAYBOOK.md",
+    "PASS_BARS_v34_preregistered.md"
+  ],
+  "hardware_torque_enable": [0, 0, 0, 0, 0, 0],
+  "parity_label": "SO-101 only, TX-101 parity owed"
+}
