@@ -91,7 +91,7 @@ def detect_gdino_v34(
         for frac0, frac1 in [(0.0, 0.42), (0.28, 0.72), (0.58, 1.0)]:
             crops.append((int(rx0 + frac0 * w_span), ry0, int(rx0 + frac1 * w_span), ry1))
 
-    score_thr = 0.13 if ck == "low_opp" else 0.17
+    score_thr = 0.13 if ck == "low_opp" else (0.14 if ck == "side" else 0.17)
     max_box_area = {"top": 42000.0, "side": 28000.0, "low_opp": 135000.0}[ck]
     prompt = (
         "chess piece. wooden chess piece. dark brown chess piece. figurine."
@@ -100,7 +100,7 @@ def detect_gdino_v34(
     )
 
     all_boxes, all_scores = [], []
-    text_thr = 0.12 if ck == "low_opp" else 0.14
+    text_thr = 0.12 if ck in ("low_opp", "side") else 0.14
     for (x0, y0, x1, y1) in crops:
         if x1 - x0 < 64 or y1 - y0 < 64:
             continue

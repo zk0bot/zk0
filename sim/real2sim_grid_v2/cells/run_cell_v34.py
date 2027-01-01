@@ -217,6 +217,38 @@ def run_v34_cell(
         dino_lora = None
         min_sv_iou = 0.25
         desc = f"V34_C1 Scene1 Light-DR AE Flagship (gammas={ae_gammas}): Scene1 Dim+Backlit Light-DR LibreYOLO26m-seg + Exposure Guard + Projective Elevation Gate + Frozen DINOv2 + OpenDiffRast 2.2.2"
+    elif cell_id == "V34_C1_light_dr_1280_ae":
+        # Entry 021: Native 1280px warm-start Scene 1 Light-DR specialist (0 real training frames)
+        norm_views = {}
+        ae_gammas = {}
+        for vn, im in view_bgrs.items():
+            m_l = float(cv2.cvtColor(im, cv2.COLOR_BGR2LAB)[:, :, 0].mean())
+            if m_l < 65.0:
+                g_val = float(np.clip(np.log(78.0 / 255.0) / np.log(max(20.0, m_l) / 255.0), 0.52, 1.0))
+                lut = np.array([min(255, int(round(((i / 255.0) ** g_val) * 255.0))) for i in range(256)], dtype=np.uint8)
+                norm_views[vn] = cv2.LUT(im, lut)
+                ae_gammas[vn] = round(g_val, 3)
+            else:
+                norm_views[vn] = im
+                ae_gammas[vn] = 1.0
+        non_grazing = []
+        for vn, cd in cam_params.items():
+            T_b2c = np.array(cd["T_board_to_cam"], dtype=np.float64)
+            p_cam = -T_b2c[:3, :3].T @ T_b2c[:3, 3]
+            elev_deg = float(np.degrees(np.arcsin(np.clip(p_cam[2] / max(1e-6, np.linalg.norm(p_cam)), -1.0, 1.0))))
+            if elev_deg >= 20.0:
+                non_grazing.append(vn)
+        if len(non_grazing) >= 2:
+            fit_views = {vn: norm_views[vn] for vn in non_grazing}
+            fit_cams = {vn: cam_params[vn] for vn in non_grazing}
+        ckpt_1280 = ROOT / "models" / "libreyolo26m_seg_scene1_light_dr_1280_v34" / "best.pt"
+        if not ckpt_1280.exists():
+            ckpt_1280 = ROOT / "models" / "libreyolo26m_seg_scene1_light_dr_1280_v34" / "last.pt"
+        pts3d, conf3d, s2_meta = RC_V3.stage_s2_moge1_realconf(norm_views, cam_params, device, calib_hash=calib_hash, input_sig="v33_3cam_r9_ae")
+        view_dets, s3_meta = LY3.stage_s3_libreyolo26_seg(fit_views, fit_cams, ckpt_path=ckpt_1280, conf_thresh=0.25, imgsz=1280)
+        dino_lora = None
+        min_sv_iou = 0.25
+        desc = f"V34_C1 Native-1280 Scene1 Light-DR AE Flagship (gammas={ae_gammas}): Native-1280px Light-DR LibreYOLO26m-seg + Exposure Guard + Projective Elevation Gate + Frozen DINOv2 + OpenDiffRast 2.2.2"
     elif cell_id == "V34_C1_ly26_6cls_replay30":
         non_grazing = []
         for vn, cd in cam_params.items():

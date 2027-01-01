@@ -140,12 +140,17 @@ def _measure_camera_drift_and_saddles(
     w_all = np.array([[(r - 3.0) * SQ_M, (3.0 - f) * SQ_M] for (r, f) in all_keys], dtype=np.float64)
     p_all = np.array([[saddles_live[k][0], saddles_live[k][1]] for k in all_keys], dtype=np.float64)
     pr_loftr = cv2.perspectiveTransform(w_all.reshape(-1, 1, 2), H_b2live_est).reshape(-1, 2)
-    keep_l = np.linalg.norm(pr_loftr - p_all, axis=1) <= 3.8
-    if int(keep_l.sum()) >= 6:
+    loftr_err = np.linalg.norm(pr_loftr - p_all, axis=1)
+    keep_l = loftr_err <= 3.8
+    if int(keep_l.sum()) >= 5:
         keys = [all_keys[i] for i, ok in enumerate(keep_l) if ok]
     else:
-        _, inl_h = cv2.findHomography(w_all, p_all, cv2.RANSAC, 3.5)
-        keys = [all_keys[i] for i, ok in enumerate(inl_h.ravel() > 0) if ok] if (inl_h is not None and int(inl_h.sum()) >= 5) else all_keys
+        keep_6 = loftr_err <= 6.0
+        if int(keep_6.sum()) >= 5:
+            keys = [all_keys[i] for i, ok in enumerate(keep_6) if ok]
+        else:
+            _, inl_h = cv2.findHomography(w_all, p_all, cv2.RANSAC, 3.5)
+            keys = [all_keys[i] for i, ok in enumerate(inl_h.ravel() > 0) if ok] if (inl_h is not None and int(inl_h.sum()) >= 5) else all_keys
 
     # Measure BEFORE-refit reprojection error against stored T_ref in undistorted coordinates!
     op = np.array([C1.board_saddle_3d(r, f) for (r, f) in keys], dtype=np.float64)

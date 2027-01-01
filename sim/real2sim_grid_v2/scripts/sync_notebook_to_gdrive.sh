@@ -34,12 +34,13 @@ TS_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   if [ -d "${SRC}/models" ]; then
     rclone copy "${SRC}/models" "${DST_ROOT}/artifacts/models" \
       --transfers 4 --checkers 8 --stats 0 \
-      --include "**/best*.pt" \
-      --include "**/train_summary.json" \
-      --include "**/adapter_config.json" \
-      --include "**/adapter_model.safetensors" \
-      --exclude "**/last*.pt" \
-      --exclude "**/*_ep*.pt"
+      --filter "- **/*_ep*.pt" \
+      --filter "- **/last*.pt" \
+      --filter "+ **/best*.pt" \
+      --filter "+ **/train_summary.json" \
+      --filter "+ **/adapter_config.json" \
+      --filter "+ **/adapter_model.safetensors" \
+      --filter "- *"
   fi
 
   for pat in runs "runs_*" "judge_panel*"; do
