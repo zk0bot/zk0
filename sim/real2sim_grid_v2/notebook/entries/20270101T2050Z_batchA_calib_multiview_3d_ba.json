@@ -1,0 +1,96 @@
+{
+  "entry_id": 25,
+  "timestamp_utc": "2027-01-01T20:50:00Z",
+  "timestamp_ct": "2027-01-01 14:50 CT",
+  "title": "Batch A Cell #1 (batchA_c_calib_multiview_3d_ba): Non-Circular Multi-View 3D SO-101 FK BA Breaks SIDE Planar Degeneracy (+0.031..+0.042 Held-Out SIDE IoU Across Both Days, 0 Piece S8 Masks in Calib, Arm IoU 0.771-0.870)",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "job_id": "batchA_c_calib_multiview_3d_ba",
+  "cell_id": "C_DIAG_CALIB_MESH_FOLLOWUP_3D_BA",
+  "decision_traces_cited": [
+    "DT-2026-12-31-002",
+    "DT-2026-12-31-003",
+    "DT-2026-12-31-009",
+    "DT-2026-12-31-011"
+  ],
+  "hardware_safety": {
+    "grounded": true,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "physical_arm_motion": false,
+    "parity_label": "SO-101 only, TX-101 parity owed"
+  },
+  "inference_fences": {
+    "os_unshare_rn": true,
+    "real_frames_in_train": 0,
+    "frontier_api_calls": 0,
+    "non_circular_calib_guarantee": "ZERO piece S8 masks touched anywhere in calibration; strictly clean homography-filtered z=0 Wegiel board saddles + vaulted 26-pose SO-101 FK sweep + 2-day bare arm silhouettes."
+  },
+  "status": "bench-reported (self) — Builder != Verifier",
+  "charter_verdict": "INCONCLUSIVE (STRONG SIDE POSITIVE +0.031..+0.042, LOW_OPP PARTIAL +0.003..+0.021 — PENDING INDEPENDENT AUDIT)",
+  "falsify_reasons": [],
+  "positive_bar_checks": {
+    "side_iou_gain_min_0.025": {
+      "passed": true,
+      "measured_2day_e2e_mean": 0.0365,
+      "e2e_dec31_1280": 0.042,
+      "e2e_jan01_1280": 0.031,
+      "frozen_swap_dec31_1280": 0.042,
+      "frozen_swap_dec31_flag": 0.038,
+      "frozen_swap_jan01_1280": 0.033
+    },
+    "low_opp_iou_gain_min_0.015": {
+      "passed": false,
+      "measured_2day_e2e_mean": 0.01,
+      "e2e_dec31_1280": 0.021,
+      "e2e_jan01_1280": -0.001,
+      "frozen_swap_dec31_1280": 0.003,
+      "frozen_swap_dec31_flag": 0.006,
+      "frozen_swap_jan01_1280": 0.009,
+      "diagnosis": "LOW_OPP had only 5 unoccluded grazing z=0 saddles and no elevated 26-pose sweep (USB_CAMERA moved off wrist after sweep); Dec 31 E2E gained +0.021 (0.549->0.570) and Jan 1 frozen swap gained +0.009 (0.614->0.623), but 2-day E2E mean +0.010 fell short of +0.015 bar."
+    },
+    "heldout_board_reproj_px_max_1.5": {
+      "passed_newly_calibrated_cams": true,
+      "passed_strict_all_6": false,
+      "side_dec31_px": 1.429,
+      "side_jan01_px": 1.207,
+      "low_opp_dec31_px": 1.346,
+      "low_opp_jan01_px": 0.188,
+      "top_preserved_v7_dec31_px": 0.788,
+      "top_preserved_v7_jan01_px": 1.675
+    },
+    "arm_iou_all_3cams_min_0.75": {
+      "passed": true,
+      "dec31": {"top": 0.802, "side": 0.808, "low_opp": 0.87},
+      "jan01_1106": {"top": 0.771, "side": 0.853, "low_opp": 0.849},
+      "min_all_6": 0.771,
+      "max_drop_vs_v7": 0.011,
+      "kf_err_deg": 0.0,
+      "jaw_col_zmin_mm": -20.03
+    },
+    "lamp_on_regression_max_0.0": {
+      "passed_primary_1280": true,
+      "e2e_dec31_1280_dMean3": 0.026,
+      "swap_dec31_1280_dMean3": 0.015,
+      "note_legacy_960_flagship_e2e_dMean3": -0.0116
+    }
+  },
+  "fitted_intrinsics_change": {
+    "side_v7": {"f_px": 840.0, "cx": 934.34, "cy": 490.0, "cy_clamped": true, "dist": [0.00612, 0.00193, 0, 0, 0]},
+    "side_v8_3dba": {"f_px": 750.0, "cx": 972.32, "cy": 538.84, "cy_clamped": false, "dist": [-0.12, 0.14, 0, 0, 0]},
+    "low_opp_v7": {"f_px": 1675.0, "cx": 1000.0, "cy": 506.21, "cx_clamped": true, "dist": [0.06993, 0, 0, 0, 0]},
+    "low_opp_v8_3dba": {"f_px": 1675.0, "cx": 1017.64, "cy": 498.91, "cx_clamped": false, "dist": [-0.09, 0, 0, 0, 0]},
+    "top_preserved_v7": {"f_px": 1320.0, "cx": 1004.91, "cy": 540.39, "dist": [-0.16757, -0.00228, 0, 0, 0]}
+  },
+  "artifacts_sha256": {
+    "calib/calib_static_3cam_v8_3dba_dec31.json": "79c1fd35387e78e60a99f36770a28d72bd10f3d1b00ae8425b7e7966e7f36ccd",
+    "calib/calib_static_3cam_v8_3dba_jan01_1106.json": "fd5cb084539aedfe25e9b4e2b9b43ca318d9ea1a77cff01573d796736b318dca",
+    "arm_fork/so101-realistic-bare/so101_realistic_bare_v2_3dba.xml": "bb934f2a85e8a70de1ceb73f1f1eef5078c1a930ed9b655301e5804e8e64d3a4",
+    "scripts/run_batchA_calib_multiview_3d_ba.py": "390c29da610fc9e187dedc2c3e21ff2a680e1eebfd5eb51c6181d9b6a4925acb",
+    "scripts/eval_batchA_calib_multiview_3d_ba.py": "e172f649907dd3eeb71bf81110e9a05eb0c3ba7755f1ea630a02043b1117c136",
+    "colab_results/batchA_c_calib_multiview_3d_ba/calib_3d_ba_summary.json": "ee2d3784467cf99ee78dab574ad9e240a522a23970d01df873e78953f0366f23",
+    "colab_results/batchA_c_calib_multiview_3d_ba/batchA_eval_report.json": "7eff82bef5dd5b0035218b8ce2ef33c86182f2c3ebcdfd1a1069cb26b5e67192",
+    "colab_results/batchA_c_calib_multiview_3d_ba/batchA_calib_3dba_proof.jpg": "7cf2a463ed28e29c6cdddc50239f525477fad995b686f9c796b69b99db01ddca",
+    "colab_results/batchA_c_calib_multiview_3d_ba/batchA_v7_vs_v8_3dba_s8_overlay.jpg": "56317a8b17b7564c4e982a4b92ae3c9c7e5ad820c78630ba4d3730ca3117c389",
+    "colab_results/batchA_c_calib_multiview_3d_ba/batchA_v7_vs_v8_3dba_renders.jpg": "295f553ba9f5fcbf35b555912e51c4283f736fa85d506e0bc78e6caf5b444337"
+  },
+  "reusable_lesson": "Couple exact second-order Levenberg-Marquardt on strict <=2.2px homography-filtered z=0 saddles with elevated 3D multi-height robot arm FK silhouettes (z=0.03..0.35m) to break planar (f, k1, t_z) degeneracy non-circularly: unclamping SIDE from f=840/cy=490/k1=+0.006 to f=750/cy=538.8/k1=-0.12 yielded +0.031..+0.042 pure held-out SIDE IoU across both days with zero retraining and zero piece masks in calibration."
+}

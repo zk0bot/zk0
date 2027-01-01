@@ -1,0 +1,142 @@
+{
+  "schema": "zk0-batchA-calib-multiview-3d-ba-v1",
+  "job_id": "batchA_c_calib_multiview_3d_ba",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "timestamp_utc": "2027-01-01T20:45:35Z",
+  "non_circular_guarantee": "ZERO piece S8 masks touched anywhere in calibration; 100% clean board corners + vaulted 26-pose SO-101 FK sweep + 2-day bare arm silhouettes.",
+  "wall_s": 101.25,
+  "outputs": {
+    "calib_dec31": "/home/ivelin/zk0-r2s-grid-v2/calib/calib_static_3cam_v8_3dba_dec31.json",
+    "calib_dec31_sha256": "79c1fd35387e78e60a99f36770a28d72bd10f3d1b00ae8425b7e7966e7f36ccd",
+    "calib_jan01_1106": "/home/ivelin/zk0-r2s-grid-v2/calib/calib_static_3cam_v8_3dba_jan01_1106.json",
+    "calib_jan01_1106_sha256": "fd5cb084539aedfe25e9b4e2b9b43ca318d9ea1a77cff01573d796736b318dca",
+    "bare_arm_v2_xml": "/home/ivelin/zk0-r2s-grid-v2/arm_fork/so101-realistic-bare/so101_realistic_bare_v2_3dba.xml",
+    "bare_arm_v2_sha256": "bb934f2a85e8a70de1ceb73f1f1eef5078c1a930ed9b655301e5804e8e64d3a4",
+    "proof_jpg": "/home/ivelin/zk0-r2s-grid-v2/colab_results/batchA_c_calib_multiview_3d_ba/batchA_calib_3dba_proof.jpg",
+    "proof_jpg_sha256": "7cf2a463ed28e29c6cdddc50239f525477fad995b686f9c796b69b99db01ddca"
+  },
+  "cameras_fitted": {
+    "top": {
+      "f_px": 1320.0,
+      "cx_px": 1004.91,
+      "cy_px": 540.39,
+      "dist": [
+        -0.16757,
+        -0.00228,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reproj_metrics": {
+        "dec31": {
+          "n_train": 11,
+          "n_heldout": 3,
+          "train_rms_px": 1.577,
+          "heldout_rms_px": 0.788,
+          "heldout_med_px": 0.747
+        },
+        "jan01": {
+          "n_train": 11,
+          "n_heldout": 3,
+          "train_rms_px": 1.518,
+          "heldout_rms_px": 1.675,
+          "heldout_med_px": 1.81
+        }
+      },
+      "sweep_12pose_arm_iou": 0.4464,
+      "bare_arm_iou_31": 0.8095,
+      "bare_arm_iou_01": 0.7783
+    },
+    "side": {
+      "f_px": 750.0,
+      "cx_px": 972.32,
+      "cy_px": 538.84,
+      "dist": [
+        -0.12,
+        0.14,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reproj_metrics": {
+        "dec31": {
+          "n_train": 15,
+          "n_heldout": 4,
+          "train_rms_px": 0.861,
+          "heldout_rms_px": 1.429,
+          "heldout_med_px": 1.264
+        },
+        "jan01": {
+          "n_train": 14,
+          "n_heldout": 4,
+          "train_rms_px": 1.088,
+          "heldout_rms_px": 1.207,
+          "heldout_med_px": 0.629
+        },
+        "sweep": {
+          "n_train": 9,
+          "n_heldout": 0,
+          "train_rms_px": 3.238,
+          "heldout_rms_px": null,
+          "heldout_med_px": null
+        }
+      },
+      "sweep_12pose_arm_iou": 0.3938,
+      "bare_arm_iou_31": 0.8016,
+      "bare_arm_iou_01": 0.8465
+    },
+    "low_opp": {
+      "f_px": 1675.0,
+      "cx_px": 1017.64,
+      "cy_px": 498.91,
+      "dist": [
+        -0.09,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reproj_metrics": {
+        "dec31": {
+          "n_train": 4,
+          "n_heldout": 1,
+          "train_rms_px": 0.965,
+          "heldout_rms_px": 1.346,
+          "heldout_med_px": 1.346
+        },
+        "jan01": {
+          "n_train": 4,
+          "n_heldout": 1,
+          "train_rms_px": 0.879,
+          "heldout_rms_px": 0.188,
+          "heldout_med_px": 0.188
+        }
+      },
+      "sweep_12pose_arm_iou": 0.0,
+      "bare_arm_iou_31": 0.8089,
+      "bare_arm_iou_01": 0.7892
+    }
+  },
+  "mujoco_arm_verification": {
+    "dec31": {
+      "top": 0.8052,
+      "side": 0.8065,
+      "low_opp": 0.8797
+    },
+    "dec31_jaw_zmin_mm": -20.03,
+    "jan01_1106": {
+      "top": 0.7736,
+      "side": 0.8486,
+      "low_opp": 0.857
+    },
+    "jan01_jaw_zmin_mm": -20.03,
+    "dq_baked_deg": [
+      -3.3032,
+      -3.3436,
+      3.1928,
+      3.3777,
+      2.7222,
+      0.0
+    ]
+  }
+}

@@ -1,0 +1,341 @@
+{
+  "schema": "zk0-grid-v2-static-3cam-calib-v3",
+  "generated_utc": "2027-01-01T20:45:35Z",
+  "source_script": "/home/ivelin/zk0-r2s-grid-v2/scripts/run_batchA_calib_multiview_3d_ba.py",
+  "source_script_sha256": "390c29da610fc9e187dedc2c3e21ff2a680e1eebfd5eb51c6181d9b6a4925acb",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "camera_rig_note": "3 static cameras: TOP overhead (NexiGo N60), SIDE (WyreStorm FOCUS 210), LOW_OPP (USB_CAMERA off wrist, static low oblique opposite SIDE). Stock zk0bot/so101-realistic arm (NO wrist payload).",
+  "static_manifest": "/home/ivelin/zk0-r2s-grid-v2/captures/static_3cam_20261231/static_manifest.json",
+  "board_square_pitch_m": 0.0301,
+  "world_frame_convention": "Origin at center of 8x8 playing surface z=0; +X along Rank 1->8 (toward SIDE); +Y along File H->A (right in SIDE); +Z up",
+  "cameras": {
+    "top": {
+      "width": 1920,
+      "height": 1080,
+      "K": [
+        [
+          1320.0,
+          0.0,
+          1004.9075261811084
+        ],
+        [
+          0.0,
+          1320.0,
+          540.3892508852622
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "dist": [
+        -0.16757041263131855,
+        -0.0022817261887302614,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "T_board_to_cam": [
+        [
+          0.673815527926606,
+          0.7296456454955687,
+          -0.11657558206736025,
+          -0.00395160511102634
+        ],
+        [
+          0.6430756886314781,
+          -0.6567880502932659,
+          -0.39380593657678686,
+          0.010208745404391054
+        ],
+        [
+          -0.36390423605138084,
+          0.1903856323395361,
+          -0.9117713627782655,
+          0.43963998810199806
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "cam_pos_in_board_m": [
+        0.1560845109109473,
+        -0.07411288368447633,
+        0.4044107549629113
+      ],
+      "mapanything_focal_prior_px": 1663.5,
+      "n_train_saddles": 11,
+      "n_heldout_saddles": 3,
+      "board_train_rms_px": 1.577,
+      "board_heldout_rms_px": 0.788,
+      "board_heldout_med_px": 0.747,
+      "reference_frame": "/home/ivelin/zk0-r2s-grid-v2/captures/static_3cam_20261231/static_top.jpg",
+      "reference_frame_sha256": "c662fde64f997c98f0e0b9f89dc758e48112233f35382cb431b59d4e20b0300f"
+    },
+    "side": {
+      "width": 1920,
+      "height": 1080,
+      "K": [
+        [
+          750.0,
+          0.0,
+          972.3221500523679
+        ],
+        [
+          0.0,
+          750.0,
+          538.8409869659698
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "dist": [
+        -0.12,
+        0.13999999911033706,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "T_board_to_cam": [
+        [
+          -0.1986480290997094,
+          0.9794759431379276,
+          -0.03414436042552538,
+          -0.04598717173880622
+        ],
+        [
+          0.61864599875041,
+          0.09829479666924107,
+          -0.7794967999792303,
+          0.012471735852147756
+        ],
+        [
+          -0.7601421503672248,
+          -0.1759687749625477,
+          -0.6254749407236644,
+          0.3737037328576726
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "cam_pos_in_board_m": [
+        0.26721710858250325,
+        0.10957760974130953,
+        0.2418937957775
+      ],
+      "mapanything_focal_prior_px": 1274.8,
+      "n_train_saddles": 15,
+      "n_heldout_saddles": 4,
+      "board_train_rms_px": 0.861,
+      "board_heldout_rms_px": 1.429,
+      "board_heldout_med_px": 1.264,
+      "reference_frame": "/home/ivelin/zk0-r2s-grid-v2/captures/static_3cam_20261231/static_side.jpg",
+      "reference_frame_sha256": "13cfd5f97b51e2904b56949ef9c42af0ee85e7e12dc8d28898afc712a4311960"
+    },
+    "low_opp": {
+      "width": 1920,
+      "height": 1080,
+      "K": [
+        [
+          1675.0,
+          0.0,
+          1017.6426975719544
+        ],
+        [
+          0.0,
+          1675.0,
+          498.9122214283301
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "dist": [
+        -0.09,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "T_board_to_cam": [
+        [
+          -0.060874505220966324,
+          -0.998136721501258,
+          -0.004168909308394697,
+          0.028420111632496876
+        ],
+        [
+          -0.1414217279558067,
+          0.012759418690335284,
+          -0.9898672093249061,
+          0.045062265020299794
+        ],
+        [
+          0.9880760038965097,
+          -0.05966810224402813,
+          -0.14193494319053318,
+          0.2961006387151547
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "cam_pos_in_board_m": [
+        -0.2844670922341483,
+        0.04545995192840929,
+        0.08675116672414997
+      ],
+      "mapanything_focal_prior_px": 1583.5,
+      "n_train_saddles": 4,
+      "n_heldout_saddles": 1,
+      "board_train_rms_px": 0.965,
+      "board_heldout_rms_px": 1.346,
+      "board_heldout_med_px": 1.346,
+      "reference_frame": "/home/ivelin/zk0-r2s-grid-v2/captures/static_3cam_20261231/static_low_opp.jpg",
+      "reference_frame_sha256": "0f7523080ed5ac27a310ea9fe3cc9b84341bb55ffb6db10a6b0a1c28b95eff18"
+    }
+  },
+  "arm_kinematics": {
+    "arm_model": "zk0bot/so101-realistic-bare-v1 (stock, NO wrist mount, ref-calibrated)",
+    "stock_arm_xml": "/home/ivelin/zk0-r2s-grid-v2/arm_fork/so101-realistic-bare/so101_realistic_bare_v2_3dba.xml",
+    "stock_arm_sha256": "bb934f2a85e8a70de1ceb73f1f1eef5078c1a930ed9b655301e5804e8e64d3a4",
+    "T_armbase_to_board": [
+      [
+        -0.1250844499977936,
+        -0.9856235981462199,
+        0.1135781807657108,
+        -0.19496666061999932
+      ],
+      [
+        0.986865346845691,
+        -0.13539621761300252,
+        -0.08811725966703005,
+        -0.13182218431287823
+      ],
+      [
+        0.10222850661084604,
+        0.10106427179469255,
+        0.9896137354557712,
+        0.0033050720928803914
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "T_board_to_armbase": [
+      [
+        -0.12508444999779364,
+        0.9868653468456906,
+        0.102228506610846,
+        0.10536557554802968
+      ],
+      [
+        -0.9856235981462197,
+        -0.13539621761300247,
+        0.10106427179469252,
+        -0.2103459914165803
+      ],
+      [
+        0.11357818076571076,
+        -0.08811725966703,
+        0.9896137354557707,
+        0.0072574042384262955
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "joint_zero_offsets_deg": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gravity_droop_gain_deg": 0.0,
+    "static_arm_metrics": {
+      "top": {
+        "silhouette_iou": 0.605,
+        "edge_med_px": 20.3
+      },
+      "side": {
+        "silhouette_iou": 0.305,
+        "edge_med_px": 19.1
+      }
+    },
+    "sweep_4pose_side_mean_iou": 0.078,
+    "s6_fit_iou_before": {
+      "top": 0.635,
+      "side": 0.434,
+      "low_opp": 0.0
+    },
+    "s6_fit_iou_after": {
+      "top": 0.633,
+      "side": 0.444,
+      "low_opp": 0.707
+    },
+    "s6_fit_iou_v5": {
+      "top": 0.615,
+      "side": 0.686,
+      "low_opp": 0.578
+    },
+    "dq_baked_in_arm_xml_deg": [
+      -3.3032,
+      -3.3436,
+      3.1928,
+      3.3777,
+      2.7222,
+      0.0
+    ],
+    "s6_fit_iou_v6": {
+      "top": 0.7709,
+      "side": 0.7938,
+      "low_opp": 0.841
+    },
+    "jaw_col_zmin_m": -0.02003,
+    "s6_fit_iou_v7": {
+      "top": 0.8102,
+      "side": 0.8117,
+      "low_opp": 0.8435
+    },
+    "s6_fit_iou_v8_3dba": {
+      "top": 0.8052,
+      "side": 0.8065,
+      "low_opp": 0.8797
+    }
+  },
+  "stock_arm_xml": "/home/ivelin/zk0-r2s-grid-v2/arm_fork/so101-realistic-bare/so101_realistic_bare_v2_3dba.xml",
+  "stock_arm_sha256": "bb934f2a85e8a70de1ceb73f1f1eef5078c1a930ed9b655301e5804e8e64d3a4",
+  "servo_q_static_mj_deg": [
+    -10.06,
+    -104.85,
+    99.23,
+    82.22,
+    -89.87,
+    37.02
+  ],
+  "version": "calib_static_3cam_v8_3dba_dec31",
+  "table_top_z_m": -0.026
+}
