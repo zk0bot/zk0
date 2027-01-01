@@ -756,9 +756,13 @@ class SO101ZeroWeldGraspController:
         unplanned_contacts += self._step_interpolate(d, q_pan_align, 75, target_bid, neighbor_bids)
         unplanned_contacts += self._step_interpolate(d, np.append(q5_hov, q_open), 130, target_bid, neighbor_bids)
 
-        # 2. Cartesian 2-stage straight-line vertical descent (prevents joint-space arc clipping neighbors!)
-        unplanned_contacts += self._step_interpolate(d, np.append(q5_pre, q_open), 85, target_bid, neighbor_bids)
-        unplanned_contacts += self._step_interpolate(d, np.append(q5_desc, q_open), 95, target_bid, neighbor_bids)
+        # 2. Cartesian 2-stage straight-line vertical descent + 35-step STS3215 servo settle before pinch
+        #    (prevents underdamped kp=998/kv=2.73 torque-rail ringing on tight inner corners like H1!)
+        unplanned_contacts += self._step_interpolate(d, np.append(q5_pre, q_open), 110, target_bid, neighbor_bids)
+        unplanned_contacts += self._step_interpolate(d, np.append(q5_desc, q_open), 135, target_bid, neighbor_bids)
+        for _ in range(35):
+            mujoco.mj_step(self.m, d)
+            unplanned_contacts += self._count_arm_neighbor_contacts(d, neighbor_bids)
 
         # 3. Coordinated Symmetric Pinch + Proprioceptive close_until_contact (with 0555 Sec-6 1-retry on miss!):
         def _attempt_close(q_desc_in: np.ndarray, yaw_use: float) -> tuple[np.ndarray, float, bool, int]:

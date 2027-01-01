@@ -556,3 +556,17 @@
   3. `turn=04 -> 05`: Recovered fallen `b_knight_b6 -> OFF_01` (`lying_across_body`) -> **`CLEAN` (`5.171 mm`, `held=True`, `0` neighbor contacts, `AUTO_ACCEPT`)**.
   4. `turn=06 -> 07`: Extracted crowded `w_queen_d4 -> D7` from inside a 4-blocker pawn cluster -> **`CLEAN` (`7.093 mm`, `held=True`, `0` neighbor contacts, `AUTO_ACCEPT`)**.
 - **Reusable Lesson:** *The entire 3T local chess OODA stack runs end-to-end inside a single kernel-air-gapped `unshare -rn` namespace (`17.47 GiB` peak VRAM on RTX 3090, `48.5 tok/s`, `61.3 s` total) with `Muse-Glimmer-1.5-30B` reliably calling tools, obeying `0550` stale-gate blocks, and rehearsing `3/3` clean zero-weld MuJoCo `4.2.0` moves with zero frontier dependency.*
+
+
+---
+
+## Entry 030 — 2027-01-01 17:27 CT (`2027-01-01T23:27Z`) — 3-Seed × 50-Move (`150`-Move) Zero-Weld Multi-Seed Stress Sweep: **`140/150` (`93.33%`, 95% CI `[88.16%, 96.34%]`) Pooled — `lying 30/30 (100%)`, `straddling 18/18 (100%)`, `7/10` Failures Localized to 3 Extreme Corners `{H1, A8, B8}`**
+
+- **Record JSON:** [`notebook/entries/20270101T232700Z_ooda_chess_150move_multiseed.json`](file:///home/ivelin/zk0-r2s-grid-v2/notebook/entries/20270101T232700Z_ooda_chess_150move_multiseed.json) | **Report:** [`colab_results/ooda_chess_150move_multiseed/ooda_150move_multiseed_report.json`](file:///home/ivelin/zk0-r2s-grid-v2/colab_results/ooda_chess_150move_multiseed/ooda_150move_multiseed_report.json)
+- **Evidence Class:** `sim-validated (bench-reported, self) — Builder != Verifier` (`Torque_Enable = [0]*6`, `grounded = true`, `mjEQ_WELD = 0` asserted on all 150 moves, `unshare -rn`, `0` real training frames, `SO-101 only, TX-101 parity owed`). Real-world validation `NOT YET RUN`.
+- **Honest Multi-Seed Results (`seeds = [20270101, 20270202, 20270303]`, `334.1 s`):**
+  - **Per Seed:** `20270101`: `48/50 (96.0%)`, `49/50` zero nbr | `20270202`: `47/50 (94.0%)`, `47/50` zero nbr | `20270303`: `45/50 (90.0%)`, `47/50` zero nbr.
+  - **Pooled 150 Moves:** **`140/150` (`93.33%`, 95% Wilson CI `[88.16%, 96.34%]`)**, **`143/150` (`95.33%`) zero unplanned neighbor contacts**, `mean_pos_err = 6.32 mm`, `p95 = 12.18 mm`, **`proposed_sim_bar_95pct_met = False`** (honestly flags multi-seed variance vs Entry 028's single-seed `98.0%`!).
+  - **By Category:** **`lying` `30/30` (`100.0%`, `0` contacts, `0.000 mm` max disp)** | **`straddling` `18/18` (`100.0%`, `0` contacts, `0.000 mm` max disp)** | **`crowded_reloc` `17/18` (`94.44%`)** | **`standing` `75/84` (`89.29%`)**.
+  - **Exact Failure Localization:** `7/10` failures across all 150 moves come exclusively from the 3 physical workspace-boundary corners **`H1` (`r = 93.4 mm`, `3/3` fails — STS3215 `±2.94 Nm` elbow limit cycle)**, **`B8` (`r = 364.8 mm`, `2/3` fails)**, and **`A8` (`r = 382.7 mm`, `2/3` fails)**; the remaining **61/64 interior squares achieved `138/141` (`97.87%`) clean** across all 3 seeds.
+- **Reusable Lesson:** *Multi-seed stress sweeps catch workspace-boundary variance missed by single-seed runs: `lying` and `straddling` are 100% robust (`48/48`) across seeds, while `{H1, A8, B8}` require damped inner-corner IK and Rank-8 transit-lift clearance checks before claiming `>= 95%` multi-seed stability.*

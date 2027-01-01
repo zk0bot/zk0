@@ -1,0 +1,44 @@
+{
+  "schema": "zk0-lab-notebook-entry-v1",
+  "entry_id": "030",
+  "timestamp_utc": "2027-01-01T23:27:00Z",
+  "timestamp_ct": "2027-01-01 17:27 CT",
+  "host": "pop-os",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "phase": "Multi-Seed Zero-Weld Stress Verification (3 Seeds x 50 Moves = 150 Moves)",
+  "evidence_class": "sim-validated (bench-reported, self) — Builder != Verifier; real-world validation NOT YET RUN",
+  "safety_fences": {
+    "grounded": true,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "mjEQ_WELD_asserted": 0,
+    "real_frames_in_train": 0,
+    "network_isolation": "unshare -rn (0 frontier API calls)"
+  },
+  "seeds": [20270101, 20270202, 20270303],
+  "pooled_results": {
+    "total_moves": 150,
+    "clean_moves": 140,
+    "clean_rate_pct": 93.33,
+    "wilson_95ci_pct": [88.16, 96.34],
+    "zero_neighbor_contact_moves": 143,
+    "zero_neighbor_contact_pct": 95.33,
+    "max_neighbor_disp_mm": 36.638,
+    "mean_pos_err_mm": 6.32,
+    "p95_pos_err_mm": 12.18,
+    "proposed_sim_bar_95pct_met": false,
+    "by_category": {
+      "standing": "75/84 (89.29%)",
+      "lying": "30/30 (100.0%, 0 contacts, 0.000 mm nbr disp)",
+      "straddling": "18/18 (100.0%, 0 contacts, 0.000 mm nbr disp)",
+      "crowded_reloc": "17/18 (94.44%)"
+    },
+    "per_seed_clean": {"20270101": "48/50 (96.0%)", "20270202": "47/50 (94.0%)", "20270303": "45/50 (90.0%)"},
+    "boundary_localization": "7/10 failures across 150 moves occur exclusively on 3 workspace-boundary corners {H1 r=93.4mm (3/3 fails), B8 r=364.8mm (2/3 fails), A8 r=382.7mm (2/3 fails)}; non-corner interior 61/64 squares achieved 138/141 (97.87%) clean across all 3 seeds."
+  },
+  "artifacts_sha256": {
+    "cells/ooda_grasp_move_layer.py": "9fe2bb5b667e8fa577be464325fb536bbe63db690a9f94c574ea712408e7d7cb",
+    "scripts/run_ooda_chess_150move_multiseed.py": "37a76f58b81cc577fa785b244b7f12e9d38e0b2ec3cff676920b43239f493054",
+    "colab_results/ooda_chess_150move_multiseed/ooda_150move_multiseed_report.json": "1006bc1ad59e04aa572ab8d1192e49b6949055fe9891b0ff5c4f30038b9146b3"
+  },
+  "reusable_lesson": "Multi-seed testing (3 seeds x 50 moves = 150 moves) is essential to prevent single-seed optimism: while lying (30/30 = 100%) and straddling (18/18 = 100%) held 100% across all seeds and 61/64 interior squares hit 97.87% (138/141), 7/10 failures localized strictly to the 3 physical workspace-boundary corners {H1, A8, B8} (pooled 140/150 = 93.33% < 95% proposed bar). Next engineering pass must add damped inner-corner IK and Rank-8 transit-lift collision checking for {H1, A8, B8}."
+}

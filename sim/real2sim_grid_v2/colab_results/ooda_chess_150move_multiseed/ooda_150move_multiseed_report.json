@@ -1,0 +1,134 @@
+{
+  "schema": "zk0-ooda-chess-150move-multiseed-v1",
+  "entry_id": "030",
+  "timestamp_utc": "2027-01-01T23:25:02Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier; real-world validation NOT YET RUN",
+  "safety_fences": {
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "grounded": true,
+    "mjEQ_WELD_asserted": 0,
+    "real_frames_in_train": 0,
+    "network_isolation": "unshare -rn (0 frontier API calls)",
+    "mujoco_version": "4.2.0"
+  },
+  "seeds": [
+    20270101,
+    20270202,
+    20270303
+  ],
+  "pooled_summary": {
+    "total_moves": 150,
+    "clean_moves": 140,
+    "clean_rate_pct": 93.33,
+    "clean_rate_wilson_95ci_pct": [
+      88.16,
+      96.34
+    ],
+    "zero_neighbor_contact_moves": 143,
+    "zero_neighbor_contact_pct": 95.33,
+    "total_unplanned_neighbor_contacts": 3010,
+    "max_neighbor_disp_mm": 36.638,
+    "mean_pos_err_mm": 6.32,
+    "p95_pos_err_mm": 12.18,
+    "welds_count_max": 0,
+    "proposed_sim_bar_95pct_met": false,
+    "wall_s": 334.1,
+    "by_category": {
+      "standing": {
+        "total": 84,
+        "clean": 75,
+        "clean_rate_pct": 89.29,
+        "zero_neighbor_contacts": 78,
+        "mean_pos_err_mm": 7.61,
+        "max_nbr_disp_mm": 36.638
+      },
+      "lying": {
+        "total": 30,
+        "clean": 30,
+        "clean_rate_pct": 100.0,
+        "zero_neighbor_contacts": 30,
+        "mean_pos_err_mm": 6.14,
+        "max_nbr_disp_mm": 0.0
+      },
+      "straddling": {
+        "total": 18,
+        "clean": 18,
+        "clean_rate_pct": 100.0,
+        "zero_neighbor_contacts": 18,
+        "mean_pos_err_mm": 3.35,
+        "max_nbr_disp_mm": 0.0
+      },
+      "crowded_reloc": {
+        "total": 18,
+        "clean": 17,
+        "clean_rate_pct": 94.44,
+        "zero_neighbor_contacts": 17,
+        "mean_pos_err_mm": 3.62,
+        "max_nbr_disp_mm": 13.227
+      }
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 20270101,
+      "total_moves": 50,
+      "clean_moves": 48,
+      "clean_rate_pct": 96.0,
+      "zero_neighbor_contact_moves": 49,
+      "total_unplanned_neighbor_contacts": 675,
+      "max_neighbor_disp_mm": 4.598,
+      "mean_pos_err_mm": 6.25,
+      "wall_s": 112.4,
+      "failures": [
+        "M07(standing,rook->E1:not_held(g=-0.1694); dropped; pos_err=91.1mm>12.0)",
+        "M12(standing,king->G8:nbr_contacts=675)"
+      ]
+    },
+    {
+      "seed": 20270202,
+      "total_moves": 50,
+      "clean_moves": 47,
+      "clean_rate_pct": 94.0,
+      "zero_neighbor_contact_moves": 47,
+      "total_unplanned_neighbor_contacts": 643,
+      "max_neighbor_disp_mm": 36.638,
+      "mean_pos_err_mm": 6.55,
+      "wall_s": 99.4,
+      "failures": [
+        "M04(standing,knight->C6:not_held(g=-0.1694); dropped; pos_err=77.0mm>12.0; tilted=95.8deg; nbr_contacts=35; nbr_disp=33.30mm>5mm)",
+        "M07(standing,rook->E1:pos_err=25.4mm>12.0; nbr_contacts=251; nbr_disp=36.64mm>5mm)",
+        "M08(standing,rook->D8:pos_err=13.2mm>12.0; nbr_contacts=357; nbr_disp=10.84mm>5mm)"
+      ]
+    },
+    {
+      "seed": 20270303,
+      "total_moves": 50,
+      "clean_moves": 45,
+      "clean_rate_pct": 90.0,
+      "zero_neighbor_contact_moves": 47,
+      "total_unplanned_neighbor_contacts": 1692,
+      "max_neighbor_disp_mm": 13.227,
+      "mean_pos_err_mm": 6.17,
+      "wall_s": 122.2,
+      "failures": [
+        "M04(standing,knight->C6:nbr_contacts=1022)",
+        "M07(standing,rook->E1:not_held(g=-0.1694); dropped; pos_err=92.3mm>12.0; tilted=92.7deg; nbr_contacts=572; nbr_disp=11.61mm>5mm)",
+        "M08(standing,rook->D8:nbr_disp=10.57mm>5mm)",
+        "M14(standing,knight->OFF_02:pos_err=12.1mm>12.0)",
+        "M46(crowded_reloc,rook->E7:nbr_contacts=98; nbr_disp=13.23mm>5mm)"
+      ]
+    }
+  ],
+  "artifacts_sha256": {
+    "cells/ooda_grasp_move_layer.py": "9fe2bb5b667e8fa577be464325fb536bbe63db690a9f94c574ea712408e7d7cb",
+    "scripts/run_ooda_chess_150move_multiseed.py": "37a76f58b81cc577fa785b244b7f12e9d38e0b2ec3cff676920b43239f493054"
+  }
+}
