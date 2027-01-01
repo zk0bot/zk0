@@ -1,0 +1,40 @@
+{
+  "schema": "zk0-charter-batch-manifest-v1",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "created_utc": "2027-01-01T20:11:00Z",
+  "author": "pop-os-agy",
+  "observation_vault_gdrive": "gdrive:Desktop11118/Business/zk0/Research/real2sim-lab-notebook/artifacts/",
+  "observation_vault_sha256sums": "gdrive:Desktop11118/Business/zk0/Research/real2sim-lab-notebook/artifacts/SHA256SUMS.txt",
+  "fences": {
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "grounded": true,
+    "real_frames_in_train": 0,
+    "frontier_calls_at_inference": 0,
+    "builder_ne_verifier": true,
+    "private_keys_excluded_from_drive_and_git": true
+  },
+  "cell_0_diagnostic_result": {
+    "cell_id": "C_DIAG_CALIB_MESH",
+    "status": "POSITIVE (PENDING INDEPENDENT AUDIT)",
+    "max_calib_or_stl_delta": 0.0343,
+    "mean_2day_calib_delta": 0.0335,
+    "mean_2day_stl_delta": 0.0100,
+    "mean_2day_pose_only_delta": 0.0243,
+    "key_finding": "SIDE camera shows +0.059 (Dec 31) and +0.068 (Jan 1) pure IoU gain at frozen piece poses (d_k1=-0.08, dt~10.7mm, drot~1.1-1.6 deg); LOW_OPP shows +0.030..+0.032 (df=-5%, dk1=+0.08, dt~14mm); TOP is already near-exact (dt=0.26mm, +0.003). Report: runs_v34/c_diag_calib_mesh_report.json"
+  },
+  "batches": {
+    "Batch_A": [
+      "batchA_c_calib_multiview_3d_ba.json",
+      "batchA_c_rfdetr_seg_1280.json"
+    ],
+    "Batch_B": [
+      "batchB_c_layered_3dgs_synth.json",
+      "batchB_c_diff_photometric_edge_dino.json"
+    ],
+    "Batch_C": [
+      "batchC_c_multiview_depth_zbuf.json",
+      "batchC_c_cosypose_joint_ba.json",
+      "batchC_c_compound_audited_stack.json"
+    ]
+  }
+}

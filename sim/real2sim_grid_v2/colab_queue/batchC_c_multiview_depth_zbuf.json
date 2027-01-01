@@ -1,0 +1,30 @@
+{
+  "job_id": "batchC_c_multiview_depth_zbuf",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "cell_id": "C_MULTIVIEW_DEPTH_ZBUF",
+  "batch": "Batch_C",
+  "priority": 3,
+  "license_spdx": "Apache-2.0 + MIT",
+  "real_frames_in_train": 0,
+  "builder_ne_verifier": true,
+  "thesis": "Multi-view metric depth from MapAnything-Apache + MoGe-1 r=9 breaks front-to-back depth ordering ambiguity in oblique SIDE and grazing LOW_OPP piece overlaps where 2D silhouettes collapse.",
+  "controlled_change_vs_baseline": "Keep identical detections, weights, and calibration; add soft Z-buffer depth consistency loss between OpenDiffRast rendered depth and confidence-weighted MapAnything-Apache (Apache-2.0) + MoGe-1 resolution_level=9 (MIT) metric depth inside OpenDiffRast 2.2.2.",
+  "depth_args": {
+    "models": ["facebook/map-anything-apache (Apache-2.0)", "Ruicheng/moge-vitl r=9 (MIT)"],
+    "excluded_noncommercial": ["MoGe-2 (CC-BY-NC-SA)", "VGGT (CC-BY-NC)"],
+    "w_depth_zbuf": 0.15,
+    "conf_quantile_min": 0.50
+  },
+  "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
+  "positive_bar": {
+    "side_or_low_opp_iou_gain_min": 0.015,
+    "depth_swap_errors": 0,
+    "top_iou_drop_max": 0.005,
+    "cold_wall_s_max": 15.0
+  },
+  "fast_falsify_bar": {
+    "top_iou_drop_gt": 0.005,
+    "or_side_low_opp_gain_lt": 0.010
+  },
+  "expected_output_dir": "/home/ivelin/zk0-r2s-grid-v2/colab_results/batchC_c_multiview_depth_zbuf"
+}

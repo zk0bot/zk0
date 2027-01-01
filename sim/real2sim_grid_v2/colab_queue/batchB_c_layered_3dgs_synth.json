@@ -1,0 +1,36 @@
+{
+  "job_id": "batchB_c_layered_3dgs_synth",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "cell_id": "C_LAYERED_3DGS_SYNTH",
+  "batch": "Batch_B",
+  "priority": 2,
+  "license_spdx": "Apache-2.0",
+  "real_frames_in_train": 0,
+  "real_pieces_labeled": 0,
+  "builder_ne_verifier": true,
+  "thesis": "Compositing a real bare-bench static gsplat (Apache-2.0) 3DGS background behind depth-aware MuJoCo-rendered chess pieces closes the wood-grain, specular glare, and brick/tabletop sim-to-real domain gap without ever training on labeled real pieces.",
+  "controlled_change_vs_baseline": "Replace flat MuJoCo tabletop/room shader in synthetic data generation with gsplat 3DGS bare-bench background reconstructed from vaulted bare_board_ref_archive + sweep background masks + depth-aware alpha compositing + cast shadow pass; train identical LibreYOLO26m-seg 1280px recipe.",
+  "inputs_off_machine_vault": {
+    "bare_bg_sources": ["captures/bare_board_ref_archive", "captures/sweep_20261231"],
+    "piece_stls": "assets_wegiel/wegiel_royal_30_*@2.1.0"
+  },
+  "train_args": {
+    "bg_renderer": "gsplat_apache2",
+    "n_synth_renders": 3276,
+    "imgsz": 1280,
+    "epochs": 16,
+    "batch": 4,
+    "seed": 20270101
+  },
+  "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
+  "positive_bar": {
+    "heldout_real_iou_gain_both_days_min": 0.020,
+    "lamp_on_and_lamp_off_both_improve": true,
+    "cardV": 0
+  },
+  "fast_falsify_bar": {
+    "gain_lt": 0.010,
+    "or_single_lighting_day_overfit": true
+  },
+  "expected_output_dir": "/home/ivelin/zk0-r2s-grid-v2/colab_results/batchB_c_layered_3dgs_synth"
+}

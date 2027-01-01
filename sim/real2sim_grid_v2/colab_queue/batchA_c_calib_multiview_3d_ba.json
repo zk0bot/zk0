@@ -1,0 +1,31 @@
+{
+  "job_id": "batchA_c_calib_multiview_3d_ba",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "cell_id": "C_DIAG_CALIB_MESH_FOLLOWUP_3D_BA",
+  "batch": "Batch_A",
+  "priority": 1,
+  "license_spdx": "Apache-2.0",
+  "real_frames_in_train": 0,
+  "builder_ne_verifier": true,
+  "thesis": "C_DIAG_CALIB_MESH returned POSITIVE (+0.0328 Dec 31 / +0.0343 Jan 1, with SIDE +0.059..+0.068 and LOW_OPP +0.030..+0.032 at frozen piece poses) because planar z=0 chessboard calibration leaves (f, k1, t_z) degenerate at oblique angles. Joint 3D bundle adjustment over vaulted 26-pose SO-101 FK sweep (sweep_20261231) + board corners + bare-board archive breaks this degeneracy once for all downstream cells.",
+  "controlled_change_vs_baseline": "Replace planar-only SIDE/LOW_OPP intrinsics & extrinsics in calib_static_3cam_v7*.json with multi-height 3D SO-101 FK + board-corner joint BA (full k1,k2,p1,p2,k3 + T_b2c), keeping V34_C1_light_dr_1280_ae perception & poses identical.",
+  "inputs_off_machine_vault": {
+    "drive_root": "gdrive:Desktop11118/Business/zk0/Research/real2sim-lab-notebook/artifacts/",
+    "required_dirs": ["captures/sweep_20261231", "captures/static_3cam_20261231", "captures/lockstep_3cam_20270101_1106", "captures/bare_board_ref_archive", "calib", "arm_fork/so101-realistic-bare"],
+    "c_diag_report": "runs_v34/c_diag_calib_mesh_report.json"
+  },
+  "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
+  "positive_bar": {
+    "side_iou_gain_min": 0.025,
+    "low_opp_iou_gain_min": 0.015,
+    "heldout_board_reproj_px_max": 1.5,
+    "arm_iou_all_3cams_min": 0.75,
+    "lamp_on_regression_max": 0.0
+  },
+  "fast_falsify_bar": {
+    "max_3cam_gain_lt": 0.015,
+    "or_heldout_reproj_gt_px": 2.0,
+    "or_arm_iou_drop_gt": 0.02
+  },
+  "expected_output_dir": "/home/ivelin/zk0-r2s-grid-v2/colab_results/batchA_c_calib_multiview_3d_ba"
+}

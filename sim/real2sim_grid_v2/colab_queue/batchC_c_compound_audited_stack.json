@@ -1,0 +1,24 @@
+{
+  "job_id": "batchC_c_compound_audited_stack",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "cell_id": "C_COMPOUND_AUDITED_STACK",
+  "batch": "Batch_C_Compounding",
+  "priority": 4,
+  "status": "HOLD_UNTIL_SINGLE_FACTOR_AUDITS_LAND",
+  "license_spdx": "Apache-2.0 + MIT",
+  "real_frames_in_train": 0,
+  "builder_ne_verifier": true,
+  "thesis": "Combining ONLY independently audited POSITIVE single-factor wins (pairwise, then full stack) compounds orthogonal calibration, 2D segmentation, photorealistic synth, and multi-cue 3D pose gains toward the near-perfect 0.85/0.78/0.75 chess twin.",
+  "entry_gate": "Include a component ONLY if its single-factor cell passed POSITIVE bar on BOTH Dec 31 & Jan 1 AND passed independent read-only audit (Builder != Verifier). Current audited/pending candidate #1: C_DIAG_CALIB_MESH (+0.0343 POSITIVE pending audit -> batchA_c_calib_multiview_3d_ba).",
+  "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
+  "positive_bar": {
+    "beats_every_single_factor_parent": true,
+    "north_star_target": {"top": 0.85, "side": 0.78, "low_opp": 0.75, "pen_mm": 0.40},
+    "zero_repair_traps_caught_pct": 100.0,
+    "cold_wall_s_max": 10.0
+  },
+  "fast_falsify_bar": {
+    "any_component_hurts_stability_or_traps_or_latency": "drop_offending_component_immediately"
+  },
+  "expected_output_dir": "/home/ivelin/zk0-r2s-grid-v2/colab_results/batchC_c_compound_audited_stack"
+}

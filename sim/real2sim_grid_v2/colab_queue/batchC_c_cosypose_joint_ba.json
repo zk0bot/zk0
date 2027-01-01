@@ -1,0 +1,30 @@
+{
+  "job_id": "batchC_c_cosypose_joint_ba",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "cell_id": "C_COSYPOSE_JOINT_BA",
+  "batch": "Batch_C",
+  "priority": 3,
+  "license_spdx": "MIT + Apache-2.0",
+  "real_frames_in_train": 0,
+  "builder_ne_verifier": true,
+  "thesis": "Parallel GPU multi-hypothesis pose initialization (B=32-64 yaw/translation templates, CosyPose/GigaPose style) + joint 32-piece and bounded camera-extrinsic BA escapes fallen-cluster local minima and removes residual sub-pixel drift.",
+  "controlled_change_vs_baseline": "Replace single-init fallen-piece pose start with parallel GPU B=32 multi-hypothesis CosyPose/GigaPose-style template scoring + joint 32-piece & bounded extrinsic BA in OpenDiffRast 2.2.2 (same detections and weights).",
+  "ba_args": {
+    "n_hypotheses_per_fallen": 32,
+    "joint_cam_extrinsic_ba": true,
+    "cam_ba_max_deg": 1.5,
+    "cam_ba_max_mm": 12.0,
+    "contact_barrier_mm": 0.6
+  },
+  "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
+  "positive_bar": {
+    "fallen_cluster_iou_gain_min": 0.020,
+    "piece_swap_errors": 0,
+    "cold_wall_s_max": 15.0
+  },
+  "fast_falsify_bar": {
+    "cold_wall_s_gt": 15.0,
+    "or_fails_to_beat_single_init_opendiff": true
+  },
+  "expected_output_dir": "/home/ivelin/zk0-r2s-grid-v2/colab_results/batchC_c_cosypose_joint_ba"
+}

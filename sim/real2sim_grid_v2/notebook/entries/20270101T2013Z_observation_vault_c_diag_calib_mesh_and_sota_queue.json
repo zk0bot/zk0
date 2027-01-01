@@ -1,0 +1,51 @@
+{
+  "entry_id": "024",
+  "timestamp_utc": "2027-01-01T20:13:00Z",
+  "timestamp_ct": "2027-01-01 14:13 CT",
+  "round": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "title": "Zero-Torque Observation Vault Backed Up to Drive (330+ Files + SHA256SUMS + Fresh 14:10 CT Lockstep + 0 Private Keys) + C_DIAG_CALIB_MESH POSITIVE (+0.0343 Calib Ceiling, SIDE +0.059..+0.068) + Batch A/B/C SOTA Charter Queue Emitted",
+  "status": "bench-reported (self) — Builder != Verifier (C_DIAG_CALIB_MESH POSITIVE pending independent audit)",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "hardware_safety": {
+    "grounded": true,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "arm_moved": false
+  },
+  "observation_vault": {
+    "drive_root": "gdrive:Desktop11118/Business/zk0/Research/real2sim-lab-notebook/artifacts/",
+    "sha256sums_drive": "gdrive:Desktop11118/Business/zk0/Research/real2sim-lab-notebook/artifacts/SHA256SUMS.txt",
+    "fresh_afternoon_capture": {
+      "dir": "captures/lockstep_3cam_20270101_1410",
+      "skew_s": 2.7,
+      "bracketed_max_tick_drift": 0,
+      "torque_enable": [0, 0, 0, 0, 0, 0],
+      "mean_L": {"top": 42.4, "side": 121.9, "low_opp": 120.0}
+    },
+    "vaulted_captures": [
+      "static_3cam_20261231",
+      "sweep_20261231",
+      "lockstep_3cam_20270101_0858",
+      "lockstep_3cam_20270101_1106",
+      "lockstep_3cam_20270101_1410",
+      "bare_board_ref_archive"
+    ],
+    "privacy_check_zero_private_keys_on_drive": true
+  },
+  "c_diag_calib_mesh": {
+    "script": "scripts/run_c_diag_calib_mesh.py",
+    "report": "runs_v34/c_diag_calib_mesh_report.json",
+    "verdict": "POSITIVE (PENDING INDEPENDENT AUDIT) — calib/STL bottleneck >= +0.025 IoU!",
+    "max_calib_or_stl_delta": 0.0343,
+    "mean_2day_calib_delta": 0.0335,
+    "mean_2day_stl_delta": 0.01,
+    "mean_2day_pose_only_delta": 0.0243,
+    "day1_dec31": {"base": 0.6243, "stl": 0.6337, "calib_oracle": 0.6571, "pose_oracle": 0.6448, "joint_oracle": 0.7021, "side_calib_jump": "0.6139 -> 0.6730 (+0.0591)"},
+    "day2_jan01_1106": {"base": 0.6289, "stl": 0.6396, "calib_oracle": 0.6632, "pose_oracle": 0.6569, "joint_oracle": 0.7112, "side_calib_jump": "0.5636 -> 0.6313 (+0.0677)"}
+  },
+  "charter_colab_queue_emitted": {
+    "manifest": "colab_queue/CHARTER_20270101_BATCH_MANIFEST.json",
+    "Batch_A": ["batchA_c_calib_multiview_3d_ba.json", "batchA_c_rfdetr_seg_1280.json"],
+    "Batch_B": ["batchB_c_layered_3dgs_synth.json", "batchB_c_diff_photometric_edge_dino.json"],
+    "Batch_C": ["batchC_c_multiview_depth_zbuf.json", "batchC_c_cosypose_joint_ba.json", "batchC_c_compound_audited_stack.json"]
+  }
+}

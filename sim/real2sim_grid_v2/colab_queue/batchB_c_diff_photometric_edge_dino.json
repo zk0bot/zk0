@@ -1,0 +1,30 @@
+{
+  "job_id": "batchB_c_diff_photometric_edge_dino",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "cell_id": "C_DIFF_PHOTOMETRIC_EDGE_DINO",
+  "batch": "Batch_B",
+  "priority": 2,
+  "license_spdx": "Apache-2.0",
+  "real_frames_in_train": 0,
+  "builder_ne_verifier": true,
+  "thesis": "Silhouette-only Soft-IoU loss inside OpenDiffRast is blind to interior piece-to-piece boundaries when pieces overlap in crowded clusters; adding differentiable Sobel edge alignment + frozen DINOv2-small patch-cosine feature loss separates touching ranks on SIDE and LOW_OPP.",
+  "controlled_change_vs_baseline": "Keep identical V34_C1_light_dr_1280_ae detections, weights, and calibration; add differentiable Sobel gradient-magnitude alignment + frozen DINOv2-small (Apache-2.0) masked patch-cosine loss inside Z-buffered OpenDiffRast 2.2.2 (cells/opendiff_refiner_v33.py).",
+  "refiner_args": {
+    "base_refiner": "cells/opendiff_refiner_v33.py",
+    "w_sobel_edge": 0.25,
+    "w_dinov2_patch_cos": 0.20,
+    "dinov2_model": "facebook/dinov2-small (frozen, Apache-2.0)",
+    "n_iters": 85
+  },
+  "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
+  "positive_bar": {
+    "side_or_low_opp_iou_gain_min": 0.020,
+    "raw_and_settle_pen_mm_max": 0.55,
+    "cold_wall_s_max": 15.0
+  },
+  "fast_falsify_bar": {
+    "gain_lt": 0.010,
+    "or_cold_wall_s_gt": 15.0
+  },
+  "expected_output_dir": "/home/ivelin/zk0-r2s-grid-v2/colab_results/batchB_c_diff_photometric_edge_dino"
+}
