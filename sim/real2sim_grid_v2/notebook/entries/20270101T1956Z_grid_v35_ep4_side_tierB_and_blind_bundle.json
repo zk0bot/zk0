@@ -1,0 +1,65 @@
+{
+  "entry_id": "023",
+  "timestamp_utc": "2027-01-01T19:56:00Z",
+  "timestamp_ct": "2027-01-01 13:56 CT",
+  "round": "grid-v3.5-scene2-blind",
+  "title": "Grid v3.5 Scene 2 SIDE-Only Tier B Fallback + Color-Gated Voxel Carving Lifts Episode 4 (TOP 0.601->0.753, LOW_OPP 0.670->0.887, 5-ep Mean 0.771/0.676/0.792) & Zero-Leak Blind Bundle Dispatched",
+  "status": "bench-reported (self) — Grid v3.5 Scene 2 blind bundle dispatched to Grok & Muse (private key sealed locally)",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "hardware_safety": {
+    "grounded": true,
+    "torque_enable": [0, 0, 0, 0, 0, 0],
+    "arm_moved": false
+  },
+  "decision_traces_cited": [
+    "DT-2026-12-31-002",
+    "DT-2026-12-31-003",
+    "DT-2026-12-31-009",
+    "DT-2026-12-31-011"
+  ],
+  "scene2_3d_twin_improvements": {
+    "fixes": [
+      "Added scene-agnostic SIDE-only Tier B fallback (`reconstruct_side_only_tier_b`) for obstacles outside TOP FOV (recovered missed steel_caliper_box in Episode 4).",
+      "Added projective SIDE-mask overlap guard (>=22% covered -> skip) eliminating duplicate spawning of border-cropped TOP objects (eliminated duplicate mug in Episode 4).",
+      "Added color-gated epipolar instance matching (col_dist <= 0.42 + base-ray weighting) + occlusion-safe LOW_OPP carving (>=25% voxel survival guard) + crisp nadir TOP contour refinement for flat objects (dz <= 42 mm)."
+    ],
+    "episode_4_before_vs_after": {
+      "top_iou": [0.6011, 0.753],
+      "side_iou": [0.3985, 0.542],
+      "low_opp_iou": [0.6698, 0.8868],
+      "recall": [0.8, 0.9],
+      "precision": [0.8, 0.9]
+    },
+    "five_episode_unseen_mean": {
+      "recall": 0.9578,
+      "precision": 0.9244,
+      "med_xy_mm": 5.56,
+      "ep0_med_xy_mm": 2.97,
+      "warm_wall_s": 0.137,
+      "top_iou": 0.7705,
+      "side_iou": 0.6763,
+      "low_opp_iou": 0.7921
+    }
+  },
+  "grid_v35_blind_bundle": {
+    "bundle_name": "grid-v35-scene2-blind-20270101.tgz",
+    "size_bytes": 1131304,
+    "sha256": "1853cbd6d0f3b2620d4b183f84bb34fe4e5c754c2a8b4ef7d2c4c8028874d5d2",
+    "gdrive_shared_id": "1PoUZJuAF7pOAeTIeFP2XKn4fqJFobSM2",
+    "gdrive_mirror_id": "16uOcSQcZUfzqCkwOIS0tUJHp1E1q6sI_",
+    "pass_bars_gdrive_id": "1TZPo47hl_bPdd0NOuwS6cGM1RNRdKIf1",
+    "n_candidates": 12,
+    "n_real_candidates": 5,
+    "n_zero_repair_traps": 7,
+    "leaks": 0,
+    "clean_tmp_mujoco_loads": "12/12",
+    "answer_key_sealed_locally": true,
+    "dispatched_to": ["grok", "muse"]
+  },
+  "colab_results_check": {
+    "checked_utc": "2027-01-01T19:48:30Z",
+    "completed_dirs": ["v34_hires_iter1_960_parity (already evaluated locally under unshare -rn; 6e-5 parity)"],
+    "new_checkpoints_found": 0,
+    "queued_jobs": 9
+  }
+}

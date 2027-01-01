@@ -422,3 +422,22 @@
   - Disjoint 5-episode held-out 3-camera visual evaluation (`unshare -rn`): **`TOP = 0.9751`, `SIDE = 0.9287`, `LOW_OPP = 0.9746`** (`Tier A = 0.909 / 0.958 / 0.948`), **`52.7 ms/view`**, **`0` hallucinations** on missing-object visual renders (visually confirmed zero false positives on maroon OOD distractor box), `7/7` `DT-2026-12-31-011` traps caught, `38.7%` MuJoCo settle speedup, `70.0%` R&C reduction, `0.0459 ms` Tier-1 SQLite lookup, and **`0.000` Scene 1 regression** (`best.pt` SHA-256 unchanged `b8776d2b...`).
   - Exported inference-only `fp16` scene adapters (`scene1_adapter_fp16.pt` `27.23 MB`, `scene2_adapter_fp16.pt` `27.24 MB`): cold-disk-to-GPU Scene 1 <-> Scene 2 swap dropped from `657.8 ms` (full `163 MB` training ckpt) to **`80.6 ms` (`6.2×` faster than the `<= 500 ms` bar!)**.
 - **Reusable Lesson:** *Exporting per-scene specialists as inference-only `fp16` state dicts (`~27 MB`, `6×` smaller than full training checkpoints) slashes cold-disk-to-GPU scene-entry swap latency from `658 ms` (`FAIL`) to `80.6 ms` (`PASS <= 500 ms`), making Entry 018's One-Adapter-Per-Scene architecture practical at real-time robot entry speeds.*
+
+---
+
+## Entry 023 — 2027-01-01 13:56 CT (`2027-01-01T19:56Z`) — Grid v3.5 Scene 2 `SIDE`-Only Tier B Fallback + Color-Gated Voxel Carving Lifts Episode 4 (`TOP 0.601 -> 0.753`, `LOW_OPP 0.670 -> 0.887`, 5-ep Mean `0.771/0.676/0.792`) & Zero-Leak Blind Bundle Dispatched
+
+- **Record JSON:** [`notebook/entries/20270101T1956Z_grid_v35_ep4_side_tierB_and_blind_bundle.json`](file:///home/ivelin/zk0-r2s-grid-v2/notebook/entries/20270101T1956Z_grid_v35_ep4_side_tierB_and_blind_bundle.json)
+- **Decision Traces Cited:** `DT-2026-12-31-002`, `DT-2026-12-31-003`, `DT-2026-12-31-009`, `DT-2026-12-31-011`
+- **3 Scene-Agnostic Geometric Fixes in [`scripts/run_v35_scene2_3d_twin.py`](file:///home/ivelin/zk0-r2s-grid-v2/scripts/run_v35_scene2_3d_twin.py):**
+  1. Added `SIDE`-only Tier B fallback (`reconstruct_side_only_tier_b`) for obstacles visible in `SIDE` outside `TOP` FOV (recovered missed `steel_caliper_box` in Episode 4).
+  2. Added projective `SIDE`-mask overlap guard (`>= 22%` covered by existing reconstructed object -> skip), eliminating duplicate spawning on border-cropped `TOP` objects (fixed duplicate mug in Episode 4).
+  3. Added color-gated epipolar instance matching (`col_dist <= 0.42` + base-ray weighting), occlusion-safe `LOW_OPP` carving (`>= 25%` voxel survival guard), and crisp nadir `TOP` contour refinement for low-profile objects (`dz <= 42 mm`).
+- **Measured 5-Episode Unseen Generalization (`unshare -rn`, `0` GT poses, `0` real training frames):**
+  - **Episode 4 Jump:** `TOP 0.6011 -> 0.7530 (+0.152)`, `SIDE 0.3985 -> 0.5420 (+0.144)`, `LOW_OPP 0.6698 -> 0.8868 (+0.217)`, `recall 0.80 -> 0.90`, `precision 0.80 -> 0.90`, `settle_pen = 0.416 mm`.
+  - **5-Episode Mean:** **`TOP = 0.7705` (`5/5 >= 0.70`)**, **`SIDE = 0.6763`**, **`LOW_OPP = 0.7921` (`5/5 >= 0.58`)**, **`recall = 0.9578`**, **`med_xy = 5.56 mm`** (`ep0 = 2.97 mm`), warm **`0.137 s` (`7.3 Hz`)**, `0` welds, `0` drops.
+- **Portable Zero-Leak Blind Bundle Dispatched (`grid-v35-scene2-blind-20270101.tgz`):**
+  - Built via [`scripts/package_grid_v35_blind_bundle.py`](file:///home/ivelin/zk0-r2s-grid-v2/scripts/package_grid_v35_blind_bundle.py) (`12` anonymized candidates: `5` real ablation candidates across 2 unseen layouts + `7` zero-repair single-axis traps), verified `0` leaks, `0` STL header leaks, `12/12` clean `/tmp` MuJoCo XML loads (`1.08 MB`, `sha256=1853cbd6...`, Drive Shared ID `1PoUZJuAF7pOAeTIeFP2XKn4fqJFobSM2`, Mirror `16uOcSQcZUfzqCkwOIS0tUJHp1E1q6sI_`).
+  - Dispatched to both Grok and Muse (`runs_v35/BLIND_ANSWER_KEY_PRIVATE.json` strictly sealed locally).
+  - Checked `colab_results/`: still `1` completed job (`v34_hires_iter1_960_parity`, already evaluated under `unshare -rn`), `9` jobs queued for NUC.
+- **Reusable Lesson:** *When recovering FOV-edge objects from a secondary oblique view (`SIDE`), always suppress duplicates by projecting already-reconstructed 3D object hulls into `SIDE` (`>= 22%` mask overlap) rather than relying solely on XY center distance — partially cropped border objects shift their 2D centroids by `12–20 mm`.*

@@ -123,26 +123,23 @@ def carve_tier_b_voxel_hull(
     dets_side: list[dict[str, Any]],
     bgr_side: np.ndarray,
     dets_low: list[dict[str, Any]],
+    bgr_low: np.ndarray,
     cams: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]],
 ) -> tuple[float, float, float, float, float, float, str, list[float]]:
     """
-    Scene-agnostic 3-view (`TOP ∩ SIDE ∩ LOW_OPP`) 3D voxel visual-hull carving for an unknown Tier B obstacle:
-      1. Match `d_top` to its best epipolar + RGB-consistent `SIDE` instance mask.
-      2. Carve a 3.5 mm 3D voxel grid inside the backprojected TOP frustum keeping voxels inside
-         TOP ∩ matched SIDE ∩ LOW_OPP (for voxels inside LOW_OPP's frustum — eliminates 2-view diamond bloat!).
-      3. Enforce a prismatic extruded-footprint constraint (`z=0..dz` vertical columns that stay inside ALL views)
-         so skewed oblique shadow diamonds are shaved cleanly back to the exact upright object!
+    Scene-agnostic multi-view 3D voxel visual-hull carving for an unknown Tier B obstacle:
+      1. Match `d_top` to its best epipolar + RGB-consistent `SIDE` instance mask (strong color gate prevents
+         background object hijacking!).
+      2. Only intersect `LOW_OPP` if a color-consistent `LOW_OPP` instance matches the object's epipolar ray
+         (prevents occluded/unseen objects in grazing `LOW_OPP` from being sliced away!).
+      3. Enforce gravity-supported prismatic columns (`z=0` base + `>=72%` top) to shave oblique shadow diamonds,
+         and refine flat objects (`dz <= 42 mm`) directly on their crisp nadir `TOP` mask at `z = 0.5*dz`!
     """
     K_t, R_t, t_t = cams["top"]
     K_s, R_s, t_s = cams["side"]
     K_l, R_l, t_l = cams["low_opp"]
     m_top = d_top["mask"]
     rgb_top = np.median(bgr_top[m_top], axis=0)[::-1] / 255.0
-
-    # Union of LOW_OPP masks (used strictly to carve away empty space visible inside LOW_OPP frustum!)
-    m_low_fg = np.zeros_like(m_top, dtype=bool)
-    for ld in dets_low:
-        m_low_fg |= ld["mask"]
 
     ys, xs = np.where(m_top)
     u_c, v_c = float(np.median(xs)), float(np.median(ys))
@@ -155,21 +152,33 @@ def carve_tier_b_voxel_hull(
     x0, x1 = float(pts_b[:, 0].min()) - 0.008, float(pts_b[:, 0].max()) + 0.008
     y0, y1 = float(pts_b[:, 1].min()) - 0.008, float(pts_b[:, 1].max()) + 0.008
 
-    # Match the best SIDE Tier-B instance via epipolar ray hits + color similarity
-    ray_pts = np.stack([backproject_to_z(u_c, v_c, K_t, R_t, t_t, z) for z in np.linspace(0.005, 0.120, 24)], axis=0)
-    uv_ray_s, val_ray_s = project_batch(ray_pts, K_s, R_s, t_s)
-    best_sd, best_sc = None, -1.0
-    for sd in dets_side:
-        if sd["cls"] != 4:
-            continue
-        hits = int(sample_mask(uv_ray_s, val_ray_s, sd["mask"]).sum())
-        if hits == 0:
-            continue
-        rgb_s = np.median(bgr_side[sd["mask"]], axis=0)[::-1] / 255.0
-        col_sim = max(0.0, 1.0 - float(np.linalg.norm(rgb_top - rgb_s)) * 1.4)
-        sc = hits + 6.0 * col_sim
-        if sc > best_sc:
-            best_sc, best_sd = sc, sd
+    # Helper to match epipolar + color-consistent instance in an oblique camera
+    ray_pts = np.stack([backproject_to_z(u_c, v_c, K_t, R_t, t_t, z) for z in np.linspace(0.004, 0.120, 26)], axis=0)
+
+    def _match_oblique_inst(dets_v: list[dict[str, Any]], bgr_v: np.ndarray, K_v, R_v, t_v) -> dict[str, Any] | None:
+        uv_r, val_r = project_batch(ray_pts, K_v, R_v, t_v)
+        best_d, best_sc = None, 0.0
+        for sd in dets_v:
+            if sd["cls"] != 4:
+                continue
+            hits_arr = sample_mask(uv_r, val_r, sd["mask"])
+            hits = int(hits_arr.sum())
+            if hits < 2:
+                continue
+            # Prefer instances that hit the base of the ray (z <= 35 mm) -> true physical match, not tall background object!
+            base_hits = int(hits_arr[:8].sum())
+            rgb_v = np.median(bgr_v[sd["mask"]], axis=0)[::-1] / 255.0
+            col_dist = float(np.linalg.norm(rgb_top - rgb_v))
+            if col_dist > 0.42:
+                continue
+            col_w = max(0.15, 1.0 - col_dist * 1.8)
+            sc = (hits + 2.5 * base_hits) * col_w
+            if sc > best_sc:
+                best_sc, best_d = sc, sd
+        return best_d
+
+    best_sd = _match_oblique_inst(dets_side, bgr_side, K_s, R_s, t_s)
+    best_ld = _match_oblique_inst(dets_low, bgr_low, K_l, R_l, t_l)
 
     step = 0.0035
     gx = np.arange(x0, x1 + step, step)
@@ -190,20 +199,19 @@ def carve_tier_b_voxel_hull(
         uv_s, val_s = project_batch(vox, K_s, R_s, t_s)
         in_all &= sample_mask(uv_s, val_s, best_sd["mask"])
 
-    if m_low_fg.any():
+    if best_ld is not None:
         uv_l, val_l = project_batch(vox, K_l, R_l, t_l)
-        H_l, W_l = m_low_fg.shape
+        H_l, W_l = best_ld["mask"].shape
         ui_l = np.rint(uv_l[:, 0]).astype(np.int32)
         vi_l = np.rint(uv_l[:, 1]).astype(np.int32)
         in_l_frustum = val_l & (ui_l >= 8) & (ui_l < W_l - 8) & (vi_l >= 8) & (vi_l < H_l - 8)
         in_l_fg = np.ones(len(vox), dtype=bool)
-        # Only carve voxels that project clearly inside LOW_OPP's image (never clip objects outside LOW_OPP FOV!)
-        in_l_fg[in_l_frustum] = m_low_fg[vi_l[in_l_frustum], ui_l[in_l_frustum]]
-        in_all &= in_l_fg
+        in_l_fg[in_l_frustum] = best_ld["mask"][vi_l[in_l_frustum], ui_l[in_l_frustum]]
+        cand_with_l = in_all & in_l_fg
+        # Guard against foreground occlusion in grazing LOW_OPP: only apply LOW_OPP carve if >=25% of voxels survive!
+        if int(cand_with_l.sum()) >= max(30, int(0.25 * int(in_all.sum()))):
+            in_all = cand_with_l
 
-    # Tabletop gravity-supported prism constraint: an object resting on z=0 occupies a vertical column
-    # from z=0 up to its height H! Keep ONLY (x, y) columns that are occupied near the table base (z <= 12 mm)
-    # AND reach at least 60% of the object's height — this shaves off 100% of floating oblique visual-hull diamonds!
     grid3 = in_all.reshape(nx, ny, nz)
     col_h_idx = np.where(grid3.any(axis=2), nz - 1 - np.argmax(grid3[:, :, ::-1], axis=2), -1)
     base_ok = grid3[:, :, :4].any(axis=2)
@@ -215,8 +223,7 @@ def carve_tier_b_voxel_hull(
         return float(p0[0]), float(p0[1]), 0.06, 0.06, 0.036, 0.0, "box", [round(float(c), 3) for c in rgb_top] + [1.0]
 
     col_heights = gz[np.maximum(0, col_h_idx[valid_cols])]
-    dz = float(np.clip(np.percentile(col_heights, 92.0), 0.016, 0.125))
-    # Prismatic XY footprint = columns occupied BOTH near base AND near top (z >= 0.72*dz)!
+    dz = float(np.clip(np.percentile(col_heights, 90.0), 0.016, 0.125))
     top_z_idx = max(1, int(np.searchsorted(gz, 0.72 * dz)))
     prism_cols = base_ok & (col_h_idx >= top_z_idx)
     if int(prism_cols.sum()) < 8:
@@ -233,7 +240,25 @@ def carve_tier_b_voxel_hull(
     dy = float(np.clip(rh / 1000.0, 0.018, 0.22))
     cx, cy, yaw = float(rcx / 1000.0), float(rcy / 1000.0), math.radians(ang)
 
-    # Geometric shape classification from carved prismatic XY fill ratio (circle=0.785, box=1.000)
+    # For low-profile objects (dz <= 40 mm) fully inside TOP frame, crisp nadir TOP contour at z=0.5*dz gives
+    # cleaner cylinder/box footprint than coarse voxel slicing!
+    top_uncropped = (xs.min() > 6 and xs.max() < m_top.shape[1] - 7 and ys.min() > 6 and ys.max() < m_top.shape[0] - 7)
+    if dz <= 0.042 and top_uncropped:
+        ctrs, _ = cv2.findContours(m_top.astype(np.uint8) * 255, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if ctrs:
+            c = max(ctrs, key=cv2.contourArea).reshape(-1, 2)
+            pts_t = np.asarray([backproject_to_z(float(u), float(v), K_t, R_t, t_t, 0.5 * dz)[:2] for u, v in c[:: max(1, len(c) // 64)]], dtype=np.float32) * 1000.0
+            if len(pts_t) >= 5:
+                r_t = cv2.minAreaRect(pts_t)
+                (rcx, rcy), (rw, rh), ang = r_t
+                if rw < rh:
+                    rw, rh = rh, rw
+                    ang += 90.0
+                dx = float(np.clip(rw / 1000.0, 0.018, 0.22))
+                dy = float(np.clip(rh / 1000.0, 0.018, 0.22))
+                cx, cy, yaw = float(rcx / 1000.0), float(rcy / 1000.0), math.radians(ang)
+                xy_mm = pts_t
+
     hull = cv2.convexHull(xy_mm)
     hull_area = float(cv2.contourArea(hull))
     rect_area = max(1.0, float(rw * rh))
@@ -245,6 +270,102 @@ def carve_tier_b_voxel_hull(
         dx = dy = diam
     rgba = [round(float(np.clip(c, 0.06, 0.94)), 3) for c in rgb_top] + [1.0]
     return cx, cy, dx, dy, dz, yaw, shape, rgba
+
+
+def reconstruct_side_only_tier_b(
+    sd: dict[str, Any],
+    bgr_side: np.ndarray,
+    dets_low: list[dict[str, Any]],
+    bgr_low: np.ndarray,
+    cams: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]],
+) -> tuple[float, float, float, float, float, float, str, list[float]]:
+    """
+    Scene-agnostic SIDE-only Tier B fallback for collision obstacles visible in SIDE that fall outside TOP FOV:
+      1. Estimate base XY & footprint from the bottom contour of the SIDE mask backprojected to z=0.012m,
+         and refine height + XY with 3D voxel carving against LOW_OPP whenever visible in LOW_OPP!
+    """
+    K_s, R_s, t_s = cams["side"]
+    K_l, R_l, t_l = cams["low_opp"]
+    m_s = sd["mask"]
+    rgb_s = np.median(bgr_side[m_s], axis=0)[::-1] / 255.0
+
+    ys, xs = np.where(m_s)
+    # Bottom 30% of SIDE mask lies close to the table surface z ~ 0..18mm!
+    y_cut = float(np.percentile(ys, 70.0))
+    bot_sel = ys >= y_cut
+    pts_bot = np.asarray([
+        backproject_to_z(float(u), float(v), K_s, R_s, t_s, 0.010)[:2]
+        for u, v in zip(xs[bot_sel][:: max(1, int(bot_sel.sum()) // 80)], ys[bot_sel][:: max(1, int(bot_sel.sum()) // 80)])
+    ], dtype=np.float32) * 1000.0
+    if len(pts_bot) < 5:
+        p0 = backproject_to_z(float(np.median(xs)), float(np.median(ys)), K_s, R_s, t_s, 0.015)
+        return float(p0[0]), float(p0[1]), 0.08, 0.06, 0.030, 0.0, "box", [round(float(c), 3) for c in rgb_s] + [1.0]
+
+    rect = cv2.minAreaRect(pts_bot)
+    (rcx, rcy), (rw, rh), ang = rect
+    if rw < rh:
+        rw, rh = rh, rw
+        ang += 90.0
+    cx, cy = float(rcx / 1000.0), float(rcy / 1000.0)
+    dx = float(np.clip(rw / 1000.0, 0.035, 0.19))
+    dy = float(np.clip(rh / 1000.0, 0.035, 0.14))
+    yaw = math.radians(ang)
+
+    # Measure height dz along vertical column above (cx, cy) inside SIDE mask!
+    zs = np.linspace(0.008, 0.125, 30)
+    col_pts = np.stack([np.full_like(zs, cx), np.full_like(zs, cy), zs], axis=-1)
+    uv_col, val_col = project_batch(col_pts, K_s, R_s, t_s)
+    in_s = sample_mask(uv_col, val_col, m_s)
+    dz = float(np.clip(zs[in_s].max() if in_s.any() else 0.030, 0.018, 0.120))
+
+    # Refine with LOW_OPP instance if matching!
+    for ld in dets_low:
+        if ld["cls"] != 4:
+            continue
+        rgb_l = np.median(bgr_low[ld["mask"]], axis=0)[::-1] / 255.0
+        if float(np.linalg.norm(rgb_s - rgb_l)) > 0.38:
+            continue
+        uv_cl, val_cl = project_batch(col_pts, K_l, R_l, t_l)
+        in_l = sample_mask(uv_cl, val_cl, ld["mask"])
+        if int(in_l.sum()) >= 2:
+            dz = float(np.clip(min(dz, float(zs[in_l].max()) + 0.006), 0.018, 0.120))
+            break
+
+    # Re-center XY slightly toward z = 0.5*dz using full SIDE mask centroid clamped within 18 mm of base center
+    p_mid = backproject_to_z(float(np.median(xs)), float(np.median(ys)), K_s, R_s, t_s, 0.5 * dz)
+    if math.hypot(p_mid[0] - cx, p_mid[1] - cy) < 0.030:
+        cx, cy = 0.5 * (cx + float(p_mid[0])), 0.5 * (cy + float(p_mid[1]))
+
+    shape = "cylinder" if (dx / max(1e-4, dy) <= 1.25 and dz >= 0.042) else "box"
+    if shape == "cylinder":
+        diam = 0.5 * (dx + dy)
+        dx = dy = diam
+    rgba = [round(float(np.clip(c, 0.06, 0.94)), 3) for c in rgb_s] + [1.0]
+    return cx, cy, dx, dy, dz, yaw, shape, rgba
+
+
+def project_obj_bbox_to_mask(obj: dict[str, Any], K: np.ndarray, R: np.ndarray, t: np.ndarray, H: int = 540, W: int = 960) -> np.ndarray:
+    """Project an already-reconstructed 3D object's 8 bbox corners into a convex hull mask in camera view."""
+    px, py, pz = obj["pos_xyz"]
+    dx, dy, dz = obj["bbox_m"]
+    yaw = float(obj["yaw_rad"])
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    corners = []
+    for sx in (-0.5, 0.5):
+        for sy_c in (-0.5, 0.5):
+            for sz in (-0.5, 0.5):
+                lx, ly, lz = sx * dx, sy_c * dy, sz * dz
+                wx = px + cy * lx - sy * ly
+                wy = py + sy * lx + cy * ly
+                wz = pz + lz
+                corners.append([wx, wy, wz])
+    uv, val = project_batch(np.asarray(corners), K, R, t)
+    mk = np.zeros((H, W), dtype=bool)
+    if val.all():
+        pts = np.rint(uv).astype(np.int32)
+        hull = cv2.convexHull(pts)
+        cv2.fillConvexPoly(mk.view(np.uint8), hull, 1)
+    return mk
 
 
 def reconstruct_scene2_from_rgb(
@@ -290,7 +411,7 @@ def reconstruct_scene2_from_rgb(
             })
         elif cid == 4:
             cx, cy, dx, dy, dz, yaw, shape, rgba = carve_tier_b_voxel_hull(
-                d, bgrs["top"], dets_side, bgrs["side"], dets_low, cams
+                d, bgrs["top"], dets_side, bgrs["side"], dets_low, bgrs["low_opp"], cams
             )
             rec_objs.append({
                 "object_id": f"tier_b_obs_{len(rec_objs):02d}",
@@ -307,34 +428,74 @@ def reconstruct_scene2_from_rgb(
                 "score": round(d["score"], 3),
             })
 
-    # 2. Multi-view FOV coverage: recover any Tier A object visible in SIDE that fell outside TOP's frustum!
+    # 2. Multi-view FOV coverage (Tier A AND Tier B!): recover any object visible in SIDE that fell outside TOP FOV!
+    # Use projective SIDE-mask overlap suppression so partially cropped TOP border objects NEVER duplicate!
     K_t, R_t, t_t = cams["top"]
-    for sd in dets_side:
+    K_s, R_s, t_s = cams["side"]
+    existing_side_proj: dict[int, np.ndarray] = {}
+    for r in rec_objs:
+        rc = r["cls_id"]
+        pm = project_obj_bbox_to_mask(r, K_s, R_s, t_s)
+        existing_side_proj[rc] = existing_side_proj.get(rc, np.zeros_like(pm)) | pm
+
+    for sd in sorted(dets_side, key=lambda x: -x["score"]):
         cid = sd["cls"]
-        if cid not in TIER_A_CATALOG or sd["score"] < 0.45:
+        if sd["score"] < 0.42:
             continue
-        cat = TIER_A_CATALOG[cid]
-        cx, cy, yaw = fit_tier_a_pose(sd["mask"], *cams["side"], known_h=cat["bbox_m"][2], z_base=0.0)
-        # Skip if already reconstructed near this XY from TOP
-        if any(math.hypot(cx - r["pos_xyz"][0], cy - r["pos_xyz"][1]) < 0.045 for r in rec_objs if r["cls_id"] == cid):
-            continue
-        # Verify it actually projects near/outside TOP edge so we never spawn false interior ghosts!
-        uv_chk, _ = project_batch(np.array([[cx, cy, 0.5 * cat["bbox_m"][2]]]), K_t, R_t, t_t)
-        u_chk, v_chk = float(uv_chk[0, 0]), float(uv_chk[0, 1])
-        outside_top = (u_chk < 20 or u_chk > 940 or v_chk < 20 or v_chk > 520)
-        if outside_top:
-            rec_objs.append({
-                "object_id": f"{cat['object_id']}_sideonly_{len(rec_objs):02d}",
-                "cls_id": cid,
-                "tier": "F_A_INTERACTION",
-                "shape": cat["shape"],
-                "bbox_m": list(cat["bbox_m"]),
-                "pos_xyz": [round(cx, 5), round(cy, 5), round(0.5 * cat["bbox_m"][2], 5)],
-                "yaw_rad": round(yaw, 4),
-                "rgba": list(cat["rgba"]),
-                "mass_kg": cat["mass_kg"],
-                "score": round(sd["score"], 3),
-            })
+        # Projective overlap guard: skip if >=22% of this SIDE mask is already explained by a reconstructed object!
+        cov_m = existing_side_proj.get(cid)
+        if cov_m is not None:
+            ov = float(np.logical_and(sd["mask"], cov_m).sum() / max(1, int(sd["mask"].sum())))
+            if ov >= 0.22:
+                continue
+
+        if cid in TIER_A_CATALOG:
+            cat = TIER_A_CATALOG[cid]
+            cx, cy, yaw = fit_tier_a_pose(sd["mask"], *cams["side"], known_h=cat["bbox_m"][2], z_base=0.0)
+            if any(math.hypot(cx - r["pos_xyz"][0], cy - r["pos_xyz"][1]) < 0.065 for r in rec_objs if r["cls_id"] == cid):
+                continue
+            uv_chk, _ = project_batch(np.array([[cx, cy, 0.5 * cat["bbox_m"][2]]]), K_t, R_t, t_t)
+            u_chk, v_chk = float(uv_chk[0, 0]), float(uv_chk[0, 1])
+            if u_chk < 20 or u_chk > 940 or v_chk < 20 or v_chk > 520:
+                new_o = {
+                    "object_id": f"{cat['object_id']}_sideonly_{len(rec_objs):02d}",
+                    "cls_id": cid,
+                    "tier": "F_A_INTERACTION",
+                    "shape": cat["shape"],
+                    "bbox_m": list(cat["bbox_m"]),
+                    "pos_xyz": [round(cx, 5), round(cy, 5), round(0.5 * cat["bbox_m"][2], 5)],
+                    "yaw_rad": round(yaw, 4),
+                    "rgba": list(cat["rgba"]),
+                    "mass_kg": cat["mass_kg"],
+                    "score": round(sd["score"], 3),
+                }
+                rec_objs.append(new_o)
+                existing_side_proj[cid] = existing_side_proj.get(cid, np.zeros((540, 960), dtype=bool)) | project_obj_bbox_to_mask(new_o, K_s, R_s, t_s)
+        elif cid == 4:
+            cx, cy, dx, dy, dz, yaw, shape, rgba = reconstruct_side_only_tier_b(
+                sd, bgrs["side"], dets_low, bgrs["low_opp"], cams
+            )
+            if any(math.hypot(cx - r["pos_xyz"][0], cy - r["pos_xyz"][1]) < 0.055 for r in rec_objs):
+                continue
+            uv_chk, _ = project_batch(np.array([[cx, cy, 0.5 * dz]]), K_t, R_t, t_t)
+            u_chk, v_chk = float(uv_chk[0, 0]), float(uv_chk[0, 1])
+            if u_chk < 28 or u_chk > 932 or v_chk < 28 or v_chk > 512:
+                new_o = {
+                    "object_id": f"tier_b_sideonly_{len(rec_objs):02d}",
+                    "cls_id": 4,
+                    "tier": "F_B_COLLISION_ONLY",
+                    "shape": shape,
+                    "bbox_m": [round(dx, 4), round(dy, 4), round(dz, 4)],
+                    "pos_xyz": [round(cx, 5), round(cy, 5), round(0.5 * dz, 5)],
+                    "yaw_rad": round(yaw, 4),
+                    "rgba": rgba,
+                    "mass_kg": 0.25,
+                    "m_xy_mm": 8.0,
+                    "m_zup_mm": 8.0,
+                    "score": round(sd["score"], 3),
+                }
+                rec_objs.append(new_o)
+                existing_side_proj[4] = existing_side_proj.get(4, np.zeros((540, 960), dtype=bool)) | project_obj_bbox_to_mask(new_o, K_s, R_s, t_s)
 
     wall_s = round(time.perf_counter() - t0, 3)
     return rec_objs, wall_s
