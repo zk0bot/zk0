@@ -3,7 +3,7 @@
   "mirror_id": "robokb-local-mirror-v1",
   "parity_label": "SO-101 only, TX-101 parity owed",
   "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
-  "n_lessons": 3,
+  "n_lessons": 4,
   "lessons": [
     {
       "lesson_id": "lesson_so101_multiview_3dba_and_contact_barrier@1.0.0",
@@ -64,6 +64,48 @@
         "evidence_class": "sim-validated + passive-zero-torque-dryrun (ep_000000 Drive audit PASS)"
       },
       "updated_utc": "2027-01-02T00:30:59Z"
+    },
+    {
+      "lesson_id": "lesson_sota_sub110ms_vision_mpc_shortlist@1.0.0",
+      "version": "1.0.0",
+      "entry_ref": "Entry 034 / 20270102-SUBAGENT-SOTA-110MS-AND-COLAB-PACK-AUDIT",
+      "parity_label": "SO-101 only, TX-101 parity owed",
+      "summary": "Vetted permissive-only (Apache-2.0/MIT/BSD-3, <6 GiB RTX 3090) sub-110ms visual servoing & predictive surprise-pivot MPC shortlist + explicit disqualified NC/AGPL/custom-gated trap list.",
+      "metrics": {
+        "foveated_sub55ms_vision_pose": [
+          "RF-DETR-Seg (N/S/M/L, Apache-2.0; avoid rfdetr[plus] PML-1.0 & RF-DETR Pose)",
+          "SAM 2.1 Hiera Tiny/Small (Apache-2.0, streaming SAM2VideoPredictor vos_optimized=True)",
+          "Point2Pose (ECCV 2026, BSD-3-Clause core; MUST swap SuperPoint NC -> ALIKED BSD-3 / DISK Apache-2.0)",
+          "TAPNext++ / BootsTAPIR (Apache-2.0, ~12-18ms in 560x560 crop)",
+          "DINOv2 ViT-S/14 + LightGlue (ALIKED/DISK, Apache-2.0/BSD-3)",
+          "M3T / ICG (MIT, <1-3ms CPU-only, 0 GiB VRAM CAD region tracking)",
+          "allenai/RoboTracker (Apache-2.0; reject RoboTracker-Warp/CoWTracker NC + 47 GiB)"
+        ],
+        "predictive_50ms_110ms_mpc_guards": [
+          "LeRobot RTC v0.7.x (Apache-2.0, add flush_and_hold(q_meas) abort hook)",
+          "VLASH (IROS 2026, Apache-2.0, delay-conditioned + linear-ramp boundary blend)",
+          "fm-geometry accel (AAAI 2027, Apache-2.0, <1ms CPU CUSUM on flow-matching Euler iterates)",
+          "FIPER (NeurIPS 2025, MIT, conformal tvt_cp_band chunk invalidation)",
+          "Present_Current addr 69 20Hz Feetech reflex + SafeContract reversal rate (AUROC 0.91)",
+          "coal (ex-hpp-fcl) + MoveIt Servo exp velocity scaling (BSD-3-Clause, 0.8-2.5us/pair)"
+        ],
+        "disqualified_do_not_vendor": [
+          "FoundationPose (NVIDIA NC)",
+          "CoTracker3 / LiteTracker (CC-BY-NC)",
+          "RoboTracker-Warp (CC-BY-NC + 47 GiB)",
+          "SAM 3 / DINOv3 (custom gated Meta licenses)",
+          "ultralytics (AGPL-3.0)",
+          "SuperPoint weights (NC)",
+          "OpenGalaxea G0.5 (NC)",
+          "nvblox_torch (NC)"
+        ]
+      },
+      "provenance": {
+        "source_doc": "board/attachments/20270102-SUBAGENT-SOTA-110MS-AND-COLAB-PACK-AUDIT.md",
+        "source_sha256": "7e5b01c9d0674741db0aa8a8ac3d4c318aab1ea662b799efabb7ddbd4a91a9fa",
+        "evidence_class": "vetted-sota-shortlist-local-mirror-only"
+      },
+      "updated_utc": "2027-01-02T00:56:52Z"
     }
   ]
 }

@@ -504,7 +504,7 @@ def plan_and_verify_d0_waypoints_mujoco(
         "max_hover_tilt_deg": round(max_hover_tilt, 2),
         "max_arm_ceiling_z_mm": round(max_arm_z_mm, 1),
         "n_waypoints_total": len(wp_reports),
-        "proof_image": str(proof_p),
+        "proof_image": proof_p.relative_to(ROOT).as_posix() if proof_p.is_relative_to(ROOT) else proof_p.name,
         "waypoints": wp_reports,
     }
 
@@ -587,7 +587,7 @@ def check_visual_bench_clearance(frames: dict[str, np.ndarray], out_proof: Path)
         "pass": all_clear,
         "reasons": reasons,
         "cameras": cam_checks,
-        "proof_image": str(out_proof),
+        "proof_image": out_proof.relative_to(ROOT).as_posix() if out_proof.is_relative_to(ROOT) else out_proof.name,
     }
 
 
@@ -998,6 +998,10 @@ def smooth_move(target_ticks, tag, check_guards=True, is_tare=False, speed_deg_s
             tare_currents.append(abs(st["current_ma"][5]))
         if check_guards:
             check_guard(st, cmd, tag, slip_px=0.0, is_tare=is_tare)
+        else:
+            # Catastrophic hardware-protection floor even during fold-up-before-pan teardown!
+            if min(st["voltage_v"]) < 4.4 or max(st["temperature_c"]) > 55.0 or max(abs(c) for c in st["current_ma"]) > 450.0:
+                raise RuntimeError(f"CATASTROPHIC_TEARDOWN_TRIP_at_{tag}")
 
 try:
     st_init = read_all()
@@ -1027,7 +1031,7 @@ try:
         tag = wp["name"]
         tgt_ticks = list(wp["ticks"])
         is_tare = (wp["kind"] == "air_tare")
-        spd = 120.0 if is_tare else MAX_SPEED_DEG_S  # ~0.35s empty-air gripper tare (body joints unchanged!)
+        spd = 25.0 if is_tare else MAX_SPEED_DEG_S  # strictly <= 25 deg/s across ALL 6 joints including air tare!
         smooth_move(tgt_ticks, tag, check_guards=True, is_tare=is_tare, speed_deg_s=spd)
         # Brief settle (0.25s) logging at 20 Hz
         for _ in range(5):

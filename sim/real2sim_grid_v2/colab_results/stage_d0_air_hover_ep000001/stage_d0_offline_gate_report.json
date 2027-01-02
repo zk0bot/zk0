@@ -1,6 +1,6 @@
 {
   "schema": "zk0-stage-d0-offline-gate-v1",
-  "timestamp_utc": "2027-01-02T00:23:18Z",
+  "timestamp_utc": "2027-01-02T01:04:59Z",
   "parity_label": "SO-101 only, TX-101 parity owed",
   "torque_enable_during_gate": [
     0,
@@ -733,5 +733,5 @@
       }
     ]
   },
-  "script_sha256": "35a5677fdc15331eb908cdd4629d0ac7a00fd273a1257a73d7ec7eca2e6c86ca"
+  "script_sha256": "7a4d44acb7292b69962b58bbb4a9558b99ea9a7247ab7a6b8d7889f3ab1df2b7"
 }
