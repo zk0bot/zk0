@@ -1,0 +1,510 @@
+{
+  "schema": "zk0-entry043-right-all-laying-pieces-v1",
+  "entry_id": "043",
+  "charter_stage": "Stage 2 \u2014 Right All Laying Pieces Straight Up",
+  "timestamp_utc": "2027-01-02T07:06:28Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier",
+  "script_relpath": "sim/real2sim_grid_v2/scripts/run_entry043_right_all_laying_pieces_upright.py",
+  "script_sha256": "a9c8d038b2dd6c9714eaa64e0314f91a1c9378e34df3b0a6bda0a356860e9d43",
+  "seed": 20270143,
+  "real_frames_in_train": 0,
+  "standing_fences": {
+    "pure_cpu_only": true,
+    "gpu_used": false,
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "hardware_grounded": true,
+    "mjEQ_WELD": 0,
+    "real_frames_in_train": 0,
+    "offline_unshare_rn": true,
+    "zero_teleports": true,
+    "zero_markers": true,
+    "addr69_ma_source": "sim-proxied (no live Stage D-1 hardware telemetry)"
+  },
+  "thermal_cool_bench": {
+    "pre": {
+      "gpu_temp_c": 24.88,
+      "power_w": 24.45,
+      "mem_mib": 1068.0,
+      "gpu_util_pct": 0.0
+    },
+    "post": {
+      "gpu_temp_c": 24.88,
+      "power_w": 24.39,
+      "mem_mib": 1068.0,
+      "gpu_util_pct": 0.0
+    },
+    "max_temp_c": 24.88,
+    "ceiling_c": 35.0,
+    "pass": true
+  },
+  "summary": {
+    "all_gates_pass": true,
+    "initial_fallen_count": 12,
+    "initial_upright_count": 20,
+    "final_upright_le_3deg_count": 32,
+    "total_pieces": 32,
+    "pieces_lost_on_floor": 0,
+    "unplanned_neighbor_knockdowns": 0,
+    "max_tilt_all_32_deg": 0.03,
+    "max_live_penetration_mm": 0.0389,
+    "arm_neighbor_contact_steps": 3192,
+    "surprise_pivot_retries": 3,
+    "trajectory_keyframes": 2844,
+    "total_sim_steps": 71099,
+    "total_wall_s": 584.73
+  },
+  "anomalies": {
+    "floor_losses": [],
+    "tilted_over_bar": [],
+    "knocked_initial_uprights": []
+  },
+  "stage3_handoff_artifacts": {
+    "settled_state_json": "entry043_all_upright_state.json",
+    "settled_state_sha256": "288ec91eafe34829cb2d258fb956c853551cdb0b328da3d3f930056ba25c3025",
+    "settled_xml": "entry043_all_upright_scene.xml",
+    "settled_xml_sha256": "e8fa4a0b6e8cc069001259fe81a87a4ed5f2ff1ff793601b1ecff01861919c37",
+    "trajectory_npz": "entry043_trajectory_keyframes.npz",
+    "trajectory_npz_sha256": "550fe4ef7b355d80d41fedc51c887ea431d5260d86eb14dc97c46e7da1304d41",
+    "ooda_trace_jsonl": "ooda_trace.jsonl",
+    "ooda_trace_sha256": "6a0f5a14d4d8808a8e9bab76d8a06bc82a7ae2988cfda285a2eed367b9a26de3"
+  },
+  "piece_logs": [
+    {
+      "seq": 1,
+      "piece_id": "b_pawn_02",
+      "piece_type": "pawn",
+      "color": "black",
+      "tilt_before_deg": 97.17,
+      "tilt_after_deg": 0.0,
+      "final_square": "H5",
+      "final_pos_m": [
+        0.014939,
+        -0.104977,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 5.07,
+        "ang_y_deg": 1.81,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "pickup_clearance_mm": 14.24,
+        "g_frac_used": 0.34
+      },
+      "park_result": {
+        "dest_sq": "H5",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 0.389,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.044
+      },
+      "wall_s": 14.29
+    },
+    {
+      "seq": 2,
+      "piece_id": "w_queen_18",
+      "piece_type": "queen",
+      "color": "white",
+      "tilt_before_deg": 92.37,
+      "tilt_after_deg": 0.0,
+      "final_square": "G4",
+      "final_pos_m": [
+        -0.015343,
+        -0.076353,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 5.11,
+        "ang_y_deg": 1.83,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "pickup_clearance_mm": 24.85,
+        "g_frac_used": 0.46
+      },
+      "park_result": {
+        "dest_sq": "G4",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 1.142,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.045
+      },
+      "wall_s": 20.16
+    },
+    {
+      "seq": 3,
+      "piece_id": "w_king_17",
+      "piece_type": "king",
+      "color": "white",
+      "tilt_before_deg": 92.77,
+      "tilt_after_deg": 0.02,
+      "final_square": "H6",
+      "final_pos_m": [
+        0.042233,
+        -0.100621,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 5.53,
+        "ang_y_deg": 1.97,
+        "final_tilt_deg": 0.02,
+        "unplanned_contacts": 0,
+        "pickup_clearance_mm": 2.89,
+        "g_frac_used": 0.28
+      },
+      "park_result": {
+        "dest_sq": "H6",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 5.557,
+        "final_tilt_deg": 0.02,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.013
+      },
+      "wall_s": 19.16
+    },
+    {
+      "seq": 4,
+      "piece_id": "w_pawn_28",
+      "piece_type": "pawn",
+      "color": "white",
+      "tilt_before_deg": 97.17,
+      "tilt_after_deg": 0.0,
+      "final_square": "G5",
+      "final_pos_m": [
+        0.015545,
+        -0.07674,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 5.07,
+        "ang_y_deg": 1.81,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 51,
+        "pickup_clearance_mm": 2.6,
+        "g_frac_used": 0.28
+      },
+      "park_result": {
+        "dest_sq": "G5",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 1.57,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.095
+      },
+      "wall_s": 20.08
+    },
+    {
+      "seq": 5,
+      "piece_id": "w_pawn_29",
+      "piece_type": "pawn",
+      "color": "white",
+      "tilt_before_deg": 97.2,
+      "tilt_after_deg": 0.0,
+      "final_square": "E4",
+      "final_pos_m": [
+        -0.011273,
+        -0.011257,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 5.11,
+        "ang_y_deg": 1.82,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 508,
+        "pickup_clearance_mm": 4.18,
+        "g_frac_used": 0.28
+      },
+      "park_result": {
+        "dest_sq": "E4",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 5.353,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.416
+      },
+      "wall_s": 24.06
+    },
+    {
+      "seq": 6,
+      "piece_id": "w_bishop_27",
+      "piece_type": "bishop",
+      "color": "white",
+      "tilt_before_deg": 81.87,
+      "tilt_after_deg": 0.0,
+      "final_square": "F5",
+      "final_pos_m": [
+        0.020247,
+        -0.040925,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 5.34,
+        "ang_y_deg": 1.9,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 561,
+        "pickup_clearance_mm": 6.3,
+        "g_frac_used": 0.28
+      },
+      "park_result": {
+        "dest_sq": "F5",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 6.698,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.008
+      },
+      "wall_s": 13.32
+    },
+    {
+      "seq": 7,
+      "piece_id": "w_bishop_23",
+      "piece_type": "bishop",
+      "color": "white",
+      "tilt_before_deg": 96.09,
+      "tilt_after_deg": 0.0,
+      "final_square": "F3",
+      "final_pos_m": [
+        -0.048592,
+        -0.04301,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 5.3,
+        "ang_y_deg": 1.89,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "pickup_clearance_mm": 2.21,
+        "g_frac_used": 0.24
+      },
+      "park_result": {
+        "dest_sq": "F3",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 4.053,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.09
+      },
+      "wall_s": 14.38
+    },
+    {
+      "seq": 8,
+      "piece_id": "w_pawn_24",
+      "piece_type": "pawn",
+      "color": "white",
+      "tilt_before_deg": 0.05,
+      "tilt_after_deg": 0.0,
+      "final_square": "F4",
+      "final_pos_m": [
+        -0.016012,
+        -0.041593,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 4.77,
+        "ang_y_deg": 1.71,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "pickup_clearance_mm": 24.85,
+        "g_frac_used": 0.46
+      },
+      "park_result": {
+        "dest_sq": "F4",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 3.685,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.005
+      },
+      "wall_s": 17.96
+    },
+    {
+      "seq": 9,
+      "piece_id": "w_pawn_21",
+      "piece_type": "pawn",
+      "color": "white",
+      "tilt_before_deg": 97.24,
+      "tilt_after_deg": 0.0,
+      "final_square": "G2",
+      "final_pos_m": [
+        -0.077382,
+        -0.074401,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 5.01,
+        "ang_y_deg": 1.79,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "pickup_clearance_mm": 1.8,
+        "g_frac_used": 0.52
+      },
+      "park_result": {
+        "dest_sq": "G2",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 2.295,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.005
+      },
+      "wall_s": 13.95
+    },
+    {
+      "seq": 10,
+      "piece_id": "b_pawn_01",
+      "piece_type": "pawn",
+      "color": "black",
+      "tilt_before_deg": 97.17,
+      "tilt_after_deg": 0.0,
+      "final_square": "H3",
+      "final_pos_m": [
+        -0.040286,
+        -0.104802,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 4.76,
+        "ang_y_deg": 1.7,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "pickup_clearance_mm": 15.83,
+        "g_frac_used": 0.42
+      },
+      "park_result": {
+        "dest_sq": "H3",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 4.895,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.005
+      },
+      "wall_s": 14.79
+    },
+    {
+      "seq": 11,
+      "piece_id": "w_knight_20",
+      "piece_type": "knight",
+      "color": "white",
+      "tilt_before_deg": 95.75,
+      "tilt_after_deg": 0.0,
+      "final_square": "D2",
+      "final_pos_m": [
+        -0.079842,
+        0.02219,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 5.27,
+        "ang_y_deg": 1.88,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "pickup_clearance_mm": 19.94,
+        "g_frac_used": 0.42
+      },
+      "park_result": {
+        "dest_sq": "D2",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 8.489,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.003
+      },
+      "wall_s": 10.09
+    },
+    {
+      "seq": 12,
+      "piece_id": "w_pawn_30",
+      "piece_type": "pawn",
+      "color": "white",
+      "tilt_before_deg": 97.17,
+      "tilt_after_deg": 0.0,
+      "final_square": "F6",
+      "final_pos_m": [
+        0.046932,
+        -0.039322,
+        -3.4e-05
+      ],
+      "righting_result": {
+        "success": true,
+        "held_ok": true,
+        "sim_proxied_addr69_ma": 195.0,
+        "ik_err_mm": 4.98,
+        "ang_y_deg": 1.78,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "pickup_clearance_mm": 10.38,
+        "g_frac_used": 0.52
+      },
+      "park_result": {
+        "dest_sq": "F6",
+        "held": true,
+        "dropped": false,
+        "pos_err_mm": 6.094,
+        "final_tilt_deg": 0.0,
+        "unplanned_contacts": 0,
+        "max_neighbor_disp_mm": 0.0
+      },
+      "wall_s": 13.95
+    }
+  ],
+  "privacy_scan": {
+    "files_scanned": [
+      "run_entry043_right_all_laying_pieces_upright.py",
+      "entry043_right_all_laying_report.json",
+      "ooda_trace.jsonl"
+    ],
+    "leak_count": 0,
+    "pass": true
+  }
+}

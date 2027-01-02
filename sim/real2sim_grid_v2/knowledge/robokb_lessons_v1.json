@@ -3,7 +3,7 @@
   "mirror_id": "robokb-local-mirror-v1",
   "parity_label": "SO-101 only, TX-101 parity owed",
   "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
-  "n_lessons": 8,
+  "n_lessons": 9,
   "lessons": [
     {
       "lesson_id": "lesson_so101_multiview_3dba_and_contact_barrier@1.0.0",
@@ -118,7 +118,11 @@
         "2. 3D Z-buffer visibility gating (vis^2, abstain vis<0.40) + profile weighting (SIDE/LOW_OPP > TOP) prevents occluded foreground pieces from corrupting back-row classifications or pulling pieces into neighbors.",
         "3. Never let candidate pose moves trigger global depenetration blasts; gate every candidate move inline with exact live MuJoCo mj_forward clearance (<=0.35mm), and gate class swaps on fallen pieces to pose-coupled refits (unpose-coupled fallen swaps spike RUNOUT to 2.163mm).",
         "4. On static multi-cam rigs where XY refinement trades TOP (-0.007) vs LOW_OPP (+0.007) 1-for-1, stop chasing piece XY against extrinsic parallax; prefer orientation-only dense DINOv2+felt refinement (1.3s, LOW_OPP 0.6330, mean3 0.6567) until multi-view camera extrinsics/intrinsics are jointly refined on ChArUco/arm-sweep frames."
-      ]
+      ],
+      "version": "1.0.0",
+      "entry_ref": "Entry 04x",
+      "metrics": {},
+      "updated_utc": "2027-01-02T07:07:23Z"
     },
     {
       "lesson_id": "lesson_e2e_chess_ooda_dual_endpoint_clearance_and_surprise_pivot@1.0.0",
@@ -219,7 +223,29 @@
         "real_frames_in_train": 0,
         "gpu_peak_c": 45.88
       }
+    },
+    {
+      "lesson_id": "lesson_inhand_righting_topleft_desk_and_high_air_wrist_flip@1.0.0",
+      "version": "1.0.0",
+      "entry_ref": "Entry 043 (Stage 2 of Charter 20270102-0505)",
+      "parity_label": "SO-101 only, TX-101 parity owed",
+      "summary": "Zero-weld (mjEQ_WELD=0) in-hand 90-degree stand-up of laying chess pieces requires 5 kinematic primitives: (1) use exact STL mesh heights (pawn 32mm..king 64mm) and 3D centerline Z (pos + long_ax * g_frac * h) for lying_across_body pinch; (2) route righting to a wide-open desk righting table on the outer horizontal-wrist band (r=336-344mm, xy=(-0.292,+0.186), 190mm clear of all 32 pieces, where q3<0 outward wrist needs q4=-1.57*y_sign and hits 0.00mm/0.0deg for both y_sign=+1/-1 across all piece heights pawn->king); (3) insert a high-altitude wrist-flip waypoint (q_flip_hi at z~200mm) before descending so rotating q3 from +1.05 to -1.55 never scrapes the desk; (4) evaluate true 3D mj_geomDistance across all remaining fallen pieces to peel tight fallen clusters outside-in; (5) park upright pieces back onto verified reachable B2..H7 squares before righting the next piece.",
+      "metrics": {
+        "fallen_righted": "12/12",
+        "final_upright_le_3deg": "32/32",
+        "max_tilt_all_32_deg": 0.03,
+        "pieces_lost_on_floor": 0,
+        "unplanned_neighbor_knockdowns": 0,
+        "max_live_penetration_mm": 0.0389,
+        "trajectory_keyframes": 2844,
+        "gpu_temp_c": 24.9
+      },
+      "provenance": {
+        "script": "sim/real2sim_grid_v2/scripts/run_entry043_right_all_laying_pieces_upright.py",
+        "script_sha256": "a9c8d038b2dd6c9714eaa64e0314f91a1c9378e34df3b0a6bda0a356860e9d43",
+        "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier"
+      },
+      "updated_utc": "2027-01-02T07:07:23Z"
     }
-  ],
-  "updated_utc": "2027-01-02T05:20:00Z"
+  ]
 }
