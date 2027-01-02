@@ -1,0 +1,75 @@
+{
+  "schema": "zk0-entry038-stage-d0-multiheight-calib-v1",
+  "entry_id": "038",
+  "timestamp_utc": "2027-01-02T02:44:03Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "offline-verified pure-CPU (bench-reported, self) \u2014 Builder != Verifier",
+  "cool_bench_compliance": {
+    "gpu_used": false,
+    "local_training": false,
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mjEQ_WELD": 0,
+    "network_isolation": "unshare -rn"
+  },
+  "script_sha256": "5e744d8632ce79249142828bc1b8a856aafb188e8fd636e0a67fed64e016aa69",
+  "synthetic_5wp_stage_d0_self_test": {
+    "self_test_pass": true,
+    "camera_tested": "side",
+    "stage_d0_visible_fk_keypoints_per_cam": {
+      "top": 19,
+      "side": 16,
+      "low_opp": 0
+    },
+    "low_opp_finding": "Stage D-0 W1..W5 hover (z=171-181mm) sits above LOW_OPP's low-oblique vertical FOV (0/36 keypoints in-frame); breaking LOW_OPP's parallax ceiling requires a handheld zero-torque ChArUco board sweep at z=0..120mm (fail-closed 0-arm leverage guard verified!).",
+    "zero_arm_leverage_fail_closed_verified": true,
+    "n_board_train_heldout": [
+      36,
+      13
+    ],
+    "n_arm_train_heldout": [
+      14,
+      2
+    ],
+    "injected_perturbation": {
+      "tvec_err_mm": 14.8,
+      "rot_deg": [
+        1.1,
+        -0.9,
+        0.7
+      ],
+      "focal_err_pct": -4.0,
+      "dk1": 0.06
+    },
+    "pre_board_heldout_rmse_px": 26.826,
+    "post_board_heldout_rmse_px": 0.63,
+    "pre_arm_w5_heldout_rmse_px": 20.452,
+    "post_arm_w5_heldout_rmse_px": 0.316,
+    "recovered_tvec_err_mm": 0.248,
+    "recovered_focal_err_pct": 0.158,
+    "recovered_k1_err": 0.00135,
+    "wall_s": 0.101
+  },
+  "episode_audit": {
+    "n_rows_total": 50,
+    "n_distinct_stationary_poses": 1,
+    "keyframe_indices": [
+      0
+    ],
+    "camera_mean_L": {
+      "top": 38.2,
+      "side": 60.7,
+      "low_opp": 93.0
+    },
+    "all_cameras_lit_ge25": true,
+    "episode_name": "ep_000000",
+    "multi_height_ready_for_v9_fit": false,
+    "fail_closed_reason": "Need >=3 distinct stationary poses & all cams mean_L>=25 (got poses=1, luma={'top': 38.2, 'side': 60.7, 'low_opp': 93.0}); kept calib_v8 unchanged."
+  }
+}

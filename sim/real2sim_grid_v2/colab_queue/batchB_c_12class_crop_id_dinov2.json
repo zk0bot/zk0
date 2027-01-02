@@ -4,6 +4,7 @@
   "cell_id": "C_12CLASS_CROP_ID_DINOV2",
   "batch": "Batch_B",
   "priority": 1,
+  "worker_script": "scripts/train_12class_crop_id_dinov2.py",
   "license_spdx": "Apache-2.0",
   "license_guard": "facebook/dinov2-small (Apache-2.0) + temperature-calibrated linear/LoRA 12-class head; strictly 0 real bench frames in training.",
   "real_frames_in_train": 0,
