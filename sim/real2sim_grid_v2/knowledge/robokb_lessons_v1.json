@@ -106,6 +106,20 @@
         "evidence_class": "vetted-sota-shortlist-local-mirror-only"
       },
       "updated_utc": "2027-01-02T00:56:52Z"
+    },
+    {
+      "lesson_id": "lesson_metric_crop_vis_gate_and_parallax_ceiling@1.0.0",
+      "created_utc": "2027-01-02T01:54:28Z",
+      "provenance": "Entries 034-037 (zk0bot/zk0@agy/so101-r2s-grid, unshare -rn, 0 real training frames)",
+      "parity_label": "SO-101 only, TX-101 parity owed",
+      "summary": "Four verified real2sim perception rules for multi-cam cluttered manipulation benches",
+      "rules": [
+        "1. Fixed metric crop window (0.092m at 3D depth) beats tight bbox cropping for 12-class piece ID because tight crops erase physical height (35mm Pawn vs 65mm King); lifted DINOv2-Small zero-shot color 30/32->32/32, raw type 5/32->15/32, synth F1 0.8465->0.8824 at 9.20 ms batch-32.",
+        "2. 3D Z-buffer visibility gating (vis^2, abstain vis<0.40) + profile weighting (SIDE/LOW_OPP > TOP) prevents occluded foreground pieces from corrupting back-row classifications or pulling pieces into neighbors.",
+        "3. Never let candidate pose moves trigger global depenetration blasts; gate every candidate move inline with exact live MuJoCo mj_forward clearance (<=0.35mm), and gate class swaps on fallen pieces to pose-coupled refits (unpose-coupled fallen swaps spike RUNOUT to 2.163mm).",
+        "4. On static multi-cam rigs where XY refinement trades TOP (-0.007) vs LOW_OPP (+0.007) 1-for-1, stop chasing piece XY against extrinsic parallax; prefer orientation-only dense DINOv2+felt refinement (1.3s, LOW_OPP 0.6330, mean3 0.6567) until multi-view camera extrinsics/intrinsics are jointly refined on ChArUco/arm-sweep frames."
+      ]
     }
-  ]
+  ],
+  "updated_utc": "2027-01-02T01:54:28Z"
 }
