@@ -3,7 +3,7 @@
   "mirror_id": "robokb-local-mirror-v1",
   "parity_label": "SO-101 only, TX-101 parity owed",
   "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
-  "n_lessons": 5,
+  "n_lessons": 6,
   "lessons": [
     {
       "lesson_id": "lesson_so101_multiview_3dba_and_contact_barrier@1.0.0",
@@ -119,7 +119,40 @@
         "3. Never let candidate pose moves trigger global depenetration blasts; gate every candidate move inline with exact live MuJoCo mj_forward clearance (<=0.35mm), and gate class swaps on fallen pieces to pose-coupled refits (unpose-coupled fallen swaps spike RUNOUT to 2.163mm).",
         "4. On static multi-cam rigs where XY refinement trades TOP (-0.007) vs LOW_OPP (+0.007) 1-for-1, stop chasing piece XY against extrinsic parallax; prefer orientation-only dense DINOv2+felt refinement (1.3s, LOW_OPP 0.6330, mean3 0.6567) until multi-view camera extrinsics/intrinsics are jointly refined on ChArUco/arm-sweep frames."
       ]
+    },
+    {
+      "lesson_id": "lesson_e2e_chess_ooda_dual_endpoint_clearance_and_surprise_pivot@1.0.0",
+      "version": "1.0.0",
+      "entry_ref": "Entry 040",
+      "created_utc": "2027-01-02T03:55:10Z",
+      "updated_utc": "2027-01-02T03:55:10Z",
+      "parity_label": "SO-101 only, TX-101 parity owed",
+      "provenance": {
+        "source_script": "sim/real2sim_grid_v2/scripts/run_entry040_chess_ooda_e2e_loop.py",
+        "script_sha256": "2975da89927949ccf012977bd946647f9eac7977f4778a1c42cdbbad02776551",
+        "report_path": "sim/real2sim_grid_v2/colab_results/entry040_chess_ooda_e2e_loop/entry040_chess_ooda_e2e_report.json",
+        "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier",
+        "real_frames_in_train": 0
+      },
+      "summary": "Dual-endpoint (Pick+Place) 3D clearance planning + STS3215 addr 69 Present_Current Optimus/Boyd surprise-pivot recovery for zero-weld physical chess OODA",
+      "rules": [
+        "1. Always optimize jaw yaw over BOTH the pick corridor (src) AND the destination/release corridor (dst) using live 3D mj_geomDistance (+level-jaw tip_dz<=5.5mm and hover/unpark midpoints). Single-endpoint pick clearance can leave 0.03mm destination collision against pieces flanking dst (Move 8 E2->E4 vs b_pawn_3 on E5), whereas dual-endpoint planning finds >=6.2mm dual-clear yaws with 0 unplanned contacts and 0.0mm max neighbor displacement across 10 moves.",
+        "2. Gate every grasp and lift with STS3215 Present_Current (register addr 69, mA) plus jaw-width bounds (GRIP_MIN_HELD_RAD < c_grip < GRIP_MAX_HELD_RAD): free-close air pinch / in-flight slip drops below 75 mA (58.0 mA / 57.5 mA) while confirmed wood grasp holds 95-175 mA (<200 mA cap).",
+        "3. On any addr 69 miss or lift slip, trigger an immediate Optimus/Boyd surprise-pivot: abort transit, safe vertical retract to park, run a fresh Observe + EvGate (<=1.5 nats, 0 hallucinations) pass on the actual settled 3D pose, replan dual-endpoint grasp, and execute a verified retry (2/2 recoveries in Entry 040 with 0 unplanned contacts).",
+        "4. Prefer inner stable off-board temporary slots (OFF_13 before outer apron OFF_16) for tall blocker relocations (64 mm King) and assert post-move board state against the Stage 2 ORIENT pre-move FEN transition so captures, fault retries, and blocker restorations all conserve exact 64-square chess legality."
+      ],
+      "metrics": {
+        "legal_moves_passed": "10/10",
+        "opponent_moves_oriented": "9/9",
+        "faults_recovered": "2/2",
+        "unplanned_neighbor_contacts": 0,
+        "max_neighbor_disp_mm": 0.0,
+        "max_live_penetration_mm": 0.0389,
+        "mjEQ_WELD": 0,
+        "real_frames_in_train": 0,
+        "gpu_temp_c": "25.0->24.78 (0% util pure CPU)"
+      }
     }
   ],
-  "updated_utc": "2027-01-02T01:54:28Z"
+  "updated_utc": "2027-01-02T03:55:10Z"
 }

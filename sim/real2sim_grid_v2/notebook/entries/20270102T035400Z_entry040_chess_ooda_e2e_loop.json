@@ -1,0 +1,50 @@
+{
+  "entry_id": "entry_040",
+  "timestamp_utc": "2027-01-02T03:55:10Z",
+  "title": "End-to-End Physical Chess OODA Loop Orchestrator (10-Move Zero-Weld Pure-CPU Rehearsal + 2/2 Surprise-Pivot Fault Recoveries)",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier",
+  "real_frames_in_train": 0,
+  "standing_fences": {
+    "pure_cpu_only": true,
+    "gpu_temp_c": "25.0 -> 24.78 C (0.0% GPU util, <= 35 C ceiling)",
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "grounded": true,
+    "mjEQ_WELD": 0,
+    "unshare_rn": true,
+    "leaks": 0
+  },
+  "artifacts": {
+    "script": "sim/real2sim_grid_v2/scripts/run_entry040_chess_ooda_e2e_loop.py",
+    "script_sha256": "2975da89927949ccf012977bd946647f9eac7977f4778a1c42cdbbad02776551",
+    "report": "sim/real2sim_grid_v2/colab_results/entry040_chess_ooda_e2e_loop/entry040_chess_ooda_e2e_report.json",
+    "report_sha256": "20cb940ea3730a0d88fb9baf58a1753adc228a2c47ec5d4dae8f054490a8fe09",
+    "trace": "sim/real2sim_grid_v2/colab_results/entry040_chess_ooda_e2e_loop/ooda_trace.jsonl",
+    "trace_sha256": "a93ad8c503e0056dae2d150b59e2aaa3962fbe590d24b6c432a90fbbd8ce79ea"
+  },
+  "results": {
+    "legal_moves_passed": "10/10",
+    "opponent_moves_oriented": "9/9",
+    "captures_cleared_zero_weld": 3,
+    "faults_injected_and_recovered": "2/2 (Move 3 SURPRISE_GRASP_MISS 58.0mA->144.4mA; Move 7 SURPRISE_IN_FLIGHT_SLIP 57.5mA->144.4mA)",
+    "unplanned_neighbor_contacts": 0,
+    "max_neighbor_disp_mm": 0.0,
+    "max_live_penetration_mm": 0.0389,
+    "fail_closed_negative_tests": "3/3 PASS (+6.5px bump blocked L2_STALE_BLOCK, illegal rook teleport blocked, partial-set EvGate 0 hallucinations)",
+    "flight_recorder_trace_events": 52,
+    "wall_s": 156.92,
+    "final_fen": "6k1/1p2rp2/5q2/2P1p1N1/2BnQ3/3P4/5P2/4R1K1 b - - 0 10"
+  },
+  "robokb_lesson_logged": "lesson_e2e_chess_ooda_dual_endpoint_clearance_and_surprise_pivot@1.0.0",
+  "verifier_notes_closed": [
+    "Removed unused E37 import in scripts/eval_colab_t4_drop_coolbench.py",
+    "Emitted explicit real_frames_in_train=0 in Entry 040 report/trace and eval_colab_t4_drop_coolbench.py (dry-run + full report)"
+  ]
+}

@@ -93,7 +93,6 @@ def eval_single_checkpoint_burst(job_id: str, best_pt: Path, imgsz: int) -> dict
     import evaluate_grid_v33_s8 as E33
     import libreyolo26_s3 as LY3
     import run_entry034_full32_evgate_stl_twin as E34
-    import run_entry037_dinov2_6dof_pose_refine as E37
 
     t0 = time.perf_counter()
     calib = json.loads(E34.CALIB_V8_01.read_text(encoding="utf-8"))
@@ -173,6 +172,7 @@ def main() -> int:
         print(json.dumps({
             "ok": len(missing) == 0,
             "mode": "dry_run" if args.dry_run else "no_checkpoints_staged",
+            "real_frames_in_train": 0,
             "thermal_pre": th0,
             "found": sorted(found.keys()),
             "missing": missing,
@@ -198,6 +198,7 @@ def main() -> int:
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "parity_label": "SO-101 only, TX-101 parity owed",
         "evidence_class": "zero-shot eval (bench-reported, self) — Builder != Verifier",
+        "real_frames_in_train": 0,
         "baseline_entry037_mean3_twin_iou": 0.6567,
         "results": results,
         "missing": missing,
