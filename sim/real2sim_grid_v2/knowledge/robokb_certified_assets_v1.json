@@ -1,0 +1,48 @@
+{
+  "schema": "zk0-robokb-certified-assets-sor-v1",
+  "mirror_id": "robokb-local-mirror-v1",
+  "updated_utc": "2027-01-02T06:25:35Z",
+  "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
+  "n_certified_assets": 2,
+  "excluded_non_sealed_assets": [
+    "V5.6 v1.1 (NOT A SEAL)",
+    "P4 V-047 (RECORD_ONLY)",
+    "ep_000000 (dry-run)",
+    "STEP-SCALE-5K s1 (unsealed)",
+    "3t-ooda-assets (unsealed)"
+  ],
+  "assets": [
+    {
+      "entry_id": "robokb_leg3_zk0_dataset_v5_3_leg2_seal_v045",
+      "asset_id": "zk0_dataset_v5_3_leg2_seal_v045",
+      "seal_id": "V-045",
+      "seal_date": "2026-12-30",
+      "seal_status": "SEALED",
+      "repo": "zk0bot/v5-freeze-v2-sealed-20261222",
+      "revision": "3d0836210a6ec3e4d5a22c870aa71194fa201a57",
+      "path": "v5_3_leg2_seal_20261230/",
+      "manifest_file": "v5_3_leg2_seal_20261230/V5_3_LEG2_SEAL_SUMMARY.json",
+      "manifest_sha256": "8883f5d94ffd73e40db4ab6307f82f5f3c085df625bc086bb8523b143c133489",
+      "license": "cc-by-4.0 (confirmed on HF repo card metadata; internal/restricted custody note: public HF RoboKB publication remains separately gated)",
+      "provenance": "1,014/1,030 admitted, 16 excluded no waiver; Leg 2 seal FINAL (Desk FINAL per 20261230-0612; Muse independent read-back 2026-12-30, 10/10 SHA-256 bit-exact)",
+      "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
+      "updated_utc": "2027-01-02T06:25:35Z"
+    },
+    {
+      "entry_id": "robokb_leg3_zk0_dataset_v5_4_native_vga_v048",
+      "asset_id": "zk0_dataset_v5_4_native_vga_v048",
+      "seal_id": "V-048",
+      "seal_date": "2026-12-30",
+      "seal_status": "SEALED",
+      "repo": "zk0bot/v5-freeze-v2-sealed-20261222",
+      "revision": "9ea94c7973ccc859e41aeb64e4335a14fa9274df",
+      "path": "v5_4_sealed_20261227/",
+      "manifest_file": "v5_4_sealed_20261227/V5_4_UNIFIED_SEAL_MANIFEST_20261227.json",
+      "manifest_sha256": "aeafb9021ccee04f2b719780386b2c1fbe06f5de148b7df19aeeea2419140cec",
+      "license": "cc-by-4.0 (confirmed on HF repo card metadata; .mp4 media payloads remain local-only custody; public HF RoboKB publication remains separately gated)",
+      "provenance": "1,550/1,550 segs (1,396 train + 154 Holdout-22 v2, 100% native >=640x480); manifests on HF, .mp4 payloads local-only custody; DGX read-back 2026-12-27 (report 20261227-1643) + Panel #189 Seat 3 media re-verification 2026-12-30",
+      "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
+      "updated_utc": "2027-01-02T06:25:35Z"
+    }
+  ]
+}
