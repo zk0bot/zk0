@@ -1,0 +1,737 @@
+{
+  "schema": "zk0-stage-d0-offline-gate-v1",
+  "timestamp_utc": "2027-01-02T00:23:18Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "torque_enable_during_gate": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "pass": true,
+  "guard_limits": {
+    "max_torque_limit_raw": 350,
+    "max_joint_speed_deg_s": 25.0,
+    "max_body_curr_ma": 200.0,
+    "max_body_curr_spike_ma": 260.0,
+    "max_pan_sideways_curr_ma": 120.0,
+    "pan_push_track_err_deg": 8.0,
+    "pan_push_conj_curr_ma": 70.0,
+    "min_bus_voltage_v": 4.7,
+    "max_servo_temp_c": 45.0,
+    "max_board_slip_px": 3.0,
+    "min_hover_z_above_board_mm": 130.0,
+    "max_hover_x_m": 0.24,
+    "max_hover_tilt_deg": 10.0,
+    "max_ceiling_z_mm": 350.0,
+    "max_wrist_roll_deg": 145.0,
+    "tare_max_curr_ma": 240.0
+  },
+  "unit_tests": [
+    {
+      "test": "T1_reject_torque_limit_gt_35pct",
+      "pass": true,
+      "msg": "TORQUE_LIMIT_VIOLATION: 400 > 350"
+    },
+    {
+      "test": "T2_reject_speed_gt_25deg_s",
+      "pass": true,
+      "msg": "SPEED_LIMIT_VIOLATION: 28.00 deg/s > 25.0 deg/s"
+    },
+    {
+      "test": "T3_trip_body_curr_200ma",
+      "pass": true,
+      "msg": "BODY_OVERCURRENT: 205.0mA >= 200.0mA (2 ticks)"
+    },
+    {
+      "test": "T4_trip_shoulder_pan_sideways_push",
+      "pass": true,
+      "msg": "SHOULDER_PAN_SIDEWAYS_PUSH: curr=125.0mA >= 120.0mA"
+    },
+    {
+      "test": "T5_trip_voltage_brownout_4p7v",
+      "pass": true,
+      "msg": "VOLTAGE_BROWNOUT: V_min=4.65V < 4.7V"
+    },
+    {
+      "test": "T6_trip_overtemp_45c",
+      "pass": true,
+      "msg": "OVERTEMP: T_max=46.0C > 45.0C"
+    },
+    {
+      "test": "T7_trip_board_slip_3p0px",
+      "pass": true,
+      "msg": "BOARD_SLIP: 3.40px > 3.0px"
+    },
+    {
+      "test": "T8_reject_require_recorder_false",
+      "pass": true,
+      "msg": "RECORDER_LOCK_VIOLATION: require_recorder_active must be True"
+    },
+    {
+      "test": "T9_fold_up_before_pan_order",
+      "pass": true,
+      "msg": "OK"
+    }
+  ],
+  "mujoco_rehearsal": {
+    "ok": true,
+    "welds_count": 0,
+    "violations": [],
+    "min_hover_droop_tip_z_mm": 141.0,
+    "min_clearance_above_tallest_king_mm": 76.0,
+    "max_hover_r_base_m": 0.2338,
+    "max_hover_tilt_deg": 8.91,
+    "max_arm_ceiling_z_mm": 315.1,
+    "n_waypoints_total": 11,
+    "proof_image": "colab_results/stage_d0_air_hover_ep000001/stage_d0_mujoco_rehearsal_proof.jpg",
+    "waypoints": [
+      {
+        "name": "W0_SAFE_LIFT_HOME",
+        "kind": "transit",
+        "q_lr_deg": [
+          -10.06,
+          -38.0,
+          10.0,
+          78.0,
+          0.0,
+          45.0
+        ],
+        "q_mj_deg": [
+          -10.06,
+          -38.0,
+          10.0,
+          78.0,
+          -90.0,
+          35.0
+        ],
+        "ticks": [
+          1974,
+          1679,
+          1882,
+          2921,
+          2048,
+          2487
+        ],
+        "nominal": {
+          "tip_z_mm": 187.5,
+          "distal_z_mm": 187.5,
+          "top_arm_z_mm": 302.2,
+          "pinch_xyz_mm": [
+            -225.4,
+            75.8,
+            187.6
+          ],
+          "x_base_m": 0.2099,
+          "tilt_deg": 0.13,
+          "wrist_pitch_deg": 44.01,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 154.5,
+          "distal_z_mm": 154.5,
+          "top_arm_z_mm": 286.8,
+          "pinch_xyz_mm": [
+            -226.9,
+            73.0,
+            154.8
+          ],
+          "x_base_m": 0.2073,
+          "tilt_deg": 0.6,
+          "wrist_pitch_deg": 34.09,
+          "collisions": []
+        }
+      },
+      {
+        "name": "W1_HOVER_NEAR_CENTER",
+        "kind": "air_hover",
+        "q_lr_deg": [
+          44.0,
+          -24.0,
+          -10.0,
+          90.0,
+          0.0,
+          45.0
+        ],
+        "q_mj_deg": [
+          44.0,
+          -24.0,
+          -10.0,
+          90.0,
+          -90.0,
+          35.0
+        ],
+        "ticks": [
+          2589,
+          1838,
+          1654,
+          3058,
+          2048,
+          2487
+        ],
+        "nominal": {
+          "tip_z_mm": 175.6,
+          "distal_z_mm": 175.6,
+          "top_arm_z_mm": 312.2,
+          "pinch_xyz_mm": [
+            -54.7,
+            40.1,
+            177.4
+          ],
+          "x_base_m": 0.2219,
+          "tilt_deg": 3.19,
+          "wrist_pitch_deg": 32.4,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 145.7,
+          "distal_z_mm": 145.7,
+          "top_arm_z_mm": 294.2,
+          "pinch_xyz_mm": [
+            -60.7,
+            38.8,
+            147.1
+          ],
+          "x_base_m": 0.2171,
+          "tilt_deg": 2.65,
+          "wrist_pitch_deg": 22.9,
+          "collisions": []
+        }
+      },
+      {
+        "name": "W2_HOVER_INTERIOR_SW",
+        "kind": "air_hover",
+        "q_lr_deg": [
+          34.0,
+          -24.0,
+          -10.0,
+          90.0,
+          0.0,
+          45.0
+        ],
+        "q_mj_deg": [
+          34.0,
+          -24.0,
+          -10.0,
+          90.0,
+          -90.0,
+          35.0
+        ],
+        "ticks": [
+          2475,
+          1838,
+          1654,
+          3058,
+          2048,
+          2487
+        ],
+        "nominal": {
+          "tip_z_mm": 180.5,
+          "distal_z_mm": 180.5,
+          "top_arm_z_mm": 315.1,
+          "pinch_xyz_mm": [
+            -82.1,
+            59.5,
+            182.2
+          ],
+          "x_base_m": 0.2221,
+          "tilt_deg": 3.04,
+          "wrist_pitch_deg": 33.73,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 150.5,
+          "distal_z_mm": 150.5,
+          "top_arm_z_mm": 297.5,
+          "pinch_xyz_mm": [
+            -87.5,
+            57.8,
+            151.9
+          ],
+          "x_base_m": 0.218,
+          "tilt_deg": 2.48,
+          "wrist_pitch_deg": 24.16,
+          "collisions": []
+        }
+      },
+      {
+        "name": "W3_HOVER_INTERIOR_NW",
+        "kind": "air_hover",
+        "q_lr_deg": [
+          54.0,
+          -24.0,
+          -10.0,
+          90.0,
+          0.0,
+          45.0
+        ],
+        "q_mj_deg": [
+          54.0,
+          -24.0,
+          -10.0,
+          90.0,
+          -90.0,
+          35.0
+        ],
+        "ticks": [
+          2703,
+          1838,
+          1654,
+          3058,
+          2048,
+          2487
+        ],
+        "nominal": {
+          "tip_z_mm": 170.8,
+          "distal_z_mm": 170.8,
+          "top_arm_z_mm": 309.4,
+          "pinch_xyz_mm": [
+            -31.0,
+            16.3,
+            172.5
+          ],
+          "x_base_m": 0.2209,
+          "tilt_deg": 3.09,
+          "wrist_pitch_deg": 31.0,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 141.0,
+          "distal_z_mm": 141.0,
+          "top_arm_z_mm": 290.8,
+          "pinch_xyz_mm": [
+            -37.7,
+            15.5,
+            142.4
+          ],
+          "x_base_m": 0.2155,
+          "tilt_deg": 2.58,
+          "wrist_pitch_deg": 21.56,
+          "collisions": []
+        }
+      },
+      {
+        "name": "W4_HOVER_INTERIOR_NE",
+        "kind": "air_hover",
+        "q_lr_deg": [
+          44.0,
+          -18.0,
+          -16.0,
+          90.0,
+          0.0,
+          45.0
+        ],
+        "q_mj_deg": [
+          44.0,
+          -18.0,
+          -16.0,
+          90.0,
+          -90.0,
+          35.0
+        ],
+        "ticks": [
+          2589,
+          1906,
+          1586,
+          3058,
+          2048,
+          2487
+        ],
+        "nominal": {
+          "tip_z_mm": 177.9,
+          "distal_z_mm": 177.9,
+          "top_arm_z_mm": 314.5,
+          "pinch_xyz_mm": [
+            -47.9,
+            49.9,
+            179.7
+          ],
+          "x_base_m": 0.2338,
+          "tilt_deg": 3.19,
+          "wrist_pitch_deg": 32.4,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 147.1,
+          "distal_z_mm": 147.1,
+          "top_arm_z_mm": 295.6,
+          "pinch_xyz_mm": [
+            -54.0,
+            48.8,
+            148.6
+          ],
+          "x_base_m": 0.2292,
+          "tilt_deg": 2.65,
+          "wrist_pitch_deg": 22.9,
+          "collisions": []
+        }
+      },
+      {
+        "name": "W5_HOVER_CENTER_TARE",
+        "kind": "air_hover",
+        "q_lr_deg": [
+          44.0,
+          -24.0,
+          -10.0,
+          90.0,
+          0.0,
+          45.0
+        ],
+        "q_mj_deg": [
+          44.0,
+          -24.0,
+          -10.0,
+          90.0,
+          -90.0,
+          35.0
+        ],
+        "ticks": [
+          2589,
+          1838,
+          1654,
+          3058,
+          2048,
+          2487
+        ],
+        "nominal": {
+          "tip_z_mm": 175.6,
+          "distal_z_mm": 175.6,
+          "top_arm_z_mm": 312.2,
+          "pinch_xyz_mm": [
+            -54.7,
+            40.1,
+            177.4
+          ],
+          "x_base_m": 0.2219,
+          "tilt_deg": 3.19,
+          "wrist_pitch_deg": 32.4,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 145.7,
+          "distal_z_mm": 145.7,
+          "top_arm_z_mm": 294.2,
+          "pinch_xyz_mm": [
+            -60.7,
+            38.8,
+            147.1
+          ],
+          "x_base_m": 0.2171,
+          "tilt_deg": 2.65,
+          "wrist_pitch_deg": 22.9,
+          "collisions": []
+        }
+      },
+      {
+        "name": "W5_TARE_AIR_CLOSE",
+        "kind": "air_tare",
+        "q_lr_deg": [
+          44.0,
+          -24.0,
+          -10.0,
+          90.0,
+          0.0,
+          8.0
+        ],
+        "q_mj_deg": [
+          44.0,
+          -24.0,
+          -10.0,
+          90.0,
+          -90.0,
+          -2.0
+        ],
+        "ticks": [
+          2589,
+          1838,
+          1654,
+          3058,
+          2048,
+          2066
+        ],
+        "nominal": {
+          "tip_z_mm": 177.0,
+          "distal_z_mm": 177.0,
+          "top_arm_z_mm": 312.2,
+          "pinch_xyz_mm": [
+            -74.6,
+            55.3,
+            178.1
+          ],
+          "x_base_m": 0.2225,
+          "tilt_deg": 8.91,
+          "wrist_pitch_deg": 32.4,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 146.6,
+          "distal_z_mm": 146.6,
+          "top_arm_z_mm": 294.2,
+          "pinch_xyz_mm": [
+            -81.0,
+            53.6,
+            147.6
+          ],
+          "x_base_m": 0.2176,
+          "tilt_deg": 8.61,
+          "wrist_pitch_deg": 22.9,
+          "collisions": []
+        }
+      },
+      {
+        "name": "W5_TARE_AIR_OPEN",
+        "kind": "air_tare",
+        "q_lr_deg": [
+          44.0,
+          -24.0,
+          -10.0,
+          90.0,
+          0.0,
+          45.0
+        ],
+        "q_mj_deg": [
+          44.0,
+          -24.0,
+          -10.0,
+          90.0,
+          -90.0,
+          35.0
+        ],
+        "ticks": [
+          2589,
+          1838,
+          1654,
+          3058,
+          2048,
+          2487
+        ],
+        "nominal": {
+          "tip_z_mm": 175.6,
+          "distal_z_mm": 175.6,
+          "top_arm_z_mm": 312.2,
+          "pinch_xyz_mm": [
+            -54.7,
+            40.1,
+            177.4
+          ],
+          "x_base_m": 0.2219,
+          "tilt_deg": 3.19,
+          "wrist_pitch_deg": 32.4,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 145.7,
+          "distal_z_mm": 145.7,
+          "top_arm_z_mm": 294.2,
+          "pinch_xyz_mm": [
+            -60.7,
+            38.8,
+            147.1
+          ],
+          "x_base_m": 0.2171,
+          "tilt_deg": 2.65,
+          "wrist_pitch_deg": 22.9,
+          "collisions": []
+        }
+      },
+      {
+        "name": "TEARDOWN_1_FOLD_UP_IN_PLACE",
+        "kind": "teardown",
+        "q_lr_deg": [
+          44.0,
+          -38.0,
+          10.0,
+          78.0,
+          0.0,
+          45.0
+        ],
+        "q_mj_deg": [
+          44.0,
+          -38.0,
+          10.0,
+          78.0,
+          -90.0,
+          35.0
+        ],
+        "ticks": [
+          2589,
+          1679,
+          1882,
+          2921,
+          2048,
+          2487
+        ],
+        "nominal": {
+          "tip_z_mm": 163.0,
+          "distal_z_mm": 163.0,
+          "top_arm_z_mm": 290.6,
+          "pinch_xyz_mm": [
+            -58.8,
+            37.1,
+            165.0
+          ],
+          "x_base_m": 0.217,
+          "tilt_deg": 3.59,
+          "wrist_pitch_deg": 38.21,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 131.3,
+          "distal_z_mm": 131.3,
+          "top_arm_z_mm": 273.2,
+          "pinch_xyz_mm": [
+            -65.8,
+            34.8,
+            132.9
+          ],
+          "x_base_m": 0.2108,
+          "tilt_deg": 2.96,
+          "wrist_pitch_deg": 28.56,
+          "collisions": []
+        }
+      },
+      {
+        "name": "TEARDOWN_2_PAN_HOME_HIGH",
+        "kind": "teardown",
+        "q_lr_deg": [
+          -10.06,
+          -38.0,
+          10.0,
+          78.0,
+          0.0,
+          45.0
+        ],
+        "q_mj_deg": [
+          -10.06,
+          -38.0,
+          10.0,
+          78.0,
+          -90.0,
+          35.0
+        ],
+        "ticks": [
+          1974,
+          1679,
+          1882,
+          2921,
+          2048,
+          2487
+        ],
+        "nominal": {
+          "tip_z_mm": 187.5,
+          "distal_z_mm": 187.5,
+          "top_arm_z_mm": 302.2,
+          "pinch_xyz_mm": [
+            -225.4,
+            75.8,
+            187.6
+          ],
+          "x_base_m": 0.2099,
+          "tilt_deg": 0.13,
+          "wrist_pitch_deg": 44.01,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": 154.5,
+          "distal_z_mm": 154.5,
+          "top_arm_z_mm": 286.8,
+          "pinch_xyz_mm": [
+            -226.9,
+            73.0,
+            154.8
+          ],
+          "x_base_m": 0.2073,
+          "tilt_deg": 0.6,
+          "wrist_pitch_deg": 34.09,
+          "collisions": []
+        }
+      },
+      {
+        "name": "TEARDOWN_3_LOWER_TO_PARK",
+        "kind": "teardown",
+        "q_lr_deg": [
+          -10.06,
+          -104.85,
+          99.23,
+          82.22,
+          0.13,
+          47.02
+        ],
+        "q_mj_deg": [
+          -10.06,
+          -104.85,
+          99.23,
+          82.22,
+          -89.87,
+          37.02
+        ],
+        "ticks": [
+          1974,
+          925,
+          2862,
+          2969,
+          2049,
+          2510
+        ],
+        "nominal": {
+          "tip_z_mm": -15.1,
+          "distal_z_mm": -15.1,
+          "top_arm_z_mm": 137.3,
+          "pinch_xyz_mm": [
+            -206.5,
+            -11.3,
+            -13.7
+          ],
+          "x_base_m": 0.1211,
+          "tilt_deg": 2.35,
+          "wrist_pitch_deg": 17.76,
+          "collisions": []
+        },
+        "droop_worst": {
+          "tip_z_mm": -36.2,
+          "distal_z_mm": -36.2,
+          "top_arm_z_mm": 125.0,
+          "pinch_xyz_mm": [
+            -199.3,
+            -34.3,
+            -34.7
+          ],
+          "x_base_m": 0.0976,
+          "tilt_deg": 2.65,
+          "wrist_pitch_deg": 8.41,
+          "collisions": [
+            "world<->gripper(-13.85mm)",
+            "world<->gripper(-10.90mm)",
+            "world<->gripper(-10.75mm)",
+            "world<->gripper(-11.76mm)",
+            "world<->gripper(-11.91mm)",
+            "world<->gripper(-5.00mm)",
+            "world<->gripper(-4.85mm)",
+            "world<->gripper(-6.11mm)",
+            "world<->gripper(-6.26mm)",
+            "gripper<->world(-10.54mm)",
+            "gripper<->world(-7.06mm)",
+            "gripper<->world(-7.94mm)",
+            "gripper<->world(-9.23mm)",
+            "gripper<->world(-8.73mm)",
+            "world<->moving_jaw_so101_v1(-10.31mm)",
+            "world<->moving_jaw_so101_v1(-10.30mm)",
+            "world<->moving_jaw_so101_v1(-8.35mm)",
+            "world<->moving_jaw_so101_v1(-7.34mm)",
+            "world<->moving_jaw_so101_v1(-8.42mm)",
+            "world<->moving_jaw_so101_v1(-9.42mm)",
+            "world<->moving_jaw_so101_v1(-0.85mm)",
+            "world<->moving_jaw_so101_v1(-0.41mm)",
+            "world<->moving_jaw_so101_v1(-1.93mm)",
+            "moving_jaw_so101_v1<->world(-7.90mm)",
+            "moving_jaw_so101_v1<->world(-5.39mm)",
+            "moving_jaw_so101_v1<->world(-4.51mm)"
+          ]
+        }
+      }
+    ]
+  },
+  "script_sha256": "35a5677fdc15331eb908cdd4629d0ac7a00fd273a1257a73d7ec7eca2e6c86ca"
+}
