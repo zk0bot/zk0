@@ -38,7 +38,7 @@ import mujoco
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-ROOT = Path("/home/ivelin/zk0-r2s-grid-v2")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cells"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -120,7 +120,7 @@ def run_one_seed(seed: int, calib: dict[str, Any], xml_tmp: Path) -> dict[str, A
         reloc_ids: list[str] = []
         reloc_con = 0
         reloc_disp = 0.0
-        temp_slot_pool = ["OFF_16", "OFF_15", "OFF_14"]
+        temp_slot_pool = ["OFF_16", "OFF_13", "OFF_01"]  # >= 90 mm spacing so open jaws never brush prior relocated piece!
         reloc_attempt = 0
 
         while plan.needs_neighbor_relocation and plan.blocking_neighbor_id is not None and reloc_attempt < 2:
@@ -261,7 +261,7 @@ def main() -> None:
     wall_tot = round(time.perf_counter() - t0, 1)
     report = {
         "schema": "zk0-ooda-chess-150move-multiseed-v1",
-        "entry_id": "030",
+        "entry_id": os.environ.get("ZK0_ENTRY_ID", "032"),
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "parity_label": "SO-101 only, TX-101 parity owed",
         "evidence_class": "sim-validated (bench-reported, self) — Builder != Verifier; real-world validation NOT YET RUN",

@@ -37,7 +37,7 @@ import mujoco
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-ROOT = Path("/home/ivelin/zk0-r2s-grid-v2")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cells"))
 
 import ooda_board_arbiter as ARB
@@ -46,7 +46,7 @@ import ooda_grasp_move_layer as GM
 CALIB_PATH = ROOT / "calib" / "calib_static_3cam_v8_3dba_dec31.json"
 C0_DEC31_STATE = ROOT / "runs_batchC_depth_zbuf" / "C0_audited_compound_base" / "dec31" / "seed_101" / "scene_state.json"
 OUT_DIR = ROOT / "colab_results" / "ooda_chess_50move_rehearsal"
-GRASP_MD_PATH = Path("/home/ivelin/fleet-board/board/attachments/GRASP_LAYER_20261231.md")
+GRASP_MD_PATH = Path.home() / "fleet-board" / "board" / "attachments" / "GRASP_LAYER_20261231.md"
 
 # Measured Real2Sim twin-vs-real perception pose noise distribution (from C0 / C_DIAG residuals)
 # Standing/straddling XY sigma = 1.6 mm (clipped at 3.5 mm), fallen yaw sigma = 3.0 deg
@@ -402,7 +402,7 @@ def main() -> None:
         reloc_ids: list[str] = []
         reloc_unplanned_contacts = 0
         reloc_max_disp = 0.0
-        temp_slot_pool = ["OFF_16", "OFF_15", "OFF_14"]
+        temp_slot_pool = ["OFF_16", "OFF_13", "OFF_01"]  # >= 90 mm spacing so open jaws never brush prior relocated piece!
 
         # Capture proof hook for representative moves (Move 1 standing, Move 29 lying, Move 45 crowded)
         def make_hook(tag_prefix: str):

@@ -43,8 +43,8 @@ import mujoco
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-ROOT = Path("/home/ivelin/zk0-r2s-grid-v2")
-ASSETS_DIR = Path("/home/ivelin/.gemini/antigravity/scratch/zk0-so101-chess-ooda/assets")
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS_DIR = Path.home() / ".gemini" / "antigravity" / "scratch" / "zk0-so101-chess-ooda" / "assets"
 ARM_ASSETS_DIR = ROOT / "arm_fork" / "so101-realistic-wristcam" / "model" / "assets"
 
 SQ_M = 0.03010
@@ -325,6 +325,27 @@ class SO101ZeroWeldGraspController:
             mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, bn)
             for bn in ["base", "shoulder", "upper_arm", "lower_arm", "wrist", "gripper", "moving_jaw_so101_v1"]
         }
+        # Precompute non-adjacent arm geom pairs that can physically self-collide (e.g., upper_arm <-> gripper on H1)
+        self._arm_self_col_pairs: list[tuple[int, int]] = []
+        upper_bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "upper_arm")
+        base_bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "base")
+        grip_bids = {
+            mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "gripper"),
+            mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "moving_jaw_so101_v1"),
+            mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "wrist"),
+        }
+        arm_gids_by_b: dict[int, list[int]] = {}
+        for g in range(model.ngeom):
+            bid = int(model.geom_bodyid[g])
+            if bid in self.arm_body_ids and model.geom_contype[g] != 0:
+                arm_gids_by_b.setdefault(bid, []).append(g)
+        for b_prox in (base_bid, upper_bid):
+            for b_dist in grip_bids:
+                if b_prox == upper_bid and b_dist == mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "wrist"):
+                    continue
+                for g1 in arm_gids_by_b.get(b_prox, []):
+                    for g2 in arm_gids_by_b.get(b_dist, []):
+                        self._arm_self_col_pairs.append((g1, g2))
         # Precompute lookup for moving-jaw midpoint in gripper body frame vs gripper joint angle!
         # This mathematically captures the exact -2.2 cm moving-jaw asymmetry so opening/closing
         # keeps the virtual pinch centered directly on the chess piece (zero sideways kick).
@@ -396,7 +417,7 @@ class SO101ZeroWeldGraspController:
         ])
 
         orient_schedule = [0.055, 0.014, 0.004] if allow_angled else [0.055]
-        # Allow deeper elbow reach (-0.55 rad) ONLY on off-board table apron (|x| or |y| > 0.145 m, 0 board pieces!)
+        # Keep steep elbow-up (-0.25 on board, -0.55 on off-board apron) -> zero mid-board regression!
         q_lo_use = self.q_lo.copy()
         if abs(float(target_pos_m[0])) > 0.145 or abs(float(target_pos_m[1])) > 0.145:
             q_lo_use[2] = min(q_lo_use[2], -0.55)
@@ -442,7 +463,6 @@ class SO101ZeroWeldGraspController:
                 p_w = self.d_ik.xpos[self.bid_grip] + R @ p_loc
                 err_mm = float(np.linalg.norm(target_pos_m - p_w)) * 1000.0
                 tilt = math.degrees(math.acos(np.clip(R[2, 2], -1.0, 1.0)))
-                # Reject any elbow/wrist pose that drops below 35 mm above board z=0 (table-crash guard!)
                 z_elbow = float(self.d_ik.xpos[self.bid_lower][2])
                 z_wrist = float(self.d_ik.xpos[self.bid_wrist][2])
                 if z_elbow < 0.035 or z_wrist < 0.040:
@@ -487,6 +507,34 @@ class SO101ZeroWeldGraspController:
                 min_clr_mm = clr_mm
                 blocker = nb["id"]
         return min_clr_mm, blocker
+
+    def arm_self_collision_clearance_mm(
+        self,
+        q5: np.ndarray,
+        q_grip_rad: float,
+        distmax_m: float = 0.015,
+    ) -> float:
+        """
+        Minimum signed 3D MuJoCo geom distance (mm) between non-adjacent SO-101 arm links
+        (e.g., upper_arm <-> gripper housing when tucked tightly at inner corner H1).
+        """
+        if float(q5[2]) < 0.75 and float(q5[1]) > -0.65:
+            return distmax_m * 1000.0
+        self.d_ik.qpos[:5] = q5
+        self.d_ik.qpos[5] = q_grip_rad
+        mujoco.mj_forward(self.m, self.d_ik)
+        min_d = distmax_m
+        for g1, g2 in self._arm_self_col_pairs:
+            d_pair = mujoco.mj_geomDistance(self.m, self.d_ik, g1, g2, distmax_m, None)
+            if d_pair < min_d:
+                min_d = float(d_pair)
+        for ci in range(self.d_ik.ncon):
+            c = self.d_ik.contact[ci]
+            b1 = int(self.m.geom_bodyid[c.geom1])
+            b2 = int(self.m.geom_bodyid[c.geom2])
+            if b1 in self.arm_body_ids and b2 in self.arm_body_ids and c.dist < min_d:
+                min_d = float(c.dist)
+        return min_d * 1000.0
 
     def exact_3d_arm_neighbor_clearance_mm(
         self,
@@ -599,53 +647,76 @@ class SO101ZeroWeldGraspController:
             cand_yaws = [k * 2.0 * math.pi / 24.0 for k in range(24)]
         z_hov_rel = 0.058 if (dist_from_base > 0.33 or dist_from_base < 0.14) else 0.082
 
-        for y in cand_yaws:
-            q5_g, ik_e, tilt = self.solve_ik(grasp_pos, jaw_yaw_rad=y, q_grip_rad=q_open)
-            if ik_e > 1.2:
-                continue
-            # Avoid wrist_roll near mechanical stop (+/-2.74 rad) so symmetric pinch close never clips limit!
-            if (not is_fallen) and abs(float(q5_g[4])) > 2.05:
-                continue
-            # Check fingertip levelness! On tilted far-rank reaches (>10 deg), reject yaws where one jaw
-            # pitches up/down relative to the other (>5.5 mm Z diff) so both tips bracket the waist evenly!
-            self.d_ik.qpos[:5] = q5_g
-            self.d_ik.qpos[5] = q_open
-            mujoco.mj_forward(self.m, self.d_ik)
-            tip_dz_mm = abs(float(self.d_ik.geom_xpos[self.gid_fixed][2] - self.d_ik.geom_xpos[self.gid_mov][2])) * 1000.0
-            if (not is_fallen) and tip_dz_mm > 5.5:
-                continue
+        def _eval_yaw_pass(max_q4_rad: float, max_tip_dz_mm: float, max_ik_mm: float) -> None:
+            nonlocal best_clr, best_yaw, best_blocker, best_ik_err, best_tilt, best_gpos
+            for y in cand_yaws:
+                q5_g, ik_e, tilt = self.solve_ik(grasp_pos, jaw_yaw_rad=y, q_grip_rad=q_open)
+                if ik_e > max_ik_mm:
+                    continue
+                if (not is_fallen) and abs(float(q5_g[4])) > max_q4_rad:
+                    continue
+                # Reject physically self-colliding arm poses (e.g., upper_arm <-> fixed_jaw_box1 at H1!)
+                if self.arm_self_collision_clearance_mm(q5_g, q_open) < 1.5:
+                    continue
+                self.d_ik.qpos[:5] = q5_g
+                self.d_ik.qpos[5] = q_open
+                mujoco.mj_forward(self.m, self.d_ik)
+                tip_dz_mm = abs(float(self.d_ik.geom_xpos[self.gid_fixed][2] - self.d_ik.geom_xpos[self.gid_mov][2])) * 1000.0
+                if (not is_fallen) and tip_dz_mm > max_tip_dz_mm:
+                    continue
 
-            g_use = grasp_pos.copy()
-            if (not is_fallen) and tilt > 12.0:
-                g_use[2] = max(surf_z + 0.012, grasp_pos[2] - 0.0025)
-                q5_g, ik_e, tilt = self.solve_ik(g_use, jaw_yaw_rad=y, q_grip_rad=q_open, q_seed=q5_g)
+                g_use = grasp_pos.copy()
+                if (not is_fallen) and tilt > 12.0:
+                    g_use[2] = max(surf_z + 0.012, grasp_pos[2] - 0.0025)
+                    q5_g, ik_e, tilt = self.solve_ik(g_use, jaw_yaw_rad=y, q_grip_rad=q_open, q_seed=q5_g)
+                    if self.arm_self_collision_clearance_mm(q5_g, q_open) < 1.5:
+                        continue
 
-            # Check TRUE 3D mj_geomDistance along full descent + hover + close corridor!
-            clr_tot, blk_tot = self.exact_3d_arm_neighbor_clearance_mm(q5_g, q_open, pid, all_pieces)
-            q_prev = q5_g
-            for dz, gq in [(0.020, q_open), (0.042, q_open), (z_hov_rel, q_open), (0.0, 0.02)]:
-                q5_chk, _, _ = self.solve_ik(g_use + np.array([0.0, 0.0, dz]), jaw_yaw_rad=y, q_grip_rad=gq, q_seed=q_prev)
-                if dz > 0.0:
-                    q_prev = q5_chk
-                c_k, b_k = self.exact_3d_arm_neighbor_clearance_mm(q5_chk, gq, pid, all_pieces)
-                if c_k < clr_tot:
-                    clr_tot, blk_tot = c_k, b_k
-            # Also check midpoint of unpark swing (q_ready -> q_hover) so forearm never dips into Rank-7!
-            q_mid_swing = 0.5 * (self.q_ready[:5] + q_prev)
-            c_sw, b_sw = self.exact_3d_arm_neighbor_clearance_mm(q_mid_swing, q_open, pid, all_pieces)
-            if c_sw < clr_tot:
-                clr_tot, blk_tot = c_sw, b_sw
+                # Check TRUE 3D mj_geomDistance along full descent + hover + close corridor + self-collision!
+                clr_tot, blk_tot = self.exact_3d_arm_neighbor_clearance_mm(q5_g, q_open, pid, all_pieces)
+                q_prev = q5_g
+                q_pre_chk = None
+                q_hov_chk = None
+                self_col_ok = True
+                for dz, gq in [(0.020, q_open), (0.038, q_open), (z_hov_rel, q_open), (0.0, 0.02)]:
+                    q5_chk, _, _ = self.solve_ik(g_use + np.array([0.0, 0.0, dz]), jaw_yaw_rad=y, q_grip_rad=gq, q_seed=q_prev)
+                    if dz > 0.0:
+                        q_prev = q5_chk
+                    if abs(dz - 0.038) < 1e-4:
+                        q_pre_chk = q5_chk
+                    if abs(dz - z_hov_rel) < 1e-4:
+                        q_hov_chk = q5_chk
+                    if self.arm_self_collision_clearance_mm(q5_chk, gq) < 1.2:
+                        self_col_ok = False
+                        break
+                    c_k, b_k = self.exact_3d_arm_neighbor_clearance_mm(q5_chk, gq, pid, all_pieces)
+                    if c_k < clr_tot:
+                        clr_tot, blk_tot = c_k, b_k
+                if not self_col_ok:
+                    continue
+                # Check midpoint of hover->pre descent AND unpark swing (q_ready -> q_hover)
+                extra_mids = [0.5 * (self.q_ready[:5] + q_prev)]
+                if q_pre_chk is not None and q_hov_chk is not None:
+                    extra_mids.append(0.5 * (q_hov_chk + q_pre_chk))
+                for q_mid in extra_mids:
+                    c_sw, b_sw = self.exact_3d_arm_neighbor_clearance_mm(q_mid, q_open, pid, all_pieces)
+                    if c_sw < clr_tot:
+                        clr_tot, blk_tot = c_sw, b_sw
 
-            # Prefer level jaws when clearances are tied
-            eff_score = clr_tot - 0.35 * tip_dz_mm
-            best_eff = best_clr - 0.35 * 0.0
-            if (eff_score > best_clr) if best_clr < -500.0 else (clr_tot > best_clr + 0.5 or (abs(clr_tot - best_clr) <= 0.5 and tip_dz_mm < 2.0)):
-                best_clr = clr_tot
-                best_yaw = y
-                best_blocker = blk_tot
-                best_ik_err = ik_e
-                best_tilt = tilt
-                best_gpos = g_use.copy()
+                eff_score = clr_tot - 0.35 * tip_dz_mm
+                if (eff_score > best_clr) if best_clr < -500.0 else (clr_tot > best_clr + 0.5 or (abs(clr_tot - best_clr) <= 0.5 and tip_dz_mm < 2.0)):
+                    best_clr = clr_tot
+                    best_yaw = y
+                    best_blocker = blk_tot
+                    best_ik_err = ik_e
+                    best_tilt = tilt
+                    best_gpos = g_use.copy()
+
+        _eval_yaw_pass(max_q4_rad=2.05, max_tip_dz_mm=5.5, max_ik_mm=1.2)
+        if best_clr < -500.0:
+            # Far-rank fallback (A8/B8/E8): keep steep elbow-up geometry (-0.25 rad) while STILL running
+            # full 3D mj_geomDistance clearance & arm self-collision checks instead of blind 2D fallback!
+            _eval_yaw_pass(max_q4_rad=2.45, max_tip_dz_mm=8.5, max_ik_mm=4.5)
 
         if best_clr < -500.0:
             _, best_ik_err, best_tilt = self.solve_ik(grasp_pos, jaw_yaw_rad=best_yaw, q_grip_rad=q_open)

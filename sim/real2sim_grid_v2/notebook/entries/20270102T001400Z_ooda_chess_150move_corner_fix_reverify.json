@@ -1,0 +1,47 @@
+{
+  "entry_id": "032",
+  "timestamp_utc": "2027-01-02T00:14:00Z",
+  "title": "SO-101 Zero-Weld 150-Move 3-Seed Corner-Fix Re-Verification (149/150 = 99.33%, 150/150 Zero Neighbor Contacts, 0.000 mm Max Disp)",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier; real-world validation NOT YET RUN",
+  "fences": {
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "grounded": true,
+    "mjEQ_WELD": 0,
+    "real_frames_in_train": 0,
+    "network_isolation": "unshare -rn (0 frontier API calls)",
+    "mujoco_version": "4.2.0"
+  },
+  "root_causes_fixed_from_entry030": [
+    "H1 inner-corner stall (0/3 -> 3/3): real physical upper_arm <-> fixed_jaw_box1 self-collision at elbow_flex=+1.20 rad; fixed via 3D arm_self_collision_clearance_mm >= 1.5 mm filter in plan_grasp (keeps steep elbow-up, relocates G1 cleanly, 0 contacts).",
+    "Two-blocker relocation jaw-open collisions (M04 S2, M08 S3, M46 S3): OFF_15 and OFF_16 sat 30 mm apart while open jaws span 44 mm; fixed via >= 90 mm non-adjacent temp_slot_pool=['OFF_16','OFF_13','OFF_01'].",
+    "Far-rank blind 2D fallback (A8/B8/E8): plan_grasp rejected yaws with ik_err > 1.2 mm and fell through to unchecked 2D clearance; fixed via Pass-2 3D mj_geomDistance evaluation up to ik_err <= 4.5 mm + hover->pre midpoint clearance while preserving Entry 030's steep -0.25 rad elbow-up geometry (reverted -1.25 rad experiment after catching Rank-7/8 regression)."
+  ],
+  "results_vs_entry030": {
+    "entry030_pooled_clean": "140/150 (93.33%, CI [88.16%, 96.34%])",
+    "entry032_pooled_clean": "149/150 (99.33%, CI [96.32%, 99.88%])",
+    "entry030_zero_nbr_contacts": "143/150 (3010 contact steps, max_disp=36.638 mm)",
+    "entry032_zero_nbr_contacts": "150/150 (0 contact steps, max_disp=0.000 mm)",
+    "mean_pos_err_mm": "6.32 -> 4.36 mm",
+    "p95_pos_err_mm": "12.18 -> 9.39 mm",
+    "per_seed": {
+      "20270101": "50/50 (100.0%), 50/50 zero contacts, 0.000 mm max disp",
+      "20270202": "50/50 (100.0%), 50/50 zero contacts, 0.000 mm max disp",
+      "20270303": "49/50 (98.0%), 50/50 zero contacts, 0.000 mm max disp (sole miss: M14 knight->OFF_02 pos_err=12.1mm > 12.0mm by 0.1mm)"
+    },
+    "proposed_sim_bar_95pct_met": true
+  },
+  "artifacts_sha256": {
+    "cells/ooda_grasp_move_layer.py": "a468adfbe8e136aafe7755d2110514df3cbb6568fb9e84407169e9f5b612c8b3",
+    "scripts/run_ooda_chess_150move_multiseed.py": "4e6f190db4722e4b7504cacc06642a145bf1cadc192b592e12120a108770fe01",
+    "scripts/run_ooda_chess_50move_rehearsal.py": "4ddcec7190564b0cc3facdc3b5cc7efdc5240b9279c2a1cac09ce629921ad098",
+    "colab_results/ooda_chess_150move_multiseed/ooda_150move_multiseed_report.json": "2073166eff2a5546dac7f4d53e02eecbdd37c928fce7e0fb957bb5fde5bbd00c"
+  }
+}
