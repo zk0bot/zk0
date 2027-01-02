@@ -160,8 +160,8 @@ def convert_yolo_seg_to_roboflow_coco(
         class_counts: dict[str, int] = {cname: 0 for cname in names_map.values()}
 
         for img_p in img_files:
-            if FORBIDDEN_REAL_PATTERNS.search(img_p.name):
-                raise RuntimeError(f"FAIL_CLOSED ZERO-REAL-FRAME VIOLATION: forbidden image filename {img_p.name}")
+            if FORBIDDEN_REAL_PATTERNS.search(img_p.as_posix()):
+                raise RuntimeError(f"FAIL_CLOSED ZERO-REAL-FRAME VIOLATION: forbidden image path {img_p.name}")
 
             # Fast header-only image dimension read via PIL (~50x faster than full decode on 3,600 JPEGs)
             try:

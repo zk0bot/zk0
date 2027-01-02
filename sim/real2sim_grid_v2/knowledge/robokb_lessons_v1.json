@@ -3,7 +3,7 @@
   "mirror_id": "robokb-local-mirror-v1",
   "parity_label": "SO-101 only, TX-101 parity owed",
   "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
-  "n_lessons": 4,
+  "n_lessons": 5,
   "lessons": [
     {
       "lesson_id": "lesson_so101_multiview_3dba_and_contact_barrier@1.0.0",

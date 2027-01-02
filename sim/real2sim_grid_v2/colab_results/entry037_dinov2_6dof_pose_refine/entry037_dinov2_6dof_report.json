@@ -148,5 +148,13 @@
     "low_opp_gain_vs_entry034": "+0.0140 (0.6190 -> 0.6330; pre-registered positive bar was +0.0250)",
     "mean3_progression": "C0 0.6473 -> E34 0.6533 -> E36 0.6557 -> E37 0.6567 (+0.0094 vs C0)",
     "xy_ablation_finding": "XY refinement (1.5-2.1mm) traded TOP (-0.0070) against LOW_OPP (+0.0070) 1-for-1 (net 0.000), proving a residual TOP<->LOW_OPP camera extrinsic parallax ceiling on static calib v8_3dba. Orientation-only (1.3s) avoided XY parallax conflict and delivered net +0.0010 mean3 -> 0.6567 (+0.0080 LOW_OPP vs E36) at raw_pen=0.343mm, runout=0.195mm, mjEQ_WELD=0."
+  },
+  "artifacts_sha256": {
+    "scripts/run_entry037_dinov2_6dof_pose_refine.py": "5b69e0e0eb2299b18809db9fc2b58e1ef5872254bd7a8ed71f512fdc472900f2",
+    "runs_entry037_dinov2_6dof_refine/jan01/scene_state.json": "da51218c6a48bf8ae0562d2b545f2ab3c2fa8ed0de3316cb0941811f64d5066f",
+    "runs_entry037_dinov2_6dof_refine/jan01/render_top.jpg": "4d3b03a5130e423dd94179cd07fd07f4a99afcae495dbdce4c973b29d6107f2d",
+    "runs_entry037_dinov2_6dof_refine/jan01/render_side.jpg": "6cabdd6dc560a29e90dab76d3372e80515da0256b3ed9fff8431c03a2e1129b3",
+    "runs_entry037_dinov2_6dof_refine/jan01/render_low_opp.jpg": "3353eb83493d9026579b2cf8239cec719dae47698c3c45c2e1baa282a209c2b8",
+    "runs_entry037_dinov2_6dof_refine/jan01/entry037_jan01_real_vs_sim_3cam.jpg": "1ca04ca5d13f14ab195ccc8fe9f62c23fb1c76538a0dd665d99b0a28890b5321"
   }
 }
