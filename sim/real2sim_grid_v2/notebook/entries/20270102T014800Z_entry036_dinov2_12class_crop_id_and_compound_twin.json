@@ -1,0 +1,190 @@
+{
+  "schema": "zk0-entry036-compound-dinov2-12class-twin-v1",
+  "entry_id": "036",
+  "timestamp_utc": "2027-01-02T01:47:34Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "sim-trained, zero-shot real-eval (bench-reported, self) \u2014 Builder != Verifier",
+  "safety_fences": {
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "grounded": true,
+    "mjEQ_WELD": 0,
+    "network_isolation": "unshare -rn (0 frontier API calls)",
+    "real_frames_in_train": 0,
+    "license_spdx": "Apache-2.0 (facebook/dinov2-small + LibreYOLO26m-seg + RFDETRSegMedium + MuJoCo 4.2.0)"
+  },
+  "dinov2_12class_training_summary": {
+    "crop_size": 168,
+    "n_train_synth": 3984,
+    "n_val_synth": 816,
+    "epochs": 14,
+    "gen_wall_s": 9.01,
+    "train_wall_s": 45.75,
+    "synth_val_macro_f1": 0.8824,
+    "synth_val_bqk_err_rate": 0.1422,
+    "temperature": 1.0634,
+    "ece_before": 0.0371,
+    "ece_after": 0.0397
+  },
+  "dinov2_12class_zero_shot_probe": {
+    "batch32_infer_ms": 9.2,
+    "raw_color_match_32": "32/32",
+    "raw_type_agreement_vs_e34_32": "15/32",
+    "evgate_type_agreement_vs_e34_32": "15/32",
+    "ev_gate_hallucinations": 0,
+    "cardinality_valid": true,
+    "hungarian_solve_ms": 0.278,
+    "piece_mean_energy": -4.226,
+    "piece_p90_energy": -3.719,
+    "foreign_ood_probe": [
+      {
+        "name": "paperclip",
+        "energy": -2.951,
+        "max_prob": 0.424
+      },
+      {
+        "name": "zk0_sticker",
+        "energy": -3.06,
+        "max_prob": 0.34
+      }
+    ]
+  },
+  "ablation_note_fallen_unpose_coupled_swaps": {
+    "observed_top_iou": 0.706,
+    "observed_mean_3cam_iou": 0.644,
+    "observed_runout_max_pen_mm": 2.163,
+    "lesson": "Swapping fallen piece classes without re-fitting fallen (dx, dy, dyaw) pokes +17mm longer pieces into neighbors (RUNOUT 2.163mm > 2.0mm). Gating DINOv2-12c swaps to upright pieces preserves RUNOUT=0.195mm and lifts mean3 to 0.6557."
+  },
+  "c0_baseline_jan01": {
+    "locked_score": 96.12,
+    "n_pieces": 32,
+    "cardV": 0,
+    "top_iou": 0.723,
+    "side_iou": 0.615,
+    "low_opp_iou": 0.604,
+    "mean_3cam_iou": 0.6473,
+    "dark_recall_top": 0.875,
+    "color_match_frac": 1.0,
+    "phantom_rate": 0.0,
+    "arm_iou_top": 0.771,
+    "arm_iou_side": 0.854,
+    "arm_iou_low_opp": 0.848,
+    "raw_pen_mm": 0.323,
+    "settle_pen_mm": 0.323,
+    "runout_max_pen_mm": 0.0
+  },
+  "entry034_jan01": {
+    "locked_score": 96.41,
+    "n_pieces": 32,
+    "cardV": 0,
+    "top_iou": 0.726,
+    "side_iou": 0.615,
+    "low_opp_iou": 0.619,
+    "mean_3cam_iou": 0.6533,
+    "dark_recall_top": 0.877,
+    "color_match_frac": 1.0,
+    "phantom_rate": 0.0,
+    "arm_iou_top": 0.771,
+    "arm_iou_side": 0.851,
+    "arm_iou_low_opp": 0.847,
+    "raw_pen_mm": 0.343,
+    "settle_pen_mm": 0.343,
+    "runout_max_pen_mm": 0.195
+  },
+  "entry036_jan01": {
+    "locked_score": 96.43,
+    "n_pieces": 32,
+    "cardV": 0,
+    "top_iou": 0.725,
+    "side_iou": 0.617,
+    "low_opp_iou": 0.625,
+    "mean_3cam_iou": 0.6557,
+    "dark_recall_top": 0.869,
+    "color_match_frac": 1.0,
+    "phantom_rate": 0.0,
+    "arm_iou_top": 0.771,
+    "arm_iou_side": 0.85,
+    "arm_iou_low_opp": 0.847,
+    "raw_pen_mm": 0.343,
+    "settle_pen_mm": 0.343,
+    "runout_max_pen_mm": 0.195
+  },
+  "delta_vs_c0": {
+    "d_top_iou": 0.002,
+    "d_side_iou": 0.002,
+    "d_low_opp_iou": 0.021,
+    "d_mean_3cam_iou": 0.0084
+  },
+  "delta_vs_entry034": {
+    "d_top_iou": -0.001,
+    "d_side_iou": 0.002,
+    "d_low_opp_iou": 0.006,
+    "d_mean_3cam_iou": 0.0024
+  },
+  "upright_swaps": [
+    {
+      "id": "b_knight_04",
+      "color": "black",
+      "before": "knight",
+      "after": "rook"
+    },
+    {
+      "id": "b_pawn_06",
+      "color": "black",
+      "before": "pawn",
+      "after": "bishop"
+    },
+    {
+      "id": "b_rook_07",
+      "color": "black",
+      "before": "rook",
+      "after": "bishop"
+    },
+    {
+      "id": "b_queen_11",
+      "color": "black",
+      "before": "queen",
+      "after": "king"
+    },
+    {
+      "id": "b_king_12",
+      "color": "black",
+      "before": "king",
+      "after": "queen"
+    },
+    {
+      "id": "b_bishop_13",
+      "color": "black",
+      "before": "bishop",
+      "after": "rook"
+    },
+    {
+      "id": "b_rook_14",
+      "color": "black",
+      "before": "rook",
+      "after": "knight"
+    },
+    {
+      "id": "b_bishop_15",
+      "color": "black",
+      "before": "bishop",
+      "after": "pawn"
+    }
+  ],
+  "wall_s": 15.49,
+  "artifacts_sha256": {
+    "scripts/train_12class_crop_id_dinov2.py": "4996d3208472f0a11cd857cd15dc68e830a3dd291fe7a85d59dc60e17a353df8",
+    "scripts/run_entry036_compound_dinov2_12class_twin.py": "2484e4e698120a9963d74ce0a44426a7a49296966a572ce386506b801b1df8f8",
+    "runs_entry036_dinov2_12class_twin/jan01/scene_state.json": "97d30b0290e257a9d5980829390af819b9e25806667e4e490f3c9fd80516bb6d",
+    "runs_entry036_dinov2_12class_twin/jan01/render_top.jpg": "2e42f03a91035856207defe21b3f3fe09d6fc31b1c7d3a3c7fc842d56e2547de",
+    "runs_entry036_dinov2_12class_twin/jan01/render_side.jpg": "5b539ba8137c9c7e9d75f4d8c0c74499b8f6f0a6a4bdc71a0c945d765a3b3552",
+    "runs_entry036_dinov2_12class_twin/jan01/render_low_opp.jpg": "e8114dfcc7a325fd2687a09f4d40142645f424c02fb84aeb3fa295b386c81ae3",
+    "runs_entry036_dinov2_12class_twin/jan01/entry036_jan01_real_vs_sim_3cam.jpg": "45b740cc42f685f3003f84e1ee0a154bbce0252ce3e10f01430bf930e2bca1f7"
+  }
+}

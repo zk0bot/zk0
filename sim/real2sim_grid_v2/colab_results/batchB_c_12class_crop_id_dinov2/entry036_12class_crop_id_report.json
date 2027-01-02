@@ -1,0 +1,65 @@
+{
+  "schema": "zk0-entry036-12class-crop-id-dinov2-v1",
+  "entry_id": "036",
+  "job_id": "batchB_c_12class_crop_id_dinov2",
+  "timestamp_utc": "2027-01-02T01:44:56Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "sim-trained, zero-shot real-eval (bench-reported, self) \u2014 Builder != Verifier",
+  "safety_fences": {
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "grounded": true,
+    "mjEQ_WELD": 0,
+    "network_isolation": "unshare -rn (0 frontier API calls)",
+    "real_frames_in_train": 0,
+    "license_spdx": "Apache-2.0 (facebook/dinov2-small)"
+  },
+  "training_summary": {
+    "crop_size": 168,
+    "n_train_synth": 3984,
+    "n_val_synth": 816,
+    "epochs": 14,
+    "gen_wall_s": 9.01,
+    "train_wall_s": 45.75,
+    "synth_val_macro_f1": 0.8824,
+    "synth_val_bqk_err_rate": 0.1422,
+    "temperature": 1.0634,
+    "ece_before": 0.0371,
+    "ece_after": 0.0397
+  },
+  "zero_shot_real_jan01_eval": {
+    "batch32_infer_ms": 9.2,
+    "raw_color_match_32": "32/32",
+    "raw_type_agreement_vs_e34_32": "15/32",
+    "evgate_type_agreement_vs_e34_32": "15/32",
+    "ev_gate_hallucinations": 0,
+    "cardinality_valid": true,
+    "hungarian_solve_ms": 0.278,
+    "piece_mean_energy": -4.226,
+    "piece_p90_energy": -3.719,
+    "foreign_ood_probe": [
+      {
+        "name": "paperclip",
+        "energy": -2.951,
+        "max_prob": 0.424
+      },
+      {
+        "name": "zk0_sticker",
+        "energy": -3.06,
+        "max_prob": 0.34
+      }
+    ]
+  },
+  "wall_s": 55.37,
+  "artifacts_sha256": {
+    "scripts/train_12class_crop_id_dinov2.py": "4996d3208472f0a11cd857cd15dc68e830a3dd291fe7a85d59dc60e17a353df8",
+    "dinov2_small_12class_crop_id_best.pt": "dc4548b9f89dbdecc2e46e8ba5f03672df5d602bed89e0fb5c1ebeb5cbf03767",
+    "entry036_12class_dinov2_crop_id_proof.jpg": "eaa61b815db4969f01054e5382c3fcc5a353fea7fceee030d79bcfdb2cddcfe7"
+  }
+}
