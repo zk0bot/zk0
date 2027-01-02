@@ -1,0 +1,42 @@
+{
+  "entry_id": "033",
+  "timestamp_utc": "2027-01-02T00:32:00Z",
+  "title": "Activate DT-2026-12-31-011 Domain-Prior Upgrade (V35_C1 ON_BOUNDED + EvGate + 1:1 STL Foveated Zoom + Stage D-1 Lock + 3 RoboKB Lessons)",
+  "spec_id": "SPEC-20270101-PIECE-ID-AND-POSE-PRECISION-UPGRADE",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "offline-multi-day-bench-and-trap-validated (bench-reported, self) \u2014 Builder != Verifier",
+  "fences": {
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "grounded": true,
+    "network_isolation": "unshare -rn (0 frontier API calls)",
+    "real_frames_in_train": 0,
+    "max_log_odds_boost_nats": 1.5
+  },
+  "summary": {
+    "scene_inventory_rev": 6,
+    "priors_mode": "ON_BOUNDED",
+    "validate_scene_inventory": "PASS",
+    "robokb_local_mirror": "17 objects + 3 written lessons (read_before_plan=0.542 ms < 3 ms)",
+    "v35_c1_hungarian_ms": 0.164,
+    "v35_c1_hallucinations_missing_trap": 0,
+    "v35_c2_naive_hallucinations_missing_trap": 5,
+    "v35_c1_ambiguity_recovery": "2/2 (0 overflows vs V35_C0 0/2 black_queen:3>1)",
+    "foreign_ood_trap": "UNKNOWN_RIGID (PASS)",
+    "stage_d1_visual_lock": "4/4 PASS (w_pawn_19 1.03 mm <= 3.0 mm in 1.68 ms; rejects wrong class, wrong color, +7.5 mm drift -> 6.16 mm)",
+    "stage_d0_status": "Offline Gate PASS (9/9 guard tests + 0-weld MuJoCo min_droop_z=141.0 mm); live pre-flight correctly FAILED CLOSED on pitch-dark room past sunset (TOP L=2.8, SIDE L=2.3, LOW_OPP L=9.7; Torque=[0]*6 locked)."
+  },
+  "artifacts_sha256": {
+    "cells/domain_prior_evgate_disambiguator.py": "66b7f046efcb98d0c34c4f99da9fa582bf6cd3a6babea899d8d77731e07d4910",
+    "scripts/run_entry033_domain_prior_and_robokb.py": "f736ef6228aa445a92f3a33105e9f2d6473aaa88c89cad33720bba22a8763de8",
+    "knowledge/scene_inventory_chess_bench_v1.json": "02f7319d2d2113ff645f2c30672b42c94c9d332fcf4f367b1c07c9cba7d78197",
+    "knowledge/robokb_lessons_v1.json": "90130cbc79efcb6016a1b7f5aac15686077b203a149693e843459ab804d26c45",
+    "colab_results/entry033_domain_prior_evgate/entry033_domain_prior_evgate_report.json": "ca7702f682aa900e443478b2a4ada6dd77ef114111cbdda958b95854cf6ca5ec"
+  }
+}

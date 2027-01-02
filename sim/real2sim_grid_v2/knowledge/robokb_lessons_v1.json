@@ -1,0 +1,69 @@
+{
+  "schema": "zk0-robokb-local-lessons-v1",
+  "mirror_id": "robokb-local-mirror-v1",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
+  "n_lessons": 3,
+  "lessons": [
+    {
+      "lesson_id": "lesson_so101_multiview_3dba_and_contact_barrier@1.0.0",
+      "version": "1.0.0",
+      "entry_ref": "Entries 025-027",
+      "parity_label": "SO-101 only, TX-101 parity owed",
+      "summary": "Multi-view 3D bundle adjustment (v8_3dba) + +0.15 mm positive-clearance MuJoCo contact barrier sets multi-day Real2Sim record (Dec 31 0.6503, Jan 1 0.6473, pen 0.323 mm, 0 depth swaps); uncalibrated monocular Z-buffer depth fusion (Batch C) cleanly falsified (-0.030 TOP, +17.5s cold).",
+      "metrics": {
+        "dec31_mean3_iou": 0.6503,
+        "jan01_mean3_iou": 0.6473,
+        "pen_mm": 0.323,
+        "depth_swaps": 0,
+        "batchC_depth_zbuf_verdict": "FALSIFIED_DROPPED"
+      },
+      "provenance": {
+        "calib_sha256": "fd5cb084539aedfe25e9b4e2b9b43ca318d9ea1a77cff01573d796736b318dca",
+        "evidence_class": "sim-and-multi-day-bench-reported (Entries 025-026 raw-audited by antigravity-ios)"
+      },
+      "updated_utc": "2027-01-02T00:30:59Z"
+    },
+    {
+      "lesson_id": "lesson_so101_far_rank_and_h1_self_collision@1.0.0",
+      "version": "1.0.0",
+      "entry_ref": "Entry 032",
+      "parity_label": "SO-101 only, TX-101 parity owed",
+      "summary": "On SO-101 zero-weld (mjEQ_WELD=0) chess grasping, three general physics fixes lifted 150-move 3-seed pooled clean rate from 140/150 (93.33%) to 149/150 (99.33%, CI [96.32%, 99.88%]) with 150/150 (100%) zero neighbor contacts and 0.000 mm max disp: (1) 3D arm-vs-arm self-collision filter (>=1.5 mm) eliminating H1 upper_arm<->fixed_jaw stall, (2) >=90 mm non-adjacent relocation slot spacing (OFF_16/13/01), and (3) preserving steep -0.25 rad elbow-up geometry with Pass-2 3D clearance up to 4.5 mm IK on Rank 8.",
+      "metrics": {
+        "pooled_clean": "149/150 (99.33%)",
+        "wilson_95ci_pct": [
+          96.32,
+          99.88
+        ],
+        "zero_neighbor_contacts": "150/150 (100.0%)",
+        "max_neighbor_disp_mm": 0.0,
+        "mean_pos_err_mm": 4.36
+      },
+      "provenance": {
+        "zk0_commit": "e3275bb",
+        "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier"
+      },
+      "updated_utc": "2027-01-02T00:30:59Z"
+    },
+    {
+      "lesson_id": "lesson_so101_predictive_chunk_surprise_pivot@1.0.0",
+      "version": "1.0.0",
+      "entry_ref": "Entries 029 & 031",
+      "parity_label": "SO-101 only, TX-101 parity owed",
+      "summary": "Combine deterministic MuJoCo 4.2.0 Sim-Twin forward prediction with 20 Hz STS3215 proprioceptive load/current surprise checks (50 ms tick) and Level-2 native 1:1 zoomed-crop verification (~110 ms) + 0550 STALE_GATE code gate so local Muse-Glimmer-30B OODA planner pivots safely away from stale/blocked squares before contact (proven air-gapped in unshare -rn, 48.5 tok/s, 17.47 GiB VRAM, 8/8 tools, 3/3 clean moves).",
+      "metrics": {
+        "servo_surprise_tick_ms": 50.0,
+        "foveated_crop_verify_ms": 110.0,
+        "glimmer_tok_s": 48.5,
+        "peak_vram_gib": 17.47,
+        "flight_recorder_dryrun_pass": true
+      },
+      "provenance": {
+        "zk0_commit": "31be1a2",
+        "evidence_class": "sim-validated + passive-zero-torque-dryrun (ep_000000 Drive audit PASS)"
+      },
+      "updated_utc": "2027-01-02T00:30:59Z"
+    }
+  ]
+}

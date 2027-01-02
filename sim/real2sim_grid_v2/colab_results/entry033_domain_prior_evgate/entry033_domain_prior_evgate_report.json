@@ -1,0 +1,182 @@
+{
+  "schema": "zk0-entry033-domain-prior-evgate-report-v1",
+  "entry_id": "033",
+  "spec_id": "SPEC-20270101-PIECE-ID-AND-POSE-PRECISION-UPGRADE",
+  "timestamp_utc": "2027-01-02T00:30:59Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "offline-multi-day-bench-and-trap-validated (bench-reported, self) \u2014 Builder != Verifier",
+  "safety_fences": {
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "grounded": true,
+    "network_isolation": "unshare -rn (0 frontier API calls)",
+    "real_frames_in_train": 0,
+    "max_log_odds_boost_nats": 1.5
+  },
+  "all_pass": true,
+  "wall_s": 0.36,
+  "scene_inventory_and_robokb": {
+    "inventory_revision": 6,
+    "priors_mode": "ON_BOUNDED",
+    "validate_scene_inventory_ok": true,
+    "validate_stdout_tail": [
+      "PASS knowledge/scene_inventory_chess_bench_v1.json: schema v1.2 + all DT-009 & DT-011 panel invariants verified"
+    ],
+    "robokb_writeback": {
+      "sqlite_lessons_count": 3,
+      "sqlite_sha256": "f8d2b36ecb0ed7b3cc3524183259f06225c70409d8b68176368f1ba46eeef774",
+      "json_mirror_sha256": "90130cbc79efcb6016a1b7f5aac15686077b203a149693e843459ab804d26c45"
+    },
+    "read_before_plan_ms": 0.631,
+    "kb_objects_count": 17,
+    "kb_lessons_count": 3
+  },
+  "v35_ablation_and_d1_lock": {
+    "multiday_real_1to1_benchmark": {
+      "dec31": {
+        "n_pieces_in": 30,
+        "level1_flagged_rois": 24,
+        "level2_ev_supported": "8/30",
+        "level2_crop_ms_per_piece": 1.67,
+        "level2_median_centroid_err_mm": 1.41,
+        "V35_C0_OFF": {
+          "solve_latency_ms": 0.105,
+          "n_output_objects": 30,
+          "hallucinated_insertions": 0,
+          "cardinality_valid": true,
+          "cardinality_overflows": []
+        },
+        "V35_C1_ON_BOUNDED": {
+          "solve_latency_ms": 0.175,
+          "n_output_objects": 30,
+          "hallucinated_insertions": 0,
+          "ood_routed_to_unknown_rigid": 0,
+          "cardinality_valid": true,
+          "cardinality_overflows": []
+        },
+        "V35_C2_ON_NAIVE": {
+          "solve_latency_ms": 0.026,
+          "n_output_objects": 32,
+          "hallucinated_insertions": 2,
+          "cardinality_valid": true,
+          "cardinality_overflows": []
+        }
+      },
+      "jan01_1106": {
+        "n_pieces_in": 32,
+        "level1_flagged_rois": 25,
+        "level2_ev_supported": "9/32",
+        "level2_crop_ms_per_piece": 1.39,
+        "level2_median_centroid_err_mm": 2.2,
+        "V35_C0_OFF": {
+          "solve_latency_ms": 0.092,
+          "n_output_objects": 32,
+          "hallucinated_insertions": 0,
+          "cardinality_valid": true,
+          "cardinality_overflows": []
+        },
+        "V35_C1_ON_BOUNDED": {
+          "solve_latency_ms": 0.17,
+          "n_output_objects": 32,
+          "hallucinated_insertions": 0,
+          "ood_routed_to_unknown_rigid": 0,
+          "cardinality_valid": true,
+          "cardinality_overflows": []
+        },
+        "V35_C2_ON_NAIVE": {
+          "solve_latency_ms": 0.018,
+          "n_output_objects": 32,
+          "hallucinated_insertions": 0,
+          "cardinality_valid": true,
+          "cardinality_overflows": []
+        }
+      }
+    },
+    "ambiguity_conservation_benchmark": {
+      "n_injected_ambiguous_swaps": 2,
+      "V35_C0_OFF_recovered": "0/2",
+      "V35_C0_OFF_cardinality_valid": false,
+      "V35_C0_OFF_overflows": [
+        "black_queen:3>1"
+      ],
+      "V35_C1_ON_BOUNDED_recovered": "2/2",
+      "V35_C1_ON_BOUNDED_cardinality_valid": true,
+      "V35_C1_ON_BOUNDED_overflows": [],
+      "V35_C1_solve_ms": 0.162,
+      "pass": true
+    },
+    "missing_piece_partial_set_trap": {
+      "n_true_pieces_present": 27,
+      "n_pieces_removed": 5,
+      "V35_C1_ON_BOUNDED_hallucinations": 0,
+      "V35_C1_ON_BOUNDED_n_out": 27,
+      "V35_C2_ON_NAIVE_hallucinations": 5,
+      "V35_C2_ON_NAIVE_n_out": 32,
+      "ev_gate_firewall_pass": true,
+      "non_vacuity_control_pass": true
+    },
+    "foreign_ood_unknown_rigid_trap": {
+      "foreign_object_assigned": "UNKNOWN_RIGID",
+      "cardinality_valid": true,
+      "ood_routed_count": 1,
+      "pass": true
+    },
+    "stage_d1_visual_lock_suite": {
+      "best_isolated_pawn_id": "w_pawn_19",
+      "T1_exact_pawn_le_3mm_PASS": {
+        "pass": true,
+        "err_mm": 1.03,
+        "valid_views": 2,
+        "elapsed_ms": 1.72
+      },
+      "T2_reject_wrong_class_bishop": {
+        "pass": true,
+        "errors": [
+          "CLASS_MISMATCH: got=pawn expected=bishop"
+        ]
+      },
+      "T3_reject_wrong_color": {
+        "pass": true,
+        "errors": [
+          "COLOR_MISMATCH: got=white expected=black"
+        ]
+      },
+      "T4_reject_centroid_drift_gt_3mm": {
+        "pass": true,
+        "err_mm": 6.16,
+        "errors": [
+          "CENTROID_DRIFT_GT_3MM: 6.16mm > 3.0mm"
+        ]
+      }
+    },
+    "stage_d1_visual_lock_all_pass": true,
+    "colab_eval_hook_ready": true,
+    "colab_target_bar": {
+      "min_mean3_iou": 0.8,
+      "min_piece_id_pct": 98.0,
+      "max_isolated_centroid_err_mm": 3.0,
+      "max_hallucination_pct": 0.0
+    },
+    "pending_colab_checkpoints": [
+      {
+        "path": "colab_results/v34_hires_iter1_960_parity/v34_hires_iter1_960_parity/run1/weights/best.pt",
+        "size_mb": 155.89,
+        "sha256": "154de79fea2385661906b80e3b1c3be02539444a2162251fef99f2916f93ae1b"
+      }
+    ],
+    "proof_image": "colab_results/entry033_domain_prior_evgate/entry033_foveated_1to1_evgate_proof.jpg",
+    "proof_image_sha256": "f28028a8e34096ffc19b550e789c1cd9b3d88ea4a1d008a359e3c54bff109573"
+  },
+  "artifacts_sha256": {
+    "cells/domain_prior_evgate_disambiguator.py": "66b7f046efcb98d0c34c4f99da9fa582bf6cd3a6babea899d8d77731e07d4910",
+    "scripts/run_entry033_domain_prior_and_robokb.py": "f736ef6228aa445a92f3a33105e9f2d6473aaa88c89cad33720bba22a8763de8",
+    "knowledge/scene_inventory_chess_bench_v1.json": "02f7319d2d2113ff645f2c30672b42c94c9d332fcf4f367b1c07c9cba7d78197",
+    "knowledge/robokb_lessons_v1.json": "90130cbc79efcb6016a1b7f5aac15686077b203a149693e843459ab804d26c45"
+  }
+}
