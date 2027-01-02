@@ -1,0 +1,74 @@
+{
+  "schema": "zk0-entry039-charuco-lowopp-calib-v1",
+  "entry_id": "039",
+  "timestamp_utc": "2027-01-02T02:46:39Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "offline-verified pure-CPU (bench-reported, self) \u2014 Builder != Verifier",
+  "cool_bench_compliance": {
+    "gpu_used": false,
+    "local_training": false,
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mjEQ_WELD": 0,
+    "network_isolation": "unshare -rn"
+  },
+  "script_sha256": "1f9452bb4de39f210737e063f4a49ff892859012ed6ce5442e0de355fca7aee9",
+  "printable_board": {
+    "schema": "zk0-charuco-lowopp-board-v1",
+    "squares_x": 7,
+    "squares_y": 5,
+    "square_length_m": 0.024,
+    "marker_length_m": 0.018,
+    "dictionary": "DICT_5X5_100",
+    "outer_size_mm": [
+      168.0,
+      120.0
+    ],
+    "recommended_print_dpi": 300,
+    "notes": "Verify printed 24.0 mm square pitch with calipers before fitting; zero torque required.",
+    "png_size_px": [
+      2220,
+      1654
+    ],
+    "png_sha256": "668afb00a62262052ea74a030742c93cf868441f62933abff6c127a62c6ca3b5"
+  },
+  "lowopp_charuco_roundtrip_self_test": {
+    "self_test_pass": true,
+    "camera_tested": "low_opp",
+    "real_opencv_charuco_detector_used": true,
+    "n_handheld_poses_detected": 6,
+    "n_charuco_corners_train_heldout": [
+      117,
+      24
+    ],
+    "n_board_corners_train_heldout": [
+      36,
+      12
+    ],
+    "top_pnp_mean_rmse_px": 0.123,
+    "injected_perturbation": {
+      "tvec_err_mm": 14.8,
+      "rot_deg": [
+        1.1,
+        -0.9,
+        0.7
+      ],
+      "focal_err_pct": -4.0,
+      "dk1": 0.06
+    },
+    "pre_board_heldout_rmse_px": 69.883,
+    "post_board_heldout_rmse_px": 0.575,
+    "pre_charuco_pose5_heldout_rmse_px": 41.936,
+    "post_charuco_pose5_heldout_rmse_px": 0.15,
+    "recovered_tvec_err_mm": 0.284,
+    "recovered_focal_err_pct": 0.093,
+    "recovered_k1_err": 0.00036,
+    "wall_s": 1.565
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "zk0-charuco-lowopp-board-v1",
+  "squares_x": 7,
+  "squares_y": 5,
+  "square_length_m": 0.024,
+  "marker_length_m": 0.018,
+  "dictionary": "DICT_5X5_100",
+  "outer_size_mm": [
+    168.0,
+    120.0
+  ],
+  "recommended_print_dpi": 300,
+  "notes": "Verify printed 24.0 mm square pitch with calipers before fitting; zero torque required.",
+  "png_size_px": [
+    2220,
+    1654
+  ],
+  "png_sha256": "668afb00a62262052ea74a030742c93cf868441f62933abff6c127a62c6ca3b5"
+}
