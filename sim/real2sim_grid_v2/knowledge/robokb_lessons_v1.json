@@ -3,7 +3,7 @@
   "mirror_id": "robokb-local-mirror-v1",
   "parity_label": "SO-101 only, TX-101 parity owed",
   "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
-  "n_lessons": 6,
+  "n_lessons": 7,
   "lessons": [
     {
       "lesson_id": "lesson_so101_multiview_3dba_and_contact_barrier@1.0.0",
@@ -152,7 +152,39 @@
         "real_frames_in_train": 0,
         "gpu_temp_c": "25.0->24.78 (0% util pure CPU)"
       }
+    },
+    {
+      "lesson_id": "lesson_fide_special_rules_leapfrog_castle_fallen_centroid_and_rank8_pitch@1.0.0",
+      "version": "1.0.0",
+      "entry_ref": "Entry 041",
+      "created_utc": "2027-01-02T04:33:12Z",
+      "updated_utc": "2027-01-02T04:33:12Z",
+      "parity_label": "SO-101 only, TX-101 parity owed",
+      "provenance": {
+        "source_script": "sim/real2sim_grid_v2/scripts/run_entry041_chess_ooda_special_rules_and_fallen_recovery.py",
+        "script_sha256": "4ddd67b880af5cab1f9b5a97c3ad6cb92d9839efafb5207e6dbd0972a55bd762",
+        "report_path": "sim/real2sim_grid_v2/colab_results/entry041_chess_ooda_special_rules_fallen/entry041_fide_special_rules_report.json",
+        "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier",
+        "real_frames_in_train": 0
+      },
+      "summary": "Four verified physical-chess manipulation rules for FIDE special moves, fallen-piece recovery, and outer-reach Rank-8 precision on SO-101",
+      "rules": [
+        "1. Physical Castling Leapfrog Primitive: Never move King E1->G1 and Rook H1->F1 directly past each other (placing 64mm King on G1 or 38mm Rook on F1 causes 77-282 arm-housing contacts). Stage King E1->OFF_13 first, move Rook H1->F1 with G1 & E1 empty, then place King OFF_13->G1 (0 contacts).",
+        "2. Fallen-Piece 3D Body-Centroid Square Mapping: For fallen pieces (tilt > 35 deg, e.g. 97.15 deg Knight), map board square via 3D body centroid (base + 0.35*height*long_axis), NOT bottom felt pad d.xpos, because a 44mm lying piece's felt base sits 15.4mm > half-square (15.05mm) from its placed body midpoint.",
+        "3. Far-Rank (Rank 8) Wrist-Pitch Lever Compensation: At SO-101's ~17 deg outer-reach wrist pitch on Rank 8 (G8/F8/E8), an upright piece's felt base hangs +9.2-10.1mm outward in +X from its waist grasp point; applying -7.5mm inward X compensation seats promoted pieces dead-center on Rank 8.",
+        "4. Wide-Spaced Off-Board Capture Apron (>= 85 mm): Space sequential off-board capture slots across non-adjacent apron indices (OFF_04, OFF_07, OFF_10, OFF_14, OFF_16, OFF_01; reserve Queen on OFF_02, castling temp on OFF_13) to eliminate off-board neighbor collisions (drove Move 7 disp 15.895mm -> 0.062mm)."
+      ],
+      "metrics": {
+        "fide_moves_passed": "7/7 (O-O, O-O-O, e.p., fallen lying_across_body, =Q, Forced Checkmate#)",
+        "fallen_settled_tilt_deg": 97.15,
+        "unplanned_neighbor_contacts": 0,
+        "max_neighbor_disp_mm": 0.062,
+        "max_live_penetration_mm": 0.0673,
+        "mjEQ_WELD": 0,
+        "real_frames_in_train": 0,
+        "gpu_temp_c": "24.78->24.78 (0% util pure CPU)"
+      }
     }
   ],
-  "updated_utc": "2027-01-02T03:55:10Z"
+  "updated_utc": "2027-01-02T04:33:12Z"
 }

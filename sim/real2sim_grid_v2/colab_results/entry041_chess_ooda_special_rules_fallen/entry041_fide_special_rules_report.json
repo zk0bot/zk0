@@ -1,0 +1,310 @@
+{
+  "schema": "zk0-entry041-chess-ooda-fide-special-fallen-v1",
+  "timestamp_utc": "2027-01-02T04:32:50Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier",
+  "script_relpath": "sim/real2sim_grid_v2/scripts/run_entry041_chess_ooda_special_rules_and_fallen_recovery.py",
+  "script_sha256": "4ddd67b880af5cab1f9b5a97c3ad6cb92d9839efafb5207e6dbd0972a55bd762",
+  "seed": 20270141,
+  "real_frames_in_train": 0,
+  "standing_fences": {
+    "pure_cpu_only": true,
+    "gpu_used": false,
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "hardware_grounded": true,
+    "mjEQ_WELD": 0,
+    "real_frames_in_train": 0,
+    "offline_unshare_rn": true
+  },
+  "robokb_pre_plan": {
+    "scene_id": "so101-chess-wegiel30-desk",
+    "read_latency_ms": 0.487,
+    "kb_lessons_count": 6
+  },
+  "thermal_cool_bench": {
+    "pre": {
+      "gpu_temp_c": 24.78,
+      "power_w": 24.07,
+      "mem_mib": 1068.0,
+      "gpu_util_pct": 0.0
+    },
+    "post": {
+      "gpu_temp_c": 24.78,
+      "power_w": 24.28,
+      "mem_mib": 1068.0,
+      "gpu_util_pct": 0.0
+    },
+    "max_temp_c": 24.78,
+    "ceiling_c": 35.0,
+    "pass": true
+  },
+  "fail_closed_negative_tests": {
+    "castle_through_check_blocked": true,
+    "revoked_castle_rights_blocked": true,
+    "stale_en_passant_blocked": true,
+    "non_castle_2piece_teleport_blocked": true,
+    "bump_guard_6p5px_blocked": true,
+    "all_5_pass": true
+  },
+  "fallen_drop_recovery": {
+    "piece_id": "w_knight",
+    "attempt1_addr69_ma": 58.0,
+    "settled_tilt_deg": 97.15,
+    "detected_pose_class": "fallen",
+    "attempt2_grasp_mode": "lying_across_body",
+    "attempt2_addr69_ma": 144.4,
+    "attempt2_pos_err_mm": 4.3,
+    "recovered": true
+  },
+  "summary": {
+    "all_gates_pass": true,
+    "fide_moves_passed": 7,
+    "fide_moves_total": 7,
+    "opponent_moves_oriented": 6,
+    "special_rules_verified": [
+      "white_kingside_castle_O-O_2piece_zero_weld",
+      "black_queenside_castle_O-O-O_oriented",
+      "en_passant_capture_e5xd6_ep",
+      "genuine_fallen_drop_lying_across_body_recovery",
+      "pawn_promotion_g7g8Q_reserve_queen_swap",
+      "forced_checkmate_g8xd8_GAME_OVER_CHECKMATE"
+    ],
+    "unplanned_neighbor_contacts": 0,
+    "max_neighbor_disp_mm": 0.062,
+    "max_live_penetration_mm": 0.0673,
+    "final_game_status": "GAME_OVER_CHECKMATE",
+    "final_fen": "2kQ4/pp6/8/1Np5/8/8/1P3P2/3R1RK1 b - - 0 7",
+    "total_ooda_trace_events": 40,
+    "total_wall_s": 97.97
+  },
+  "flight_recorder_hook": {
+    "spec_id": "SPEC-20270101-SO101-REAL-SIM-FLIGHT-RECORDER-LEROBOT-V3",
+    "trace_file": "ooda_trace.jsonl",
+    "trace_sha256": "89d9e6c72a8f7cdba69f2fcb3cc5907d74e635708f188360d197db323b62a229",
+    "n_events": 40
+  },
+  "moves": [
+    {
+      "move_no": 1,
+      "uci": "e1g1",
+      "tag": "CASTLE_KINGSIDE_O_O",
+      "opp_oriented_uci": null,
+      "opp_was_castle": null,
+      "pre_fen": "r3k3/pp1p2P1/2p5/8/4P3/2N5/1P3P2/R3K2R w KQq - 0 1",
+      "post_fen": "r3k3/pp1p2P1/2p5/8/4P3/2N5/1P3P2/R4RK1 b q - 0 1",
+      "game_status_after": "ACTIVE",
+      "live_pen_post_mm": 0.0389,
+      "submoves": [
+        {
+          "piece_id": "w_king",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 24.85,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 3.711,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.0
+        },
+        {
+          "piece_id": "w_rook_h",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 22.731,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 3.605,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.0
+        },
+        {
+          "piece_id": "w_king",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 11.434,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 7.693,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.0
+        }
+      ],
+      "wall_s": 9.79
+    },
+    {
+      "move_no": 2,
+      "uci": "e4e5",
+      "tag": "SETUP_EP_PUSH",
+      "opp_oriented_uci": "e8c8",
+      "opp_was_castle": "q",
+      "pre_fen": "2kr4/pp1p2P1/2p5/8/4P3/2N5/1P3P2/R4RK1 w - - 0 2",
+      "post_fen": "2kr4/pp1p2P1/2p5/4P3/8/2N5/1P3P2/R4RK1 b - - 0 2",
+      "game_status_after": "ACTIVE",
+      "live_pen_post_mm": 0.0389,
+      "submoves": [
+        {
+          "piece_id": "w_pawn_e",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 24.85,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 3.875,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.0
+        }
+      ],
+      "wall_s": 2.94
+    },
+    {
+      "move_no": 3,
+      "uci": "e5d6",
+      "tag": "EN_PASSANT_CAPTURE",
+      "opp_oriented_uci": "d7d5",
+      "opp_was_castle": null,
+      "pre_fen": "2kr4/pp4P1/2p5/3pP3/8/2N5/1P3P2/R4RK1 w - d6 0 3",
+      "post_fen": "2kr4/pp4P1/2pP4/8/8/2N5/1P3P2/R4RK1 b - - 0 3",
+      "game_status_after": "ACTIVE",
+      "live_pen_post_mm": 0.0389,
+      "submoves": [
+        {
+          "piece_id": "b_pawn_d",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 14.973,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 4.015,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.0
+        },
+        {
+          "piece_id": "w_pawn_e",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 23.386,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 2.979,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.0
+        }
+      ],
+      "wall_s": 11.8
+    },
+    {
+      "move_no": 4,
+      "uci": "c3b5",
+      "tag": "FALLEN_DROP_RECOVERY",
+      "opp_oriented_uci": "d8d6",
+      "opp_was_castle": null,
+      "pre_fen": "2k5/pp4P1/2pr4/8/8/2N5/1P3P2/R4RK1 w - - 0 4",
+      "post_fen": "2k5/pp4P1/2pr4/1N6/8/8/1P3P2/R4RK1 b - - 0 4",
+      "game_status_after": "ACTIVE",
+      "live_pen_post_mm": 0.0672,
+      "submoves": [
+        {
+          "piece_id": "w_knight",
+          "grasp_mode": "lying_across_body",
+          "clearance_mm": 9.368,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 4.3,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.0
+        }
+      ],
+      "wall_s": 4.48
+    },
+    {
+      "move_no": 5,
+      "uci": "a1d1",
+      "tag": "OPEN_D_FILE_ROOK",
+      "opp_oriented_uci": "d6d7",
+      "opp_was_castle": null,
+      "pre_fen": "2k5/pp1r2P1/2p5/1N6/8/8/1P3P2/R4RK1 w - - 0 5",
+      "post_fen": "2k5/pp1r2P1/2p5/1N6/8/8/1P3P2/3R1RK1 b - - 0 5",
+      "game_status_after": "ACTIVE",
+      "live_pen_post_mm": 0.0673,
+      "submoves": [
+        {
+          "piece_id": "w_rook_a",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 24.85,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 2.474,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.044
+        }
+      ],
+      "wall_s": 3.95
+    },
+    {
+      "move_no": 6,
+      "uci": "g7g8q",
+      "tag": "PAWN_PROMOTION_QUEEN_CHECK",
+      "opp_oriented_uci": "c6c5",
+      "opp_was_castle": null,
+      "pre_fen": "2k5/pp1r2P1/8/1Np5/8/8/1P3P2/3R1RK1 w - - 0 6",
+      "post_fen": "2k3Q1/pp1r4/8/1Np5/8/8/1P3P2/3R1RK1 b - - 0 6",
+      "game_status_after": "IN_CHECK",
+      "live_pen_post_mm": 0.0673,
+      "submoves": [
+        {
+          "piece_id": "w_pawn_g",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 24.85,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 5.834,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.062
+        },
+        {
+          "piece_id": "w_queen_reserve",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 24.85,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 9.367,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.044
+        }
+      ],
+      "wall_s": 28.36
+    },
+    {
+      "move_no": 7,
+      "uci": "g8d8",
+      "tag": "FORCED_CHECKMATE",
+      "opp_oriented_uci": "d7d8",
+      "opp_was_castle": null,
+      "pre_fen": "2kr2Q1/pp6/8/1Np5/8/8/1P3P2/3R1RK1 w - - 0 7",
+      "post_fen": "2kQ4/pp6/8/1Np5/8/8/1P3P2/3R1RK1 b - - 0 7",
+      "game_status_after": "GAME_OVER_CHECKMATE",
+      "live_pen_post_mm": 0.0673,
+      "submoves": [
+        {
+          "piece_id": "b_rook_a",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 14.164,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 3.252,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.044
+        },
+        {
+          "piece_id": "w_queen_reserve",
+          "grasp_mode": "standing_top_down",
+          "clearance_mm": 24.85,
+          "addr69_ma": 144.4,
+          "pos_err_mm": 5.334,
+          "unplanned_neighbor_contacts": 0,
+          "max_neighbor_disp_mm": 0.044
+        }
+      ],
+      "wall_s": 36.41
+    }
+  ],
+  "privacy_scan": {
+    "files_scanned": [
+      "run_entry041_chess_ooda_special_rules_and_fallen_recovery.py",
+      "entry041_fide_special_rules_report.json",
+      "ooda_trace.jsonl"
+    ],
+    "leak_count": 0,
+    "pass": true
+  }
+}

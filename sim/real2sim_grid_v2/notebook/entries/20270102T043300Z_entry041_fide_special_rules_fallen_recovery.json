@@ -1,0 +1,72 @@
+{
+  "entry_id": "entry_041",
+  "timestamp_utc": "2027-01-02T04:33:12Z",
+  "title": "Full FIDE Special Rules (O-O, O-O-O, En Passant, Promotion =Q, Forced Checkmate#) + Genuine Fallen-Piece (97.15 deg -> lying_across_body) Zero-Weld OODA Loop",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "sim-validated (bench-reported, self) \u2014 Builder != Verifier",
+  "real_frames_in_train": 0,
+  "standing_fences": {
+    "pure_cpu_only": true,
+    "gpu_used": false,
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "hardware_grounded": true,
+    "mjEQ_WELD": 0,
+    "real_frames_in_train": 0,
+    "offline_unshare_rn": true
+  },
+  "artifacts": {
+    "script": "sim/real2sim_grid_v2/scripts/run_entry041_chess_ooda_special_rules_and_fallen_recovery.py",
+    "script_sha256": "4ddd67b880af5cab1f9b5a97c3ad6cb92d9839efafb5207e6dbd0972a55bd762",
+    "report": "sim/real2sim_grid_v2/colab_results/entry041_chess_ooda_special_rules_fallen/entry041_fide_special_rules_report.json",
+    "report_sha256": "96a3e4f669ffce51d24b9b628df6633b28ba8389b48c1fee6213f5d6ab37dcf4",
+    "trace": "sim/real2sim_grid_v2/colab_results/entry041_chess_ooda_special_rules_fallen/ooda_trace.jsonl",
+    "trace_sha256": "89d9e6c72a8f7cdba69f2fcb3cc5907d74e635708f188360d197db323b62a229"
+  },
+  "results": {
+    "all_gates_pass": true,
+    "fide_moves_passed": 7,
+    "fide_moves_total": 7,
+    "opponent_moves_oriented": 6,
+    "special_rules_verified": [
+      "white_kingside_castle_O-O_2piece_zero_weld",
+      "black_queenside_castle_O-O-O_oriented",
+      "en_passant_capture_e5xd6_ep",
+      "genuine_fallen_drop_lying_across_body_recovery",
+      "pawn_promotion_g7g8Q_reserve_queen_swap",
+      "forced_checkmate_g8xd8_GAME_OVER_CHECKMATE"
+    ],
+    "unplanned_neighbor_contacts": 0,
+    "max_neighbor_disp_mm": 0.062,
+    "max_live_penetration_mm": 0.0673,
+    "final_game_status": "GAME_OVER_CHECKMATE",
+    "final_fen": "2kQ4/pp6/8/1Np5/8/8/1P3P2/3R1RK1 b - - 0 7",
+    "total_ooda_trace_events": 40,
+    "total_wall_s": 97.97
+  },
+  "fallen_drop_recovery": {
+    "piece_id": "w_knight",
+    "attempt1_addr69_ma": 58.0,
+    "settled_tilt_deg": 97.15,
+    "detected_pose_class": "fallen",
+    "attempt2_grasp_mode": "lying_across_body",
+    "attempt2_addr69_ma": 144.4,
+    "attempt2_pos_err_mm": 4.3,
+    "recovered": true
+  },
+  "fail_closed_negative_tests": {
+    "castle_through_check_blocked": true,
+    "revoked_castle_rights_blocked": true,
+    "stale_en_passant_blocked": true,
+    "non_castle_2piece_teleport_blocked": true,
+    "bump_guard_6p5px_blocked": true,
+    "all_5_pass": true
+  },
+  "robokb_lesson_logged": "lesson_fide_special_rules_leapfrog_castle_fallen_centroid_and_rank8_pitch@1.0.0"
+}
