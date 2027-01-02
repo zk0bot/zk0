@@ -3,7 +3,7 @@
   "mirror_id": "robokb-local-mirror-v1",
   "parity_label": "SO-101 only, TX-101 parity owed",
   "public_hf_sync_status": "LOCAL_MIRROR_ONLY_PENDING_FOUNDER_RELEASE",
-  "n_lessons": 7,
+  "n_lessons": 8,
   "lessons": [
     {
       "lesson_id": "lesson_so101_multiview_3dba_and_contact_barrier@1.0.0",
@@ -184,7 +184,42 @@
         "real_frames_in_train": 0,
         "gpu_temp_c": "24.78->24.78 (0% util pure CPU)"
       }
+    },
+    {
+      "lesson_id": "lesson_zero_marker_reality_as_it_is_self_calibration@1.0.0",
+      "version": "1.0.0",
+      "entry_ref": "Entry 042 (Permanent Founder Doctrine 20270102-0455)",
+      "created_utc": "2027-01-02T05:20:00Z",
+      "updated_utc": "2027-01-02T05:20:00Z",
+      "parity_label": "SO-101 only, TX-101 parity owed",
+      "provenance": {
+        "source_directive": "fleet-board:inbox/pop-os-agy/20270102-0455-antigravity-ios-NO-MARKER-CRUTCHES-AND-ENTRY042-MARKERLESS-BA.md",
+        "source_script": "sim/real2sim_grid_v2/scripts/run_entry042_markerless_joint_cam_pose_ba.py",
+        "script_sha256": "2e091b7401528cffe2ea6e3b5f1d02940e758ab354c077863ea3f51800f61051",
+        "report_path": "sim/real2sim_grid_v2/colab_results/entry042_markerless_joint_cam_pose_ba/entry042_markerless_joint_cam_pose_ba_report.json",
+        "report_sha256": "830f5bc1238a6746bde1bd9bbc96a2b82d9ba3dff508f127a1053494c9b6a5d4",
+        "evidence_class": "sim-validated / real-frame markerless BA (bench-reported, self) \u2014 Builder != Verifier",
+        "real_frames_in_train": 0
+      },
+      "summary": "Zero-Marker Reality-As-It-Is Self-Calibration: permanently retire ChArUco/fiducial marker crutches and self-calibrate multi-camera rigs from natural SO-101 arm FK silhouettes, natural wooden board geometry, and 3-view pieces",
+      "rules": [
+        "1. PERMANENT FOUNDER DOCTRINE (ZERO MARKER CRUTCHES): Never print, place, wave, or require ChArUco, AprilTag, ArUco, or artificial fiducial targets or special bench lamps on real scenes. Entry 039 ChArUco print workflow is permanently RETIRED (archived strictly as a legacy synthetic unit test only).",
+        "2. OPTIMUS-STYLE MARKERLESS MULTI-CUE SELF-CALIBRATION: Break oblique camera parallax (SIDE +0.030, LOW_OPP +0.038..+0.045) 100% marker-free by jointly optimizing bounded camera deltas (dt<=15mm, drot<=2.0deg, df<=6%) against (a) self-embodied SO-101 arm FK CAD silhouette raw-RGB edge chamfer (z=0..240mm vertical lever), (b) natural 8x8 wooden board z=0 corners, and (c) synthetic-only 3-view piece silhouettes (0 real training frames, ZERO S8 leakage).",
+        "3. METRIC GAUGE FIXING + LENS-APPROPRIATE DISTORTION: Freeze overhead TOP as the metric world gauge reference (prevents 0.63 deg gauge drift) and restrict radial dk1 optimization to ultra-wide lenses (SIDE f=750, dk1~+0.055) while keeping narrow oblique lenses (LOW_OPP f=1675) rigid 6-DoF + focal (dk1=0).",
+        "4. CENTROID-PIVOTED COSYPOSE B=32 + Z-BUFFER VISIBILITY GATE: Pivot fallen-piece multi-hypothesis yaw templates around the 3D body centroid (base + 0.42*h*long_axis), NEVER the bottom felt pad, and gate views with 3D Z-buffer visibility (vis>=0.40, vis^2 weights) + live MuJoCo <=0.35mm clearance.",
+        "5. STRICT CROSS-DAY ANTI-OVERFIT VERIFICATION: Always validate frozen Day-A markerless camera calibration directly on Day-B lighting without refitting (Entry 042 proved positive cross-day transfer in BOTH directions: Dec31->Jan01 mean3=0.6643 (+0.0170 vs C0, +0.0076 vs E37) and Jan01->Dec31 mean3=0.6573 (+0.0070 vs C0, 0.000mm runout))."
+      ],
+      "metrics": {
+        "xday_dec31_to_jan01_mean3": 0.6643,
+        "xday_dec31_to_jan01_side_low": "0.645 / 0.649",
+        "xday_jan01_to_dec31_mean3": 0.6573,
+        "joint_jan01_mean3": 0.6637,
+        "joint_dec31_mean3": 0.659,
+        "charuco_markers_used": 0,
+        "real_frames_in_train": 0,
+        "gpu_peak_c": 45.88
+      }
     }
   ],
-  "updated_utc": "2027-01-02T04:33:12Z"
+  "updated_utc": "2027-01-02T05:20:00Z"
 }

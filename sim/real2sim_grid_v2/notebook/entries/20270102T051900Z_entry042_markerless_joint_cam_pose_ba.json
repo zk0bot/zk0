@@ -1,0 +1,155 @@
+{
+  "entry_id": "entry_042",
+  "timestamp_utc": "2027-01-02T05:20:00Z",
+  "title": "100% Markerless Joint 3-Cam (SIDE/LOW_OPP) Self-Calibration + CosyPose B=32 Multi-Hypothesis 32-Piece BA (Cross-Day Validated, Zero Markers, Zero S8 Leakage)",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "sim-validated / real-frame markerless BA (bench-reported, self) \u2014 Builder != Verifier",
+  "real_frames_in_train": 0,
+  "doctrine_compliance": {
+    "markerless_only": true,
+    "charuco_or_fiducial_markers_used": 0,
+    "s8_leakage_during_inference": false,
+    "anchors_used": [
+      "so101_arm_fk_cad_silhouette_raw_rgb_edge_chamfer",
+      "natural_8x8_wooden_board_corners_z0_lock",
+      "synthetic_only_dual_apache_3view_piece_silhouettes_and_cosypose_b32"
+    ]
+  },
+  "retired_legacy_workflow": "Entry 039 ChArUco print workflow permanently retired per Founder Doctrine 20270102-0455 (archived as legacy synthetic unit test only).",
+  "artifacts": {
+    "script": "sim/real2sim_grid_v2/scripts/run_entry042_markerless_joint_cam_pose_ba.py",
+    "script_sha256": "2e091b7401528cffe2ea6e3b5f1d02940e758ab354c077863ea3f51800f61051",
+    "report": "sim/real2sim_grid_v2/colab_results/entry042_markerless_joint_cam_pose_ba/entry042_markerless_joint_cam_pose_ba_report.json",
+    "report_sha256": "830f5bc1238a6746bde1bd9bbc96a2b82d9ba3dff508f127a1053494c9b6a5d4",
+    "sbs_renders": {
+      "jan01_sbs_file": "entry042_markerless_ba_3cam_sbs_jan01.jpg",
+      "jan01_sbs_sha256": "5733859fb10000c94e2f406d8f7eb25dfafd8c6c8226c438056c28950bb78bd5",
+      "dec31_sbs_file": "entry042_markerless_ba_3cam_sbs_dec31.jpg",
+      "dec31_sbs_sha256": "b752d2ad05fc583d5e4155e848afa557cd1a0f40781f5d7e1e7ba09c9849460f"
+    }
+  },
+  "cross_day_matrix": {
+    "xday_dec31_to_jan01": {
+      "locked_score": 96.84,
+      "n_pieces": 32,
+      "cardV": 0,
+      "top_iou": 0.699,
+      "side_iou": 0.645,
+      "low_opp_iou": 0.649,
+      "mean_3cam_iou": 0.6643,
+      "dark_recall_top": 0.855,
+      "color_match_frac": 1.0,
+      "phantom_rate": 0.0,
+      "arm_iou_top": 0.771,
+      "arm_iou_side": 0.842,
+      "arm_iou_low_opp": 0.84,
+      "raw_pen_mm": 0.323,
+      "settle_pen_mm": 0.323,
+      "runout_max_pen_mm": 0.059,
+      "piece_swap_errors": 0
+    },
+    "xday_jan01_to_dec31": {
+      "locked_score": 96.92,
+      "n_pieces": 30,
+      "cardV": 0,
+      "top_iou": 0.709,
+      "side_iou": 0.691,
+      "low_opp_iou": 0.572,
+      "mean_3cam_iou": 0.6573,
+      "dark_recall_top": 0.872,
+      "color_match_frac": 1.0,
+      "phantom_rate": 0.0,
+      "arm_iou_top": 0.803,
+      "arm_iou_side": 0.793,
+      "arm_iou_low_opp": 0.866,
+      "raw_pen_mm": 0.347,
+      "settle_pen_mm": 0.347,
+      "runout_max_pen_mm": 0.0,
+      "piece_swap_errors": 0
+    },
+    "joint_dec31": {
+      "locked_score": 97.06,
+      "n_pieces": 30,
+      "cardV": 0,
+      "top_iou": 0.711,
+      "side_iou": 0.691,
+      "low_opp_iou": 0.575,
+      "mean_3cam_iou": 0.659,
+      "dark_recall_top": 0.873,
+      "color_match_frac": 1.0,
+      "phantom_rate": 0.0,
+      "arm_iou_top": 0.803,
+      "arm_iou_side": 0.795,
+      "arm_iou_low_opp": 0.863,
+      "raw_pen_mm": 0.347,
+      "settle_pen_mm": 0.347,
+      "runout_max_pen_mm": 0.0,
+      "piece_swap_errors": 0
+    },
+    "joint_jan01": {
+      "locked_score": 96.72,
+      "n_pieces": 32,
+      "cardV": 0,
+      "top_iou": 0.705,
+      "side_iou": 0.644,
+      "low_opp_iou": 0.642,
+      "mean_3cam_iou": 0.6637,
+      "dark_recall_top": 0.86,
+      "color_match_frac": 1.0,
+      "phantom_rate": 0.0,
+      "arm_iou_top": 0.771,
+      "arm_iou_side": 0.843,
+      "arm_iou_low_opp": 0.846,
+      "raw_pen_mm": 0.343,
+      "settle_pen_mm": 0.343,
+      "runout_max_pen_mm": 0.195,
+      "piece_swap_errors": 0
+    }
+  },
+  "deltas_summary": {
+    "xday_dec31_to_jan01_vs_c0": {
+      "d_top": -0.024,
+      "d_side": 0.03,
+      "d_low_opp": 0.045,
+      "d_mean3": 0.017,
+      "d_mean3_vs_e037": 0.0076
+    },
+    "xday_jan01_to_dec31_vs_c0": {
+      "d_top": -0.012,
+      "d_side": 0.03,
+      "d_low_opp": 0.003,
+      "d_mean3": 0.007
+    },
+    "joint_jan01_vs_c0": {
+      "d_top": -0.018,
+      "d_side": 0.029,
+      "d_low_opp": 0.038,
+      "d_mean3": 0.0164,
+      "d_mean3_vs_e037": 0.007
+    },
+    "joint_dec31_vs_c0": {
+      "d_top": -0.01,
+      "d_side": 0.03,
+      "d_low_opp": 0.006,
+      "d_mean3": 0.0087
+    }
+  },
+  "thermal_cool_bench": {
+    "pre": {
+      "gpu_temp_c": 34.62,
+      "power_w": 33.99,
+      "mem_mib": 1070.0,
+      "gpu_util_pct": 0.0
+    },
+    "post": {
+      "gpu_temp_c": 42.56,
+      "power_w": 117.95,
+      "mem_mib": 1650.0,
+      "gpu_util_pct": 16.0
+    },
+    "peak_temp_c": 45.88,
+    "ceiling_c": 65.0,
+    "pass": true
+  },
+  "robokb_lesson_logged": "lesson_zero_marker_reality_as_it_is_self_calibration@1.0.0"
+}
