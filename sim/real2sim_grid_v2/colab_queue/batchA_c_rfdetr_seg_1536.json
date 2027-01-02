@@ -1,0 +1,40 @@
+{
+  "job_id": "batchA_c_rfdetr_seg_1536",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "cell_id": "C_RFDETR_SEG_1536",
+  "batch": "Batch_A",
+  "priority": 1,
+  "worker_script": "scripts/train_rfdetr_seg_colab_worker.py",
+  "target_gpu": "A100-40GB / A100-80GB / H100",
+  "license_spdx": "Apache-2.0",
+  "license_guard": "Strictly Apache-2.0 roboflow/rf-detr RF-DETR-Seg-Medium (resolution=1536, 24*64); EXCLUDE rfdetr[plus] (PML 1.0).",
+  "real_frames_in_train": 0,
+  "builder_ne_verifier": true,
+  "thesis": "Stepping Apache-2.0 RF-DETR-Seg-Medium from 1280px to native 1536px (24x64) preserves sub-2px dark-wood pawn/knight silhouette edges on far-rank SIDE and crowded LOW_OPP oblique views where 1280px downsampling merges neighboring pieces.",
+  "controlled_change_vs_baseline": "Identical 3,276-image Scene 1 matched-background synthetic Light-DR dataset (0 real frames, Roboflow COCO _annotations.coco.json) and training schedule as batchA_c_rfdetr_seg_1280, changing ONLY native resolution 1280 -> 1536 on A100/H100.",
+  "dataset_dir": "cache_v34/synth_wegiel_v34_scene1_light_dr",
+  "train_args": {
+    "model_family": "rf-detr-seg-medium",
+    "imgsz": 1536,
+    "epochs": 24,
+    "batch": 4,
+    "grad_accum_steps": 4,
+    "lr": 0.0001,
+    "lr_encoder": 0.000035,
+    "seed": 20270102
+  },
+  "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
+  "positive_bar": {
+    "side_or_low_opp_iou_gain_min": 0.025,
+    "dark_recall_top_min": 0.90,
+    "lamp_on_regression_max": 0.0,
+    "cold_wall_s_max": 15.0,
+    "cardV": 0,
+    "phantom_rate_max": 0.01
+  },
+  "fast_falsify_bar": {
+    "gain_vs_1280_lt": 0.008,
+    "or_cold_wall_s_gt": 15.0
+  },
+  "expected_output_dir": "colab_results/batchA_c_rfdetr_seg_1536"
+}

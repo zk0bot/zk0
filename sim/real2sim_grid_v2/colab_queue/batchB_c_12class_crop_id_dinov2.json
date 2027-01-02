@@ -1,0 +1,40 @@
+{
+  "job_id": "batchB_c_12class_crop_id_dinov2",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "cell_id": "C_12CLASS_CROP_ID_DINOV2",
+  "batch": "Batch_B",
+  "priority": 1,
+  "license_spdx": "Apache-2.0",
+  "license_guard": "facebook/dinov2-small (Apache-2.0) + temperature-calibrated linear/LoRA 12-class head; strictly 0 real bench frames in training.",
+  "real_frames_in_train": 0,
+  "builder_ne_verifier": true,
+  "thesis": "Full-frame detectors under-resolve crown/mitre/crenellation details between Bishop, Queen, King, Rook, Knight, and Pawn; a dedicated 1:1 native 224x224 zoomed crop classifier trained on synthetic multi-view Wegiel@2.1.0 crops with heavy lighting/occlusion DR produces calibrated 12-class log-probabilities that feed directly into Entry 033 ON_BOUNDED + EvGate + Hungarian 32-piece BOM assignment.",
+  "controlled_change_vs_baseline": "Add a fast (<3 ms/batch on RTX 3090) Apache-2.0 DINOv2-Small 12-class (white|black x pawn|rook|knight|bishop|queen|king) + UNKNOWN_RIGID OOD energy head on 1:1 K_crop ROIs from TOP, SIDE, and LOW_OPP, feeding calibrated multi-view log-likelihoods into cells/domain_prior_evgate_disambiguator.py (max_boost_nats <= 1.5).",
+  "dataset_dir": "cache_v34/synth_wegiel_v34_12class_crops",
+  "train_args": {
+    "backbone": "facebook/dinov2-small",
+    "num_classes": 12,
+    "crop_size": 224,
+    "lora_r": 16,
+    "epochs": 20,
+    "batch": 64,
+    "lr": 0.0003,
+    "temperature_scaling": true,
+    "synthetic_crops_per_class": 1200,
+    "seed": 20270102
+  },
+  "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
+  "positive_bar": {
+    "piece_type_f1_min": 0.90,
+    "bishop_queen_king_swap_rate_max": 0.05,
+    "ev_gate_hallucinations": 0,
+    "cardV": 0,
+    "batch32_infer_ms_max": 12.0
+  },
+  "fast_falsify_bar": {
+    "piece_type_f1_lt": 0.80,
+    "or_ev_gate_hallucinations_gt": 0,
+    "or_batch32_infer_ms_gt": 25.0
+  },
+  "expected_output_dir": "colab_results/batchB_c_12class_crop_id_dinov2"
+}

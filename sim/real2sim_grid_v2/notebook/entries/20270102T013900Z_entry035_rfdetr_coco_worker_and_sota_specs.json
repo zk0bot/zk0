@@ -1,0 +1,59 @@
+{
+  "schema": "zk0-entry035-rfdetr-coco-worker-and-specs-v1",
+  "entry_id": "035",
+  "timestamp_utc": "2027-01-02T01:38:59Z",
+  "parity_label": "SO-101 only, TX-101 parity owed",
+  "evidence_class": "offline-verified (bench-reported, self) \u2014 Builder != Verifier",
+  "commission_ref": "fleet-board/inbox/pop-os-agy/20270102-0045-antigravity-ios-founder-d0-only-approved-and-darkroom-queue.md (Item 2)",
+  "safety_fences": {
+    "torque_enable": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "grounded": true,
+    "mjEQ_WELD": 0,
+    "network_isolation": "unshare -rn (0 frontier API calls)",
+    "real_frames_in_train": 0,
+    "license_fence": "Apache-2.0 allowlist only (rfdetr[plus]/PML-1.0 fail-closed rejected)"
+  },
+  "coco_conversion_verification": {
+    "source_dataset": "cache_v34/synth_wegiel_v34_scene1_light_dr",
+    "train_images": 3276,
+    "train_annotations": 70582,
+    "train_skipped_polys": 0,
+    "train_annotations_sha256": "ff696fa98453029b77e9e49f3e4815694ad05594e363cd566ab053d3f3166405",
+    "valid_images": 324,
+    "valid_annotations": 7025,
+    "valid_skipped_polys": 0,
+    "valid_annotations_sha256": "16f5495834fcfc77029465061b12a24d08edb63c6f0e3e42442b99bfc13c1d8c",
+    "test_mirror_verified": true,
+    "conversion_wall_s_pil_header": 3.51
+  },
+  "fence_unit_tests": {
+    "block_pml_plus_models": "PASS (3/3 rejected)",
+    "block_real_frames_gt_0": "PASS",
+    "block_non_div64_imgsz": "PASS",
+    "apache_rfdetr_classes_available": "PASS (4/4: Nano/Small/Medium/Large)",
+    "dry_run_1280_and_1536": "PASS (2/2)",
+    "zero_home_literals_in_worker_and_specs": "PASS"
+  },
+  "new_and_updated_specs": [
+    "colab_queue/batchA_c_rfdetr_seg_1280.json",
+    "colab_queue/batchA_c_rfdetr_seg_1536.json",
+    "colab_queue/batchB_c_12class_crop_id_dinov2.json",
+    "colab_queue/batchB_c_dinov2_6dof_pose_refine.json",
+    "colab_queue/CHARTER_20270101_BATCH_MANIFEST.json"
+  ],
+  "artifacts_sha256": {
+    "scripts/train_rfdetr_seg_colab_worker.py": "5ed1e5f3690d6eded4106ae45b2517999276e959c98e78376046588c1a7a2358",
+    "colab_queue/batchA_c_rfdetr_seg_1280.json": "759129eb811115b5262ab54ce253844159ba4875174951703911287cd8e85932",
+    "colab_queue/batchA_c_rfdetr_seg_1536.json": "74d310fcdc38d44aaedc6665f97fe36f285d2ac8239ab57ef0a7f7a5854db08e",
+    "colab_queue/batchB_c_12class_crop_id_dinov2.json": "fc91c6de4956625875a54d8188932140cad17c95cf2112c5c6344e39cd67b402",
+    "colab_queue/batchB_c_dinov2_6dof_pose_refine.json": "75627daad232388c6d57ddafd1ba134de9dc1e755df03b53ec1323c4d0f8b597",
+    "colab_queue/CHARTER_20270101_BATCH_MANIFEST.json": "1ab2be700d356187e41478a95b35ead1428c7de0df4b6854331a789fb9f6332d"
+  }
+}

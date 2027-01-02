@@ -25,11 +25,14 @@
   "batches": {
     "Batch_A": [
       "batchA_c_calib_multiview_3d_ba.json",
-      "batchA_c_rfdetr_seg_1280.json"
+      "batchA_c_rfdetr_seg_1280.json",
+      "batchA_c_rfdetr_seg_1536.json"
     ],
     "Batch_B": [
       "batchB_c_layered_3dgs_synth.json",
-      "batchB_c_diff_photometric_edge_dino.json"
+      "batchB_c_diff_photometric_edge_dino.json",
+      "batchB_c_12class_crop_id_dinov2.json",
+      "batchB_c_dinov2_6dof_pose_refine.json"
     ],
     "Batch_C": [
       "batchC_c_multiview_depth_zbuf.json",

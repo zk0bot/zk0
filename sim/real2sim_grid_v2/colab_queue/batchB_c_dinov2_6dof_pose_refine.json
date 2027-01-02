@@ -1,0 +1,40 @@
+{
+  "job_id": "batchB_c_dinov2_6dof_pose_refine",
+  "charter_id": "CHARTER-20270101-R2S-SOTA-CHESS",
+  "cell_id": "C_DINOV2_6DOF_POSE_REFINE",
+  "batch": "Batch_B",
+  "priority": 1,
+  "license_spdx": "Apache-2.0",
+  "license_guard": "facebook/dinov2-small (Apache-2.0) + OpenDiffRast/M3T (MIT/BSD) + MuJoCo 4.2.0 (Apache-2.0); strictly 0 real bench frames in training.",
+  "real_frames_in_train": 0,
+  "builder_ne_verifier": true,
+  "thesis": "Entry 034 lifted LOW_OPP +0.0150 (mean3 0.6473 -> 0.6533) via 2D mask + M3T contrast, leaving 3-6 mm pitch/yaw/roll residuals on the fallen foreground cluster (w_king_17, w_bishop_27, w_pawn_28/29/30) where silhouette outlines alone are ambiguous; dense DINOv2-Small patch-feature correspondence between 1:1 real K_crops and synthetic rendered templates resolves felt-base vs crown orientation and 6-DoF fallen roll/yaw directly while respecting the <=0.35 mm live MuJoCo clearance gate.",
+  "controlled_change_vs_baseline": "Keep Entry 034 dual-Apache S3 masks + ON_BOUNDED/EvGate + live MuJoCo 3D mj_forward <=0.35 mm clearance gate identical; add a synthetic-trained DINOv2-Small dense 2D-to-3D NOCS/patch-cosine 6-DoF pose residual head + multi-view PnP/Gauss-Newton refinement over fallen and asymmetric (knight) pieces on TOP, SIDE, and LOW_OPP.",
+  "dataset_dir": "cache_v34/synth_wegiel_v34_6dof_nocs",
+  "train_args": {
+    "backbone": "facebook/dinov2-small",
+    "head": "dense_nocs_and_se3_residual",
+    "crop_size": 224,
+    "epochs": 25,
+    "batch": 32,
+    "lr": 0.0002,
+    "fallen_oversample_ratio": 0.55,
+    "mujoco_clearance_gate_mm": 0.35,
+    "seed": 20270102
+  },
+  "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
+  "positive_bar": {
+    "low_opp_iou_gain_vs_entry034_min": 0.025,
+    "mean_3cam_iou_min": 0.680,
+    "raw_pen_mm_max": 0.35,
+    "runout_max_pen_mm_max": 0.50,
+    "mjEQ_WELD": 0,
+    "refine_wall_s_max": 10.0
+  },
+  "fast_falsify_bar": {
+    "low_opp_iou_gain_vs_entry034_lt": 0.010,
+    "or_top_iou_regression_gt": 0.005,
+    "or_raw_pen_mm_gt": 0.55
+  },
+  "expected_output_dir": "colab_results/batchB_c_dinov2_6dof_pose_refine"
+}

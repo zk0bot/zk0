@@ -4,19 +4,22 @@
   "cell_id": "C_RFDETR_SEG_1280",
   "batch": "Batch_A",
   "priority": 1,
+  "worker_script": "scripts/train_rfdetr_seg_colab_worker.py",
   "license_spdx": "Apache-2.0",
-  "license_guard": "Strictly Apache-2.0 roboflow/rf-detr RF-DETR-Seg (Nano-2XL); EXCLUDE rfdetr[plus] (PML 1.0).",
+  "license_guard": "Strictly Apache-2.0 roboflow/rf-detr RF-DETR-Seg (Nano-Large); EXCLUDE rfdetr[plus] (PML 1.0).",
   "real_frames_in_train": 0,
   "builder_ne_verifier": true,
   "thesis": "DINOv2 global attention + MaskDINO instance segmentation head in RF-DETR-Seg cuts dim-light dark-piece boundary erosion and crowded-cluster NMS fragmentation on SIDE and LOW_OPP compared to CNN LibreYOLO26m-seg.",
-  "controlled_change_vs_baseline": "Swap ONLY S3 2D instance segmentation backbone from LibreYOLO26m-seg -> RF-DETR-Seg Medium/Large (Apache-2.0) trained on the exact same 3,276 Scene 1 matched-background synthetic Light-DR dataset at native 1280px (0 real frames), keeping FUSE, DINOv2-small, and OpenDiffRast 3.40:1.60 identical.",
+  "controlled_change_vs_baseline": "Swap ONLY S3 2D instance segmentation backbone from LibreYOLO26m-seg -> RF-DETR-Seg Medium (Apache-2.0) trained on the exact same 3,276 Scene 1 matched-background synthetic Light-DR dataset at native 1280px (0 real frames, auto-converted to Roboflow COCO _annotations.coco.json), keeping FUSE, DINOv2-small, and OpenDiffRast 3.40:1.60 identical.",
   "dataset_dir": "cache_v34/synth_wegiel_v34_scene1_light_dr",
   "train_args": {
     "model_family": "rf-detr-seg-medium",
     "imgsz": 1280,
     "epochs": 24,
     "batch": 4,
+    "grad_accum_steps": 4,
     "lr": 0.0001,
+    "lr_encoder": 0.000035,
     "seed": 20270101
   },
   "multi_day_eval": ["dec31_lamp_on", "jan01_1106_lockstep_lamp_off"],
@@ -32,5 +35,5 @@
     "or_slower_with_no_gain": true,
     "or_cold_wall_s_gt": 15.0
   },
-  "expected_output_dir": "/home/ivelin/zk0-r2s-grid-v2/colab_results/batchA_c_rfdetr_seg_1280"
+  "expected_output_dir": "colab_results/batchA_c_rfdetr_seg_1280"
 }
