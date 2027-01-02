@@ -31,6 +31,12 @@ def resolve_portable_path(raw: str, workspace_root: Path, ckpt_fallback_dir: Pat
     rel = workspace_root / raw
     if rel.exists():
         return rel
+    # Portable tail-match for absolute paths relocated onto a Colab VM (e.g. v35_scene2_cluttered_desk_1280.json)
+    parts = Path(raw).parts
+    for k in range(1, len(parts)):
+        cand = workspace_root.joinpath(*parts[k:])
+        if cand.exists():
+            return cand
     # Portable basename lookup under ckpt_fallback_dir or workspace_root/models
     if ckpt_fallback_dir is not None and (ckpt_fallback_dir / p.name).exists():
         return ckpt_fallback_dir / p.name

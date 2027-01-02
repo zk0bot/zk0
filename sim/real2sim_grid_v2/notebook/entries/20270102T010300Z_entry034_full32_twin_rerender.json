@@ -202,7 +202,7 @@
   "task2_stage_d0_pre_flight_fix": {
     "report_path": "colab_results/stage_d0_air_hover_ep000001/stage_d0_offline_gate_report.json",
     "script_sha256_matched": "7a4d44acb7292b69962b58bbb4a9558b99ea9a7247ab7a6b8d7889f3ab1df2b7",
-    "offline_gate_pass": null,
+    "offline_gate_pass": true,
     "guard_tests": "9/9 PASS",
     "mujoco_rehearsal_ok": true,
     "tightened_fixes": [

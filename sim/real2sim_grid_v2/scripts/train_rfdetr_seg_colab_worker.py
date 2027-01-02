@@ -44,7 +44,10 @@ ALLOWED_APACHE_MODELS = {
     "rf-detr-seg-large": "RFDETRSegLarge",
 }
 
-FORBIDDEN_REAL_PATTERNS = re.compile(r"(lockstep_3cam|static_3cam|sweep_2026|bare_board_ref|PRIVATE|BLIND_ANSWER_KEY)", re.IGNORECASE)
+FORBIDDEN_REAL_PATTERNS = re.compile(
+    r"(lockstep_3cam|static_3cam|sweep_2026|bare_board_ref|real_|captures/|PRIVATE|BLIND_ANSWER_KEY)",
+    re.IGNORECASE,
+)
 
 
 def sha256_file(path: Path) -> str:
@@ -286,6 +289,15 @@ def prepare_coco_dataset(
 ) -> tuple[Path, dict[str, Any]]:
     """Return ready Roboflow COCO directory, auto-converting from YOLO-seg if needed."""
     if (dataset_dir / "train" / "_annotations.coco.json").exists() and (dataset_dir / "valid" / "_annotations.coco.json").exists():
+        # Fail-closed zero-real-frame scan on native Roboflow COCO branch as well!
+        for sp in ("train", "valid", "test"):
+            ann_p = dataset_dir / sp / "_annotations.coco.json"
+            if ann_p.exists():
+                ann_obj = json.loads(ann_p.read_text(encoding="utf-8"))
+                for img_rec in ann_obj.get("images", []):
+                    fn = str(img_rec.get("file_name", ""))
+                    if FORBIDDEN_REAL_PATTERNS.search(fn):
+                        raise RuntimeError(f"FAIL_CLOSED ZERO-REAL-FRAME VIOLATION in {sp} COCO: {fn}")
         meta = {
             "source_format": "roboflow-coco-native",
             "train_sha256": sha256_file(dataset_dir / "train" / "_annotations.coco.json"),
